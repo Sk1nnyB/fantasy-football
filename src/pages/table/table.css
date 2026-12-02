@@ -1,0 +1,8 @@
+.standings-table{overflow-x:auto;background:#fff;border:1px solid var(--line)}
+.standings-head,.standing-row{display:grid;align-items:center;min-width:1019px;padding:0 20px}
+.standings-head{height:37px;background:#f7f8f3;color:#899289;font-size:8px;letter-spacing:.7px;font-weight:700}
+.standing-row{height:67px;border-top:1px solid #eef0ea}.standing-row.first-place{background:#fbfcf5}
+.standing-rank{font:600 16px var(--font-display);color:#919b91}.first-place .standing-rank{color:#557d4e}
+.standing-person{display:flex;align-items:center;gap:9px;font-size:11px}.manager-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e7eddf;color:#62705f;font:700 10px var(--font-display)}
+.standing-club{font-size:10px;color:#7f897f}.standing-week{text-align:center;font:600 12px var(--font-display);color:#536151}.standing-week-future{color:#abb3a8}.standing-points{font:600 17px var(--font-display)}.standing-points small{font:400 9px 'DM Sans',sans-serif;color:#889188}
+@media(max-width:760px){.standings-table{border-radius:2px}.standings-head,.standing-row{padding:0 12px}}

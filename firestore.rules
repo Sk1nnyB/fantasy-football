@@ -10,26 +10,172 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function ownerIds(data) {
+      let legacyOwners = data.keys().hasAny(['ownerUid']) ? [data.ownerUid].toSet() : [].toSet();
+      let sharedOwners = data.keys().hasAny(['ownerUids']) ? data.ownerUids.toSet() : [].toSet();
+      return legacyOwners.union(sharedOwners);
+    }
+
+    function transfersOpen() {
+      return request.time.dayOfWeek() != 3;
+    }
+
+    function validLegacyEntry(userId, squad, history, index) {
+      let ids = squad.keys().toList();
+      let playerId = ids.size() > index ? ids[index] : '';
+      let player = ids.size() > index
+        ? get(/databases/$(database)/documents/players/$(playerId)).data
+        : {};
+      let acquisition = ids.size() > index ? squad[playerId] : {};
+      let periods = ids.size() > index ? history[playerId] : [];
+      return ids.size() <= index
+        || (ownerIds(player).hasAny([userId])
+          && acquisition.acquiredWeek == 1
+          && acquisition.purchasePrice == player.value
+          && acquisition.soldWeek == null
+          && periods.size() == 1
+          && periods[0].acquiredWeek == 1
+          && periods[0].purchasePrice == player.value
+          && periods[0].soldWeek == null);
+    }
+
+    function legacyPortfolioSpend(squad) {
+      let ids = squad.keys().toList();
+      return (ids.size() > 0 ? get(/databases/$(database)/documents/players/$(ids[0])).data.value : 0)
+        + (ids.size() > 1 ? get(/databases/$(database)/documents/players/$(ids[1])).data.value : 0)
+        + (ids.size() > 2 ? get(/databases/$(database)/documents/players/$(ids[2])).data.value : 0)
+        + (ids.size() > 3 ? get(/databases/$(database)/documents/players/$(ids[3])).data.value : 0)
+        + (ids.size() > 4 ? get(/databases/$(database)/documents/players/$(ids[4])).data.value : 0)
+        + (ids.size() > 5 ? get(/databases/$(database)/documents/players/$(ids[5])).data.value : 0)
+        + (ids.size() > 6 ? get(/databases/$(database)/documents/players/$(ids[6])).data.value : 0);
+    }
+
+    function validProfileInitialization(userId) {
+      let squad = request.resource.data.squad;
+      let history = request.resource.data.playerHistory;
+      let spend = legacyPortfolioSpend(squad);
+      return signedIn()
+        && request.auth.uid == userId
+        && ((!resource.data.keys().hasAny(['budget'])
+            && !resource.data.keys().hasAny(['squad']))
+          || (resource.data.budget == 100 && resource.data.squad.size() == 0))
+        && request.resource.data.role == resource.data.role
+        && squad.size() <= 7
+        && request.resource.data.budget == (spend >= 100 ? 0 : 100 - spend)
+        && history.size() == squad.size()
+        && validLegacyEntry(userId, squad, history, 0)
+        && validLegacyEntry(userId, squad, history, 1)
+        && validLegacyEntry(userId, squad, history, 2)
+        && validLegacyEntry(userId, squad, history, 3)
+        && validLegacyEntry(userId, squad, history, 4)
+        && validLegacyEntry(userId, squad, history, 5)
+        && validLegacyEntry(userId, squad, history, 6)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['budget', 'squad', 'playerHistory']);
+    }
+
+    function validManagerTransfer(userId) {
+      let beforeSquad = resource.data.squad;
+      let afterSquad = request.resource.data.squad;
+      let squadChanges = afterSquad.diff(beforeSquad);
+      let beforeHistory = resource.data.playerHistory;
+      let afterHistory = request.resource.data.playerHistory;
+      let historyDiff = afterHistory.diff(beforeHistory);
+      let historyChanges = historyDiff.addedKeys().union(historyDiff.changedKeys());
+      let addedPlayers = squadChanges.addedKeys();
+      let removedPlayers = squadChanges.removedKeys();
+      let changedPlayers = squadChanges.changedKeys();
+      let oldBudget = resource.data.budget;
+      let newBudget = request.resource.data.budget;
+      let saleValue = removedPlayers.size() == 1
+        ? get(/databases/$(database)/documents/players/$(removedPlayers.toList()[0])).data.value
+        : 0;
+      let purchaseValue = addedPlayers.size() == 1
+        ? get(/databases/$(database)/documents/players/$(addedPlayers.toList()[0])).data.value
+        : 0;
+      return signedIn()
+        && request.auth.uid == userId
+        && transfersOpen()
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['budget', 'squad', 'playerHistory'])
+        && changedPlayers.size() == 0
+        && addedPlayers.size() == 1
+        && removedPlayers.size() <= 1
+        && historyChanges.size() == addedPlayers.size() + removedPlayers.size()
+        && newBudget == oldBudget + saleValue - purchaseValue
+        && historyChanges.hasAny(addedPlayers.toList())
+        && validPurchase(addedPlayers.toList()[0], beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget)
+        && (removedPlayers.size() == 0 || (historyChanges.hasAny(removedPlayers.toList())
+          && validSale(removedPlayers.toList()[0], beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget)));
+    }
+
+    function validPurchase(playerId, beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget) {
+      let player = get(/databases/$(database)/documents/players/$(playerId)).data;
+      let playerAfter = getAfter(/databases/$(database)/documents/players/$(playerId)).data;
+      let acquisition = afterSquad[playerId];
+      let periods = afterHistory[playerId];
+      let latestPeriod = periods[periods.size() - 1];
+      let oldPeriodCount = beforeHistory.keys().hasAny([playerId]) ? beforeHistory[playerId].size() : 0;
+      return afterSquad.size() <= 7
+        && acquisition.purchasePrice == player.value
+        && acquisition.acquiredWeek is int
+        && acquisition.acquiredWeek >= 1
+        && acquisition.acquiredWeek <= 10
+        && periods.size() == oldPeriodCount + 1
+        && latestPeriod.purchasePrice == player.value
+        && latestPeriod.acquiredWeek == acquisition.acquiredWeek
+        && latestPeriod.soldWeek == null
+        && ownerIds(playerAfter).hasAny([request.auth.uid])
+        && ownerIds(playerAfter).hasAll(ownerIds(player))
+        && ownerIds(playerAfter).size() <= ownerIds(player).size() + 1;
+    }
+
+    function validSale(playerId, beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget) {
+      let player = get(/databases/$(database)/documents/players/$(playerId)).data;
+      let playerAfter = getAfter(/databases/$(database)/documents/players/$(playerId)).data;
+      let oldPeriods = beforeHistory[playerId];
+      let newPeriods = afterHistory[playerId];
+      let latestPeriod = newPeriods[newPeriods.size() - 1];
+      return beforeSquad.keys().hasAny([playerId])
+        && !afterSquad.keys().hasAny([playerId])
+        && newPeriods.size() == oldPeriods.size()
+        && latestPeriod.soldWeek is int
+        && latestPeriod.soldWeek >= 0
+        && latestPeriod.soldWeek <= 10
+        && ownerIds(player).hasAny([request.auth.uid])
+        && !ownerIds(playerAfter).hasAny([request.auth.uid])
+        && ownerIds(playerAfter).hasAll(ownerIds(player).difference([request.auth.uid]));
+    }
+
     match /users/{userId} {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == userId
-        && request.resource.data.role == 'member';
-      allow update: if isAdmin() || (signedIn() && request.auth.uid == userId
-        && request.resource.data.role == resource.data.role);
+        && request.resource.data.role == 'member'
+        && request.resource.data.budget == 100
+        && request.resource.data.squad.size() == 0
+        && request.resource.data.playerHistory.size() == 0;
+      allow update: if isAdmin()
+        || validProfileInitialization(userId)
+        || validManagerTransfer(userId);
       allow delete: if isAdmin();
     }
 
     match /players/{playerId} {
       allow read: if signedIn();
-      allow create, delete: if isAdmin();
+      allow create: if isAdmin();
+      allow delete: if isAdmin() && ownerIds(resource.data).size() == 0;
       allow update: if isAdmin()
-        || (signedIn() && resource.data.ownerUid == request.auth.uid
-          && request.resource.data.ownerUid == resource.data.ownerUid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listed', 'listedPrice']))
-        || (signedIn() && resource.data.listed == true
-          && request.resource.data.ownerUid == request.auth.uid
-          && request.resource.data.listed == false
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid', 'listed', 'listedPrice']));
+        || (signedIn() && transfersOpen()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUids', 'ownerUid'])
+          && ((ownerIds(request.resource.data).hasAny([request.auth.uid])
+              && ownerIds(request.resource.data).hasAll(ownerIds(resource.data))
+              && ownerIds(request.resource.data).size() <= ownerIds(resource.data).size() + 1
+              && !get(/databases/$(database)/documents/users/$(request.auth.uid)).data.squad.keys().hasAny([playerId])
+              && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.squad.keys().hasAny([playerId]))
+            || (ownerIds(resource.data).hasAny([request.auth.uid])
+              && !ownerIds(request.resource.data).hasAny([request.auth.uid])
+              && ownerIds(request.resource.data).hasAll(ownerIds(resource.data).difference([request.auth.uid]))
+              && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.squad.keys().hasAny([playerId])
+              && !getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.squad.keys().hasAny([playerId]))));
     }
   }
 }

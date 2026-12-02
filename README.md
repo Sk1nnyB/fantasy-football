@@ -1,6 +1,14 @@
-# Sunday League
+# Five-A-Side League
 
-A private fantasy football league for friends, built with React, Bootstrap, Firebase Authentication and Cloud Firestore.
+An AI vibe coded private fantasy football league for my friends; built with React, Bootstrap, Firebase Authentication and Cloud Firestore.
+
+## Code layout
+
+- `src/hooks` contains authentication, league subscriptions, and player actions.
+- `src/lib` contains Firebase initialization and Firestore repository functions.
+- `src/pages` contains the account and league screens.
+- `src/constants` and `src/utils` hold shared league rules and pure helpers.
+- `src/types/league.d.ts` defines the domain models used by JSDoc annotations in this JavaScript project.
 
 ## Run locally
 
@@ -9,9 +17,15 @@ npm install
 npm run dev
 ```
 
-Without Firebase settings, the app opens in demo mode so you can explore the screens. To use real accounts and shared data, copy `.env.example` to `.env` and add your Firebase web app configuration. Enable Email/Password sign-in in Firebase Authentication and create a Firestore database. Add your deployed GitHub Pages URL to Firebase Authentication's authorized domains.
+To use real accounts and shared data, get `.env` from Ben.
 
-Publish the contents of `firestore.rules` in the Firebase console (Firestore Database > Rules). New accounts are members by default. To grant admin access, change that account's `users/{uid}` document `role` to `admin` in the Firestore console. Admins can add and remove player records in the app. Players require a `name`, `position`, `club`, `number`, `value`, `ownerUid`, and `listed` field. Create a user account for each manager before assigning their `ownerUid` to players.
+Publish the contents of `firestore.rules` in the Firebase console (Firestore Database > Rules). Republish these rules after changing transfer behavior. New accounts are members by default. To grant admin access, change that account's `users/{uid}` document `role` to `admin` in Firestore. Admins can add players and enter each week's value and points. Player documents keep their shared owner list; each manager's `users/{uid}` document stores their personal `squad`, budget, and ownership history. Position is a visual label, not a lineup constraint.
+
+## Season and transfers
+
+Week 1 starts December 16, 2026, following a two-week pre-season. This pre-season is added for development reasons. The season lasts ten weeks. Each manager starts with £100m and fills a seven-player squad: five starters plus two substitutes. All managers choose from the same player pool. Fill open slots during setup; after reaching seven, every transfer is a one-for-one swap and the outgoing player returns to the pool without affecting another manager's squad. Transfers are unavailable on Tuesdays.
+
+Swaps compare the outgoing player's current value with the incoming player's current value, so value changes increase or reduce your remaining budget. The manager profile records purchase value and each ownership period; each player records weekly values and points. Weekly points count only for weeks covered by that manager's ownership period, including past weeks after a player leaves the squad. Admins enter each player's current-week value and points in **Admin data**. Player positions affect their appearance only.
 
 ## Deploy to GitHub Pages
 

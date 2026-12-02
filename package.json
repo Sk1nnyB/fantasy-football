@@ -12,7 +12,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "bootstrap": "^5.3.9",
     "firebase": "^11.10.0",
     "lucide-react": "^1.86.0",
     "react": "^19.3.1",
