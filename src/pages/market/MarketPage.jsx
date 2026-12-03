@@ -30,7 +30,6 @@ function sortPlayers(list, sortKey, sortAsc, week) {
   return sortAsc ? sorted : sorted.reverse();
 }
 
-export default function MarketPage({ players, owned, squad, budget, search, setSearch, onBuy, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
 export default function MarketPage({ players, owned, squad, budget, search, setSearch, onBuy, onSell, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
   const [outgoingId, setOutgoingId] = useState("");
   const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
