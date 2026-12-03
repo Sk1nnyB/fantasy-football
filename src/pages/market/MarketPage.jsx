@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { ArrowUpDown, Plus, Search } from "lucide-react";
+import { ArrowUpDown, Grid2X2, Plus, Search, Table2 } from "lucide-react";
 import { SQUAD_SIZE } from "../../constants/league";
 import { formatPlayerName, formatPlayerValue, formatValueDifference, getPlayerForm } from "../../utils/league";
-import { MARKET_COPY } from "./constants/market";
-import useOutgoingPlayer from "./hooks/useOutgoingPlayer";
 import "./market.css";
+
+const MARKET_COPY = {
+  emptyFull: "Choose a player to replace before confirming a swap.",
+  emptyIncomplete: "Buy a player to fill your open squad places.",
+};
 
 const SORT_OPTIONS = [
   { key: "name", label: "Name" },
@@ -28,9 +31,11 @@ function sortPlayers(list, sortKey, sortAsc, week) {
 }
 
 export default function MarketPage({ players, owned, squad, budget, search, setSearch, onBuy, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
-  const { outgoingId, setOutgoingId, outgoingPlayer } = useOutgoingPlayer(owned);
+  const [outgoingId, setOutgoingId] = useState("");
+  const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
   const [sortKey, setSortKey] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
+  const [viewMode, setViewMode] = useState("cards");
   const week = marketStatus.currentWeek || marketStatus.nextWeek || 1;
   const sortedPlayers = sortPlayers(players, sortKey, sortAsc, week);
   const squadIsFull = owned.length >= SQUAD_SIZE;
@@ -56,8 +61,8 @@ export default function MarketPage({ players, owned, squad, budget, search, setS
         </div>
         {outgoingPlayer && <div className="swap-selected">Replacing <strong>{formatPlayerName(outgoingPlayer.name)}</strong> for up to {formatPlayerValue(Number(budget || 0) + Number(outgoingPlayer.value || 0))}. Select a player below to confirm the swap.</div>}
       </section>
-      <div className="market-toolbar"><label className="search-box"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search players or clubs" /></label><div className="sort-controls"><ArrowUpDown size={14} />{SORT_OPTIONS.map((option) => <button key={option.key} className={`sort-btn ${sortKey === option.key ? "sort-active" : ""}`} onClick={() => { if (sortKey === option.key) setSortAsc(!sortAsc); else { setSortKey(option.key); setSortAsc(option.key === "name"); } }}>{option.label}{sortKey === option.key ? (sortAsc ? " ↑" : " ↓") : ""}</button>)}</div><span className="results-count">{players.length} players available</span></div>
-      {sortedPlayers.length ? <div className="market-grid">{sortedPlayers.map((player, index) => {
+      <div className="market-toolbar"><label className="search-box"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search players or clubs" /></label><div className="sort-controls"><ArrowUpDown size={14} />{SORT_OPTIONS.map((option) => <button key={option.key} className={`sort-btn ${sortKey === option.key ? "sort-active" : ""}`} onClick={() => { if (sortKey === option.key) setSortAsc(!sortAsc); else { setSortKey(option.key); setSortAsc(option.key === "name"); } }}>{option.label}{sortKey === option.key ? (sortAsc ? " ↑" : " ↓") : ""}</button>)}</div><div className="view-toggle" aria-label="Player view"><button type="button" className={viewMode === "cards" ? "active" : ""} onClick={() => setViewMode("cards")} aria-label="Card view" title="Card view"><Grid2X2 size={15} /></button><button type="button" className={viewMode === "table" ? "active" : ""} onClick={() => setViewMode("table")} aria-label="Table view" title="Table view"><Table2 size={15} /></button></div><span className="results-count">{players.length} players available</span></div>
+      {sortedPlayers.length ? viewMode === "cards" ? <div className="market-grid">{sortedPlayers.map((player, index) => {
         const form = getPlayerForm(player);
         return (
         <article className="player-card" key={player.id}>
@@ -80,7 +85,20 @@ export default function MarketPage({ players, owned, squad, budget, search, setS
           </div>
         </article>
         );
-      })}</div> : <div className="empty-state"><span className="empty-icon"><Search size={22} /></span><h2>No available players</h2><p>{squadIsFull ? MARKET_COPY.emptyFull : MARKET_COPY.emptyIncomplete}</p></div>}
+      })}</div> : <div className="market-table-wrap"><table className="market-table"><thead><tr><th>Player</th><th>Club</th><th>Value</th><th>Form</th><th>Points</th><th>Status</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>{sortedPlayers.map((player) => {
+        const form = getPlayerForm(player);
+        return (
+          <tr key={player.id}>
+            <td><button className="table-player-name" type="button" onClick={() => onSelectPlayer(player)}>{formatPlayerName(player.name)}<small>{player.age ? `Age ${player.age}` : ""}{player.age && player.foot ? " · " : ""}{player.foot ? `${player.foot} foot` : ""}</small></button>{player.injured && <span className="table-injury">Injured</span>}</td>
+            <td>{player.club || "Independent"}</td>
+            <td><strong>{formatPlayerValue(player.value)}</strong></td>
+            <td>{form ?? "—"}</td>
+            <td>{player.weeklyPoints?.[week] || "0"}</td>
+            <td><span className="listing-status"><i />{player.ownerName ? `Owned by ${player.ownerName}` : "Available"}</span></td>
+            <td><button className="button-small table-action" onClick={() => { if (squadIsFull && outgoingPlayer) onSwap(outgoingPlayer, player); else if (!squadIsFull) onBuy(player); }} disabled={!marketStatus.canTrade || (squadIsFull && !outgoingPlayer)}>{squadIsFull ? (outgoingPlayer ? "Swap" : "Select player") : `Buy · ${formatPlayerValue(player.value)}`} <Plus size={12} /></button></td>
+          </tr>
+        );
+      })}</tbody></table></div> : <div className="empty-state"><span className="empty-icon"><Search size={22} /></span><h2>No available players</h2><p>{squadIsFull ? MARKET_COPY.emptyFull : MARKET_COPY.emptyIncomplete}</p></div>}
     </>
   );
 }

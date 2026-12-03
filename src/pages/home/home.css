@@ -27,6 +27,9 @@
 .market-shortcut strong{font:600 18px var(--font-display)}
 .market-shortcut>div>span:last-child{font-size:9px;color:#8b938a}
 .market-shortcut button{border:0;background:var(--acid);width:29px;height:29px;font-size:14px;color:var(--green)}
+/* Pitch formation selector */
+.formation-select{margin-left:auto;display:flex;align-items:center;gap:7px;color:#66736a;font-size:8px;font-weight:700}
+.formation-select select{height:28px;padding:0 24px 0 8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:9px;font-weight:700}
 @media(max-width:1100px){.home-grid{grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr)}.pitch{height:410px}}
 @media(max-width:760px){
   .welcome-row{align-items:flex-start;gap:12px}

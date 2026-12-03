@@ -71,6 +71,7 @@ export interface ManagerProfile {
   seasonHistory?: Record<string, { points: number; weeklyPoints: Record<number, number>; rank?: number }>;
   weeklyTransfer?: WeeklyTransfer;
   weeklyTransfers?: WeeklyTransfer[];
+  formation?: "1-1-2-1" | "1-3-1" | "1-2-2" | "1-2-1-1" | "1-1-1-2";
 }
 
 export type PlayerDraft = Omit<Player, "id">;

@@ -2,15 +2,17 @@ import { useState } from "react";
 import { CircleHelp } from "lucide-react";
 import { LEAGUE_NAME, SQUAD_SIZE, STARTER_COUNT, SUBSTITUTE_COUNT, SEASON_LENGTH_WEEKS, STARTING_BUDGET } from "../../constants/league";
 import { formatPlayerName, formatPlayerValue, getJerseyTextColor, getPlayerJerseyColor } from "../../utils/league";
-import { PITCH_LAYOUT } from "./constants/home";
+import { PITCH_LAYOUT, FORMATIONS, DEFAULT_FORMATION } from "./constants/home";
 import useLineup from "./hooks/useLineup";
 import { splitLineup } from "./utils/lineup";
 import "./home.css";
 
-export default function HomePage({ owned, managers, displayName, teamValue, budget, week, seasonStatus, weeklyPoints, setPage }) {
+export default function HomePage({ owned, managers, displayName, teamValue, budget, week, seasonStatus, weeklyPoints, setPage, formation, onFormationChange }) {
   const { lineup, movePlayer } = useLineup(owned);
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
+  const currentFormation = FORMATIONS[formation] ? formation : DEFAULT_FORMATION;
+  const pitchLayout = FORMATIONS[currentFormation].layout;
 
   const { starters, substitutes } = splitLineup(lineup, STARTER_COUNT, SUBSTITUTE_COUNT);
   const topThree = [...managers].sort((a, b) => Number(b.points || 0) - Number(a.points || 0)).slice(0, 3);
@@ -64,21 +66,21 @@ export default function HomePage({ owned, managers, displayName, teamValue, budg
           <div className="section-head"><div><span className="eyebrow">YOUR STARTING FIVE</span><h2>The pitch</h2></div><button className="text-action" onClick={() => setPage("market")}>Manage squad <span>→</span></button></div>
           <div className="pitch">
             <div className="pitch-lines"><span className="halfway-line" /><span className="center-circle" /><span className="penalty-box penalty-top" /><span className="penalty-box penalty-bottom" /><span className="goal goal-top" /><span className="goal goal-bottom" /></div>
-            {PITCH_LAYOUT.map(([start, end], index) => starters.slice(start, end)).map((row, index) => (
+            {pitchLayout.map(([start, end]) => starters.slice(start, end)).map((row, index) => (
               <div key={index} className="pitch-row">{row.map((player) => (
                 <div key={player.id} className={`pitch-player${draggingId === player.id ? " is-dragging" : ""}${dragOverId === player.id ? " is-drag-over" : ""}`} draggable
                   onDragStart={(event) => startPlayerDrag(event, player)} onDragEnter={(event) => { event.preventDefault(); if (draggingId !== player.id) setDragOverId(player.id); }}
                   onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragOverId(null); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDragEnd={finishPlayerDrag}
                   onDrop={(event) => { event.preventDefault(); movePlayer(event.dataTransfer.getData("text/player-id"), player.id); finishPlayerDrag(); }}>
                   {(() => { const jerseyColor = getPlayerJerseyColor(player); return <span className="shirt" style={{ backgroundColor: jerseyColor, color: getJerseyTextColor(jerseyColor) }}><b>{player.number || "·"}</b></span>; })()}
-                  <span className="pitch-player-name">{formatPlayerName(player.name)}</span><span className="pitch-player-points"><small>{player.points || "—"} pts</small></span>
+                  <span className="pitch-player-name">{formatPlayerName(player.name)}</span><span className="pitch-player-points"><small>{player.points || "—"} pts · {formatPlayerValue(player.value)}</small></span>
                 </div>
               ))}</div>
             ))}
             {starters.length === 0 && <div className="empty-pitch">Your first signing is waiting in the market.</div>}
             <div className="pitch-overlay-label">{LEAGUE_NAME}</div>
           </div>
-          <div className="pitch-legend"><span><i className="legend-dot dot-green" /> Starting five</span><span className="formation-label">5-A-SIDE</span></div>
+          <div className="pitch-legend"><span><i className="legend-dot dot-green" /> Starting five</span><label className="formation-select"><span>FORMATION</span><select value={currentFormation} onChange={(event) => onFormationChange?.(event.target.value)}>{Object.entries(FORMATIONS).map(([key, option]) => <option key={key} value={key}>{option.label}</option>)}</select></label></div>
           <div className="substitutes">
             <div className="substitutes-heading"><span>SUBSTITUTES</span><small>{substitutes.length} / {SUBSTITUTE_COUNT}</small></div>
             <div className="substitute-list">
@@ -87,7 +89,7 @@ export default function HomePage({ owned, managers, displayName, teamValue, budg
                   onDragStart={(event) => startPlayerDrag(event, player)} onDragEnter={(event) => { event.preventDefault(); if (draggingId !== player.id) setDragOverId(player.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "move"; }} onDragEnd={finishPlayerDrag}
                   onDrop={(event) => { event.preventDefault(); movePlayer(event.dataTransfer.getData("text/player-id"), player.id); finishPlayerDrag(); }}>
                   {(() => { const jerseyColor = getPlayerJerseyColor(player); return <span className="shirt" style={{ backgroundColor: jerseyColor, color: getJerseyTextColor(jerseyColor) }}><b>{player.number || "·"}</b></span>; })()}
-                  <span><strong>{formatPlayerName(player.name)}</strong><small>{player.club}</small></span>
+                  <span><strong>{formatPlayerName(player.name)}</strong><small>{player.club} · {formatPlayerValue(player.value)}</small></span>
                 </div>
               ))}
               {Array.from({ length: SUBSTITUTE_COUNT - substitutes.length }, (_, index) => <div className="substitute-player substitute-empty" key={`empty-${index}`}><span className="substitute-shirt">+</span><span><strong>Open spot</strong><small>Sign a player to fill</small></span></div>)}

@@ -55,6 +55,7 @@ export default function useAuth() {
               budget: STARTING_BUDGET,
               squad: {},
               playerHistory: {},
+              formation: "1-1-2-1",
             };
             try {
               await setDoc(profileRef, defaultProfile);
@@ -179,6 +180,7 @@ export default function useAuth() {
       budget: STARTING_BUDGET,
       squad: {},
       playerHistory: {},
+      formation: "1-1-2-1",
     });
   };
 
@@ -186,11 +188,12 @@ export default function useAuth() {
     signInWithEmailAndPassword(auth, email, password);
   const logOut = () => signOut(auth);
 
-  /** @param {{ name?: string, club?: string }} updates */
+  /** @param {{ name?: string, club?: string, formation?: string }} updates */
   const updateManagerProfile = async (updates) => {
     const changes = {};
     if (updates.name != null) changes.name = updates.name;
     if (updates.club != null) changes.club = updates.club;
+    if (updates.formation != null) changes.formation = updates.formation;
     if (Object.keys(changes).length === 0) return;
     if (db && user) {
       await setDoc(doc(db, "users", user.uid), changes, { merge: true });

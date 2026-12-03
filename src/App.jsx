@@ -138,6 +138,7 @@ function App() {
       budget: Math.max(0, STARTING_BUDGET - spent),
       squad: demoSquad,
       playerHistory,
+      formation: profile?.formation || "1-1-2-1",
     });
   };
 
@@ -261,6 +262,10 @@ function App() {
               displayName={displayName}
               teamValue={teamValue}
               setPage={changePage}
+              formation={profile?.formation}
+              onFormationChange={async (formation) => {
+                await updateManagerProfile({ formation });
+              }}
             />
           )}
           {page === "market" && (
