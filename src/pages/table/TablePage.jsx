@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { SEASON_LENGTH_WEEKS } from "../../constants/league";
 import { getManagerWeekPoints } from "../../utils/league";
+import ManagerTeamModal from "../../components/ManagerTeamModal";
 import { buildTableColumns, sortManagers } from "./utils/table";
 import "./table.css";
 
 /** @param {{ players: import('../../types/league').Player[], managers: import('../../types/league').Manager[], week: number | null }} props */
 export default function TablePage({ players, managers, week }) {
+  const [selectedManager, setSelectedManager] = useState(null);
   const sorted = sortManagers(managers);
   const weekCount = week ? Math.min(week, SEASON_LENGTH_WEEKS) : 0;
   const tableColumns = buildTableColumns(SEASON_LENGTH_WEEKS);
@@ -38,7 +41,11 @@ export default function TablePage({ players, managers, week }) {
           <div
             className={`standing-row ${index === 0 ? "first-place" : ""}`}
             key={manager.uid || manager.name}
-            style={{ gridTemplateColumns: tableColumns }}
+            style={{ gridTemplateColumns: tableColumns, cursor: "pointer" }}
+            role="button"
+            tabIndex={0}
+            onClick={() => setSelectedManager(manager)}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSelectedManager(manager); }}
           >
             <span className="standing-rank">{String(index + 1).padStart(2, "0")}</span>
             <span className="standing-person">
@@ -61,6 +68,12 @@ export default function TablePage({ players, managers, week }) {
           </div>
         ))}
       </div>
+      <ManagerTeamModal
+        open={!!selectedManager}
+        manager={selectedManager}
+        players={players}
+        onClose={() => setSelectedManager(null)}
+      />
     </>
   );
 }

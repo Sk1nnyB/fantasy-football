@@ -1,37 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CircleHelp } from "lucide-react";
 import { LEAGUE_NAME, SQUAD_SIZE, STARTER_COUNT, SUBSTITUTE_COUNT, SEASON_LENGTH_WEEKS, STARTING_BUDGET } from "../../constants/league";
 import { formatPlayerName, formatPlayerValue, getJerseyTextColor, getPlayerJerseyColor } from "../../utils/league";
+import { PITCH_LAYOUT } from "./constants/home";
+import useLineup from "./hooks/useLineup";
+import { splitLineup } from "./utils/lineup";
 import "./home.css";
 
 export default function HomePage({ owned, managers, displayName, teamValue, budget, week, seasonStatus, weeklyPoints, setPage }) {
-  const [lineup, setLineup] = useState(() => owned.slice(0, SQUAD_SIZE));
+  const { lineup, movePlayer } = useLineup(owned);
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
 
-  useEffect(() => {
-    setLineup((current) => {
-      const available = new Map(owned.map((player) => [player.id, player]));
-      const kept = current.filter((player) => available.has(player.id)).map((player) => available.get(player.id));
-      const keptIds = new Set(kept.map((player) => player.id));
-      return [...kept, ...owned.filter((player) => !keptIds.has(player.id))].slice(0, SQUAD_SIZE);
-    });
-  }, [owned]);
-
-  const movePlayer = (sourceId, targetId) => {
-    if (!sourceId || sourceId === targetId) return;
-    setLineup((current) => {
-      const next = [...current];
-      const sourceIndex = next.findIndex((player) => player.id === sourceId);
-      const targetIndex = next.findIndex((player) => player.id === targetId);
-      if (sourceIndex < 0 || targetIndex < 0) return current;
-      [next[sourceIndex], next[targetIndex]] = [next[targetIndex], next[sourceIndex]];
-      return next;
-    });
-  };
-
-  const starters = lineup.slice(0, STARTER_COUNT);
-  const substitutes = lineup.slice(STARTER_COUNT, STARTER_COUNT + SUBSTITUTE_COUNT);
+  const { starters, substitutes } = splitLineup(lineup, STARTER_COUNT, SUBSTITUTE_COUNT);
   const topThree = [...managers].sort((a, b) => Number(b.points || 0) - Number(a.points || 0)).slice(0, 3);
 
   const startPlayerDrag = (event, player) => {
@@ -83,7 +64,7 @@ export default function HomePage({ owned, managers, displayName, teamValue, budg
           <div className="section-head"><div><span className="eyebrow">YOUR STARTING FIVE</span><h2>The pitch</h2></div><button className="text-action" onClick={() => setPage("market")}>Manage squad <span>→</span></button></div>
           <div className="pitch">
             <div className="pitch-lines"><span className="halfway-line" /><span className="center-circle" /><span className="penalty-box penalty-top" /><span className="penalty-box penalty-bottom" /><span className="goal goal-top" /><span className="goal goal-bottom" /></div>
-            {[starters.slice(0, 2), starters.slice(2, 4), starters.slice(4, 5)].map((row, index) => (
+            {PITCH_LAYOUT.map(([start, end], index) => starters.slice(start, end)).map((row, index) => (
               <div key={index} className="pitch-row">{row.map((player) => (
                 <div key={player.id} className={`pitch-player${draggingId === player.id ? " is-dragging" : ""}${dragOverId === player.id ? " is-drag-over" : ""}`} draggable
                   onDragStart={(event) => startPlayerDrag(event, player)} onDragEnter={(event) => { event.preventDefault(); if (draggingId !== player.id) setDragOverId(player.id); }}

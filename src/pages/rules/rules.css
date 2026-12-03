@@ -1,1 +1,23 @@
-.table-gameweek{display:flex;align-items:center;padding:8px 10px;border:1px solid var(--line);background:#fff;color:#6c786d;font-size:9px}.how-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.how-item{min-height:190px;padding:21px;background:#fff}.how-number{display:block;color:#86a45d;font:700 12px var(--font-display);letter-spacing:.8px}.how-item h2{max-width:330px;margin:13px 0 8px;font:600 24px/1 var(--font-display);color:#29372d}.how-item p{max-width:470px;margin:0;color:#7e887f;font-size:10px;line-height:1.7}.market-notice{display:block;padding:12px 14px;margin:15px 0 0;background:#edf2e4;border:1px solid #dfe8d3;color:#4f664c;font-size:10px}.market-notice-closed{background:#f8ece7;border-color:#efdad1;color:#925a48}@media(max-width:760px){.how-grid{grid-template-columns:1fr}.how-item{min-height:0;padding:16px}.table-gameweek{font-size:7px}}
+.table-gameweek{display:flex;align-items:center;padding:8px 10px;border:1px solid var(--line);background:#fff;color:#6c786d;font-size:9px}.how-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.how-item{min-height:190px;padding:21px;background:#fff}.how-number{display:block;color:#86a45d;font:700 12px var(--font-display);letter-spacing:.8px}.how-item h2{max-width:330px;margin:13px 0 8px;font:600 24px/1 var(--font-display);color:#29372d}.how-item p{max-width:470px;margin:0;color:#7e887f;font-size:10px;line-height:1.7}.market-notice{display:block;padding:12px 14px;margin:15px 0 0;background:#edf2e4;border:1px solid #dfe8d3;color:#4f664c;font-size:10px}.market-notice-closed{background:#f8ece7;border-color:#efdad1;color:#925a48}.scoring-section{margin-top:15px;padding:21px;background:#fff;border:1px solid var(--line)}.scoring-heading{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}.scoring-heading h2{margin:0;font:600 24px/1 var(--font-display);color:#29372d}.scoring-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}.scoring-row{min-height:58px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:10px}.scoring-row strong{min-width:50px;font:700 14px var(--font-display)}.scoring-row span{line-height:1.35}.points-positive{color:#64804d}.points-negative{color:#b85d43}.scoring-footnote{margin:10px 0 0;color:#7e887f;font-size:9px;line-height:1.5}@media(max-width:760px){
+  .how-grid{grid-template-columns:1fr}
+  .how-item{min-height:0;padding:16px}
+  .how-item h2{font-size:20px}
+  .how-item p{font-size:9px}
+  .table-gameweek{font-size:7px}
+  .scoring-section{padding:16px}
+  .scoring-heading h2{font-size:20px}
+  .scoring-table{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scoring-row{min-height:56px;padding:9px}
+  .scoring-row strong{min-width:38px;font-size:13px}
+  .scoring-row span{font-size:9px}
+  .market-notice{font-size:9px;padding:10px 12px}
+}
+@media(max-width:420px){
+  .how-item{padding:14px}
+  .how-item h2{font-size:18px}
+  .scoring-table{grid-template-columns:1fr}
+  .scoring-row{min-height:48px;padding:8px 10px}
+  .scoring-row strong{min-width:34px;font-size:12px}
+  .scoring-row span{font-size:8px}
+  .scoring-footnote{font-size:8px}
+}

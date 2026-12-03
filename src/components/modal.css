@@ -1,0 +1,36 @@
+ .modal-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#10271bbb;backdrop-filter:blur(3px)}
+.modal-card{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 18px 50px #10271b38}
+.modal-header{height:58px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.modal-header h2{margin:0;font:600 24px/1 var(--font-display);color:#29372d}
+.modal-close{width:32px;height:32px;border:0;background:#f1f3ed;color:#647067;display:grid;place-items:center}
+.modal-body{max-height:calc(100vh - 98px);overflow:auto;padding:18px}
+@media(max-width:760px){.modal-backdrop{padding:10px}.modal-card{max-height:calc(100vh - 20px)}.modal-body{max-height:calc(100vh - 78px)}}
+
+/* Account modal form */
+.account-form{display:flex;flex-direction:column;gap:16px}
+.account-field{display:flex;flex-direction:column;gap:4px}
+.account-label{font:600 13px/1 var(--font-body,system-ui);color:#647067;text-transform:uppercase;letter-spacing:.04em}
+.account-field input{height:40px;padding:0 12px;border:1px solid var(--line,#d4d9d0);background:#f8faf6;font:400 15px/1 var(--font-body,system-ui);color:#29372d;outline:none;transition:border-color .15s}
+.account-field input:focus{border-color:#3c7a4a;box-shadow:0 0 0 2px #3c7a4a22}
+.account-hint{font:400 12px/1.4 var(--font-body,system-ui);color:#8a9a8e}
+.account-save{margin-top:4px;height:40px;border:0;background:#29372d;color:#fff;font:600 14px/1 var(--font-body,system-ui);cursor:pointer;transition:opacity .15s}
+.account-save:disabled{opacity:.4;cursor:not-allowed}
+.account-save:not(:disabled):hover{opacity:.85}
+.account-divider{height:1px;background:var(--line,#d4d9d0);margin:18px 0}
+.account-logout{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;font:400 14px/1 var(--font-body,system-ui);color:#b34040;cursor:pointer}
+.account-logout:hover{text-decoration:underline}
+
+/* Manager team modal */
+.team-modal-header{margin-bottom:14px}
+.team-modal-club{display:block;font:600 11px/1 var(--font-body,system-ui);color:#29372d;letter-spacing:.3px;text-transform:uppercase}
+.team-modal-stat{display:block;margin-top:5px;font-size:10px;color:#879087}
+.team-modal-empty{color:#879087;font-size:11px;text-align:center;padding:24px 0}
+.team-modal-list{display:flex;flex-direction:column;gap:1px;border:1px solid var(--line)}
+.team-modal-player{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fafcf8}
+.team-modal-player:nth-child(even){background:#f4f6f0}
+.team-modal-shirt{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 11px var(--font-display);flex-shrink:0}
+.team-modal-info{flex:1;min-width:0}
+.team-modal-info strong{display:block;font:600 13px/1.2 var(--font-display);color:#29372d}
+.team-modal-info small{display:block;margin-top:2px;font-size:9px;color:#879087}
+.team-modal-value{font:600 11px var(--font-display);color:#58715f;white-space:nowrap}
+.team-modal-form{width:28px;text-align:right;font:600 11px var(--font-display);color:#71836a}

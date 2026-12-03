@@ -7,6 +7,7 @@ import {
   updatePlayerWeek,
 } from "../lib/leagueRepository";
 import { STARTING_BUDGET } from "../constants/league";
+import { formatPlayerValue, formatValueDifference } from "../utils/league";
 
 /** @param {{ user: { uid: string } | null, profile: import('../types/league').ManagerProfile | null, setProfile: (update: (profile: import('../types/league').ManagerProfile) => import('../types/league').ManagerProfile) => void, demoMode: boolean, owned: import('../types/league').Player[], players: import('../types/league').Player[], managers: import('../types/league').Manager[], setPlayers: (update: (players: import('../types/league').Player[]) => import('../types/league').Player[]) => void, notify: (message: string) => void, marketStatus: import('../utils/league').MarketStatus }} options */
 export default function useLeagueActions({
@@ -80,7 +81,7 @@ export default function useLeagueActions({
         },
       }));
       notify(
-        `${player.name} added for ${formatMoney(purchasePrice)}; ${formatMoney(budget - purchasePrice)} remains.`,
+        `${player.name} added for ${formatPlayerValue(purchasePrice)}; ${formatPlayerValue(budget - purchasePrice)} remains.`,
       );
       return;
     }
@@ -92,7 +93,7 @@ export default function useLeagueActions({
         acquiredWeek,
       );
       notify(
-        `${player.name} added for ${formatMoney(result.price)}; ${formatMoney(result.budget)} remains.`,
+        `${player.name} added for ${formatPlayerValue(result.price)}; ${formatPlayerValue(result.budget)} remains.`,
       );
     } catch (error) {
       notify(error.message);
@@ -109,75 +110,179 @@ export default function useLeagueActions({
       return;
     }
 
+    const week = marketStatus.currentWeek || 0;
+    const inSeason = marketStatus.phase === "season" && week > 0;
+    const existingTransfer = inSeason ? profile?.weeklyTransfer : null;
+
+    // Detect "changing mind": the user is swapping the player they received
+    // from an earlier swap this week, effectively choosing a new replacement
+    // for the original outgoing player.
+    const changingMind =
+      existingTransfer?.week === week &&
+      outgoingPlayer.id === existingTransfer.incomingId;
+
+    // Block a second distinct outgoing player during season
+    if (inSeason && existingTransfer?.week === week && !changingMind) {
+      notify(
+        "You've already used your transfer this week. To change who you swapped in, select that player and pick a new replacement.",
+      );
+      return;
+    }
+
+    // When changing mind the real outgoing is the original one, not the
+    // intermediate player the user clicked on.
+    const realOutgoingId = changingMind
+      ? existingTransfer.outgoingId
+      : outgoingPlayer.id;
+    const realOutgoingPlayer = changingMind
+      ? players.find((p) => p.id === realOutgoingId) || outgoingPlayer
+      : outgoingPlayer;
+    const realAcquisition = changingMind
+      ? (existingTransfer.originalSquad || {})[realOutgoingId] || acquisition
+      : acquisition;
+
     if (!db || demoMode) {
-      const salePrice = Number(outgoingPlayer.value || 0);
+      const salePrice = Number(realOutgoingPlayer.value || 0);
       const purchasePrice = Number(incomingPlayer.value || 0);
       const budget = Number(profile?.budget ?? STARTING_BUDGET);
-      const nextBudget = budget + salePrice - purchasePrice;
+
+      const originalBudget = changingMind
+        ? Number(existingTransfer.originalBudget ?? budget)
+        : budget;
+      const originalSquad = changingMind
+        ? existingTransfer.originalSquad || profile.squad || {}
+        : profile.squad || {};
+      const originalHistory = changingMind
+        ? existingTransfer.originalPlayerHistory || profile.playerHistory || {}
+        : profile.playerHistory || {};
+
+      // Undoing the swap entirely (swapping back to the original player)
+      const undoing = incomingPlayer.id === realOutgoingId;
+      const nextBudget = undoing
+        ? originalBudget
+        : originalBudget + salePrice - purchasePrice;
       if (nextBudget < 0) {
         notify("Your budget is too low for this swap.");
         return;
       }
-      const acquiredWeek =
-        marketStatus.phase === "preseason" ? 1 : marketStatus.currentWeek;
-      const { [outgoingPlayer.id]: removedPlayer, ...remainingSquad } =
-        profile.squad;
-      const nextSquad = {
-        ...remainingSquad,
-        [incomingPlayer.id]: { acquiredWeek, purchasePrice },
-      };
-      const history = { ...(profile.playerHistory || {}) };
-      const acquisitions = [...(history[outgoingPlayer.id] || [acquisition])];
-      acquisitions[acquisitions.length - 1] = {
-        ...acquisitions.at(-1),
-        soldWeek: marketStatus.currentWeek || 0,
-      };
-      history[outgoingPlayer.id] = acquisitions;
-      history[incomingPlayer.id] = [
-        ...(history[incomingPlayer.id] || []),
-        { acquiredWeek, purchasePrice, soldWeek: null },
-      ];
+
+      const acquiredWeek = marketStatus.phase === "preseason" ? 1 : week;
+      const { [realOutgoingId]: _removed, ...remainingSquad } = originalSquad;
+
+      let nextSquad;
+      if (undoing) {
+        // Restore original squad exactly
+        nextSquad = { ...originalSquad };
+      } else {
+        nextSquad = {
+          ...remainingSquad,
+          [incomingPlayer.id]: { acquiredWeek, purchasePrice },
+        };
+      }
+
+      const history = JSON.parse(JSON.stringify(originalHistory));
+      if (!undoing) {
+        const acquisitions = [...(history[realOutgoingId] || [realAcquisition])];
+        acquisitions[acquisitions.length - 1] = {
+          ...acquisitions.at(-1),
+          soldWeek: week,
+        };
+        history[realOutgoingId] = acquisitions;
+        history[incomingPlayer.id] = [
+          ...(history[incomingPlayer.id] || []),
+          { acquiredWeek, purchasePrice, soldWeek: null },
+        ];
+      }
+
+      // Collect all player-ownership changes in one pass
+      const removeOwnership = new Set();
+      const addOwnership = new Set();
+
+      if (!undoing) {
+        removeOwnership.add(realOutgoingId);
+        addOwnership.add(incomingPlayer.id);
+      }
+      // When changing mind, also release the previous incoming player
+      if (changingMind && outgoingPlayer.id !== incomingPlayer.id) {
+        removeOwnership.add(outgoingPlayer.id);
+      }
+      // When undoing, restore ownership to original outgoing
+      if (undoing && changingMind) {
+        addOwnership.add(realOutgoingId);
+        removeOwnership.add(outgoingPlayer.id);
+      }
+
       setPlayers((current) =>
         current.map((item) => {
-          if (item.id === outgoingPlayer.id) {
+          if (removeOwnership.has(item.id)) {
             return {
               ...item,
               ownerUids: (item.ownerUids || []).filter(
                 (ownerId) => ownerId !== user.uid,
               ),
-              ownerUid: item.ownerUid === user.uid ? undefined : item.ownerUid,
+              ownerUid:
+                item.ownerUid === user.uid ? undefined : item.ownerUid,
             };
           }
-          if (item.id === incomingPlayer.id) {
+          if (addOwnership.has(item.id)) {
             return {
               ...item,
-              ownerUids: [...new Set([...(item.ownerUids || []), user.uid])],
+              ownerUids: [
+                ...new Set([...(item.ownerUids || []), user.uid]),
+              ],
             };
           }
           return item;
         }),
       );
+
+      const weeklyTransfer =
+        inSeason && !undoing
+          ? {
+              week,
+              outgoingId: realOutgoingId,
+              incomingId: incomingPlayer.id,
+              originalBudget,
+              originalSquad,
+              originalPlayerHistory: originalHistory,
+            }
+          : null;
       setProfile((current) => ({
         ...current,
         budget: nextBudget,
         squad: nextSquad,
         playerHistory: history,
+        weeklyTransfer,
       }));
-      notify(
-        `${outgoingPlayer.name} swapped for ${incomingPlayer.name}. Budget: ${formatMoney(nextBudget)} (${formatDifference(salePrice - purchasePrice)}).`,
-      );
+
+      if (undoing) {
+        notify(
+          `Transfer reversed — ${realOutgoingPlayer.name} is back. Budget: ${formatPlayerValue(nextBudget)}.`,
+        );
+      } else {
+        notify(
+          `${realOutgoingPlayer.name} swapped for ${incomingPlayer.name}. Budget: ${formatPlayerValue(nextBudget)} (${formatValueDifference(salePrice - purchasePrice)}).`,
+        );
+      }
       return;
     } else {
       try {
         const result = await swapPlayersTransaction(
-          outgoingPlayer.id,
+          realOutgoingId,
           incomingPlayer.id,
           user.uid,
-          marketStatus.currentWeek || 0,
+          week,
+          changingMind ? outgoingPlayer.id : null,
         );
-        notify(
-          `${outgoingPlayer.name} swapped for ${incomingPlayer.name}. Budget: ${formatMoney(result.budget)} (${formatDifference(result.profitLoss)}).`,
-        );
+        if (result.undone) {
+          notify(
+            `Transfer reversed — ${realOutgoingPlayer.name} is back. Budget: ${formatPlayerValue(result.budget)}.`,
+          );
+        } else {
+          notify(
+            `${realOutgoingPlayer.name} swapped for ${incomingPlayer.name}. Budget: ${formatPlayerValue(result.budget)} (${formatValueDifference(result.salePrice - result.purchasePrice)}).`,
+          );
+        }
       } catch (error) {
         notify(error.message);
       }
@@ -200,9 +305,9 @@ export default function useLeagueActions({
     }
   };
 
-  const updatePlayerForWeek = async (player, week, value, points) => {
+  const updatePlayerForWeek = async (player, week, value, points, injured = false, jerseyColor = null) => {
     try {
-      if (db) await updatePlayerWeek(player.id, week, value, points);
+      if (db) await updatePlayerWeek(player.id, week, value, points, injured, jerseyColor);
       else
         setPlayers((current) =>
           current.map((item) =>
@@ -210,7 +315,10 @@ export default function useLeagueActions({
               ? {
                   ...item,
                   value,
-                  valueHistory: { ...(item.valueHistory || {}), [week]: value },
+                  injured,
+                  jerseyColor,
+                  valueHistory:
+                    { ...(item.valueHistory || {}), [week]: value },
                   weeklyPoints: {
                     ...(item.weeklyPoints || {}),
                     [week]: points,
@@ -254,13 +362,4 @@ export default function useLeagueActions({
     removePlayer,
     updatePlayerForWeek,
   };
-}
-
-function formatMoney(amount) {
-  return `£${Number(amount || 0).toFixed(1)}m`;
-}
-
-function formatDifference(amount) {
-  const difference = Number(amount || 0);
-  return `${difference >= 0 ? "+" : "−"}${formatMoney(Math.abs(difference))}`;
 }

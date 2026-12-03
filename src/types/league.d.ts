@@ -28,7 +28,8 @@ export interface Player {
   ownerName?: string;
   valueHistory?: Record<number, number>;
   weeklyPoints?: Record<number, number>;
-  jerseyColor?: string;
+  jerseyColor?: string | null;
+  injured?: boolean;
 }
 
 export interface Acquisition {
@@ -48,6 +49,16 @@ export interface Manager {
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
   seasonHistory?: Record<string, { points: number; weeklyPoints: Record<number, number>; rank?: number }>;
+  weeklyTransfer?: WeeklyTransfer;
+}
+
+export interface WeeklyTransfer {
+  week: number;
+  outgoingId: string;
+  incomingId: string;
+  originalBudget: number;
+  originalSquad: Record<string, Acquisition>;
+  originalPlayerHistory: Record<string, Acquisition[]>;
 }
 
 export interface ManagerProfile {
@@ -58,6 +69,8 @@ export interface ManagerProfile {
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
   seasonHistory?: Record<string, { points: number; weeklyPoints: Record<number, number>; rank?: number }>;
+  weeklyTransfer?: WeeklyTransfer;
+  weeklyTransfers?: WeeklyTransfer[];
 }
 
 export type PlayerDraft = Omit<Player, "id">;

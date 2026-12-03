@@ -194,6 +194,32 @@ export function getPlayerJerseyColor(player) {
   return JERSEY_PALETTE[hash % JERSEY_PALETTE.length];
 }
 
+/** The latest three recorded weekly scores, averaged to 1 decimal place. */
+export function getPlayerForm(player) {
+  const records = Object.entries(player?.weeklyPoints || {})
+    .filter(([, points]) => points != null)
+    .sort(([a], [b]) => Number(b) - Number(a))
+    .slice(0, 3);
+  if (records.length === 0) return null;
+  const total = records.reduce((sum, [, points]) => sum + Number(points || 0), 0);
+  return Math.round((total / records.length) * 10) / 10;
+}
+
+/** Latest week for which weekly points were recorded. */
+export function getPlayerLastAppearance(player) {
+  const weekNumbers = Object.entries(player?.weeklyPoints || {})
+    .filter(([, points]) => points != null)
+    .map(([week]) => Number(week));
+  if (weekNumbers.length === 0) return null;
+  return Math.max(...weekNumbers);
+}
+
+/** Format a budget amount as a signed difference string, e.g. "+£2.5m" or "−£1.0m". */
+export function formatValueDifference(amount) {
+  const difference = Number(amount || 0);
+  return `${difference >= 0 ? "+" : "−"}${formatPlayerValue(Math.abs(difference))}`;
+}
+
 /** @param {string} hex */
 export function getJerseyTextColor(hex) {
   const normalized = String(hex).replace("#", "");
@@ -201,7 +227,7 @@ export function getJerseyTextColor(hex) {
   const red = parseInt(normalized.slice(0, 2), 16);
   const green = parseInt(normalized.slice(2, 4), 16);
   const blue = parseInt(normalized.slice(4, 6), 16);
-  return (red * 299 + green * 587 + blue * 114) / 1000 >= 150
+  return (red * 299 + green * 587 + blue * 100) / 1000 >= 150
     ? "#173829"
     : "#FFFFFF";
 }

@@ -5,6 +5,72 @@
 .pitch{height:455px;position:relative;overflow:hidden;background-color:#347450;background-image:repeating-linear-gradient(0deg,#ffffff06 0,#ffffff06 1px,transparent 1px,transparent 39px),repeating-linear-gradient(90deg,#ffffff09 0,#ffffff09 1px,transparent 1px,transparent 61px),linear-gradient(90deg,#2c6945,#3f8559 48%,#36734b);border:5px solid #e8eee7;display:flex;flex-direction:column;justify-content:space-around;padding:20px 12px;isolation:isolate}.pitch:before,.pitch:after{content:'';position:absolute;z-index:-1;background:#ffffff08;inset:0 0 auto;height:50%}.pitch:after{top:50%;background:#00000006}.pitch-lines{position:absolute;inset:9px;border:1px solid #ffffff80;pointer-events:none}.halfway-line{position:absolute;top:50%;left:0;right:0;border-top:1px solid #ffffff80}.center-circle{position:absolute;width:94px;height:94px;border:1px solid #ffffff80;border-radius:50%;top:calc(50% - 47px);left:calc(50% - 47px)}.penalty-box{position:absolute;left:50%;width:43%;height:14%;transform:translateX(-50%);border:1px solid #ffffff80}.penalty-top{top:0;border-top:0}.penalty-bottom{bottom:0;border-bottom:0}.goal{position:absolute;left:50%;width:19%;height:3%;transform:translateX(-50%);border:1px solid #ffffff90}.goal-top{top:0;border-top:0}.goal-bottom{bottom:0;border-bottom:0}.pitch-row{z-index:1;display:flex;justify-content:space-evenly;align-items:center;min-height:73px}.pitch-player{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:61px;cursor:grab;text-shadow:0 1px 3px #17442e70}.shirt{width:34px;height:32px;display:grid;place-items:center;position:relative;clip-path:polygon(24% 0,38% 10%,62% 10%,76% 0,100% 17%,88% 39%,78% 32%,78% 100%,22% 100%,22% 32%,12% 39%,0 17%);font:700 10px var(--font-display);filter:drop-shadow(0 2px 2px #153d2a50)}.shirt b{margin-top:4px}.pitch-player-name{font-size:9px;font-weight:700;color:white}.pitch-player-points{font-size:9px}.pitch-overlay-label{position:absolute;right:14px;bottom:15px;left:auto;transform:none;font:700 9px var(--font-display);letter-spacing:1px;color:#ffffff48}
 .substitutes{border:1px solid var(--line);border-top:0;background:#f8f9f5;padding:11px 13px}.substitutes-heading{display:flex;justify-content:space-between;color:#7e897f;font-size:8px;font-weight:700}.substitute-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.substitute-player{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 8px;background:#fff;border:1px solid #e8ebe4;cursor:grab;transition:opacity .14s ease,transform .14s ease,box-shadow .14s ease,border-color .14s ease}.substitute-player>span:last-child{min-width:0;display:grid}.substitute-player strong{font-size:9px}.substitute-player small{font-size:8px;color:#929b92}.substitute-shirt{width:26px;height:25px;display:grid;place-items:center;clip-path:polygon(24% 0,38% 10%,62% 10%,76% 0,100% 17%,88% 39%,78% 32%,78% 100%,22% 100%,22% 32%,12% 39%,0 17%);background:#dfe8d8;color:#34533b;font:700 9px var(--font-display)}
 .right-rail{display:grid;gap:14px}.next-match{padding:15px 16px 12px;background:#f4f2e7;border-color:#e9e4d4}.next-match .eyebrow b{color:var(--rust)}.rail-section{padding:16px 16px 10px}.rail-heading{margin-bottom:11px}.rail-heading h2{font-size:21px}.table-labels{padding:0 6px 6px 0;border-bottom:1px solid var(--line)}.mini-manager{height:45px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #eff0ec}.mini-manager .rank{width:20px;font:600 12px var(--font-display);color:#a1a99f}.mini-manager .manager-avatar{width:26px;height:26px;border-radius:50%;font-size:10px}.manager-name{font-size:10px;flex:1;font-weight:600}.manager-name small{font-size:7px;letter-spacing:.5px;background:#eaf1dd;color:#527147;padding:3px 4px;margin-left:5px}.mini-manager>strong{font:600 14px var(--font-display)}.full-link{width:100%;text-align:left;padding-top:10px}.season-status-panel>strong{font-size:24px}.season-status-panel p{margin:0 0 6px}
+.pitch-player-points small{font-size:7px;color:#b9d1bc}
+.empty-pitch{position:absolute;inset:40% 15% auto;text-align:center;color:#fff;font-size:12px;z-index:2}
+.pitch-legend{display:flex;align-items:center;gap:18px;padding:12px 3px 0;font-size:9px;color:#8b948c}
+.pitch-legend span{display:flex;align-items:center;gap:6px}
+.legend-dot{width:6px;height:6px;border-radius:50%}
+.dot-green{background:#5ca475}
+.dot-yellow{background:#e3cc5b}
+.formation-label{margin-left:auto;font-weight:700;color:#66736a}
+.round-arrow{width:27px;height:27px;border:1px solid var(--line);background:#fff;color:var(--green);font-size:14px}
+.match-teams{display:flex;align-items:center;justify-content:center;gap:24px;padding:15px 0 12px}
+.match-teams>div{display:grid;justify-items:center;gap:4px}
+.team-crest{width:31px;height:35px;display:grid;place-items:center;background:var(--green);color:white;clip-path:polygon(9% 0,91% 0,86% 77%,50% 100%,14% 77%);font:700 15px var(--font-display)}
+.crest-rust{background:var(--rust)}
+.match-teams strong{font:700 11px var(--font-display);letter-spacing:.5px}
+.match-vs{font:700 10px var(--font-display);color:#a2a292}
+.match-meta{border-top:1px solid #e5dfce;padding-top:9px;display:flex;justify-content:space-between;font-size:8px;color:#7d8074}
+.match-meta b{padding:0 4px;color:#9b9b8e}
+.market-shortcut{padding:13px 15px;display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line)}
+.market-shortcut>div{display:grid;gap:4px}
+.market-shortcut strong{font:600 18px var(--font-display)}
+.market-shortcut>div>span:last-child{font-size:9px;color:#8b938a}
+.market-shortcut button{border:0;background:var(--acid);width:29px;height:29px;font-size:14px;color:var(--green)}
 @media(max-width:1100px){.home-grid{grid-template-columns:minmax(0,1.4fr) minmax(220px,.8fr)}.pitch{height:410px}}
-@media(max-width:760px){.welcome-row{align-items:flex-start}.welcome-row h1{font-size:31px}.stat-strip{grid-template-columns:repeat(2,1fr)}.home-grid{grid-template-columns:1fr}.pitch{height:420px}.right-rail{grid-template-columns:1fr 1fr}.season-banner{align-items:flex-start}}
-@media(max-width:420px){.welcome-row{display:block}.stat-strip{grid-template-columns:1fr 1fr}.pitch{height:380px;padding:15px 6px}.right-rail{grid-template-columns:1fr}.substitute-list{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .welcome-row{align-items:flex-start;gap:12px}
+  .welcome-row h1{font-size:31px}
+  .welcome-row p{max-width:290px;line-height:1.5}
+  .welcome-row>.button-primary{margin-top:23px;white-space:nowrap;height:40px;padding:0 14px;gap:9px;font-size:10px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .stat-block{padding:14px 15px;border-bottom:1px solid var(--line)}
+  .stat-block:nth-child(2){border-right:0}
+  .stat-block:nth-child(3),.stat-block:nth-child(4){border-bottom:0}
+  .home-grid{grid-template-columns:1fr;gap:12px}
+  .pitch-panel{padding:14px}
+  .section-head{flex-wrap:wrap;gap:8px}
+  .section-head h2{font-size:22px}
+  .pitch{height:420px}
+  .pitch-player{gap:3px}
+  .shirt{width:30px;height:28px}
+  .pitch-legend{gap:12px;font-size:8px}
+  .substitutes{padding:10px 12px}
+  .right-rail{grid-template-columns:1fr 1fr;gap:10px}
+  .table-preview{grid-row:span 2}
+  .rail-section{padding:14px 14px 10px}
+  .next-match,.market-shortcut{min-height:120px}
+  .market-shortcut{align-items:flex-start}
+  .season-banner{align-items:flex-start;gap:9px}
+  .season-status-panel>strong{font-size:20px}
+}
+@media(max-width:420px){
+  .welcome-row{display:block}
+  .welcome-row>.button-primary{margin-top:13px;width:100%}
+  .welcome-row{margin-bottom:19px}
+  .stat-strip{grid-template-columns:1fr 1fr}
+  .stat-block>strong{font-size:23px}
+  .pitch{height:380px;padding:15px 6px}
+  .pitch-player{min-width:48px;gap:1px}
+  .shirt{width:28px;height:26px;font-size:9px}
+  .pitch-player-name{font-size:7px}
+  .pitch-player-points{font-size:7px}
+  .pitch-player-points small{font-size:6px}
+  .right-rail{grid-template-columns:1fr;gap:10px}
+  .table-preview{grid-row:auto}
+  .market-shortcut{min-height:auto}
+  .market-shortcut strong{font-size:16px}
+  .substitute-list{grid-template-columns:1fr}
+  .substitute-player{padding:8px 10px}
+  .season-banner{padding:10px 12px;font-size:9px}
+}

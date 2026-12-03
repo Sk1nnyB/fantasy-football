@@ -1,14 +1,7 @@
 import { useState } from "react";
-import {
-  Bell,
-  ChevronDown,
-  CircleHelp,
-  LogOut,
-  Menu,
-  ShieldCheck,
-  Users,
-  X,
-} from "lucide-react";
+import AccountModal from "./components/AccountModal";
+import PlayerDetailModal from "./components/PlayerDetailModal";
+import Sidebar from "./components/Sidebar";
 import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/home/HomePage";
 import MarketPage from "./pages/market/MarketPage";
@@ -17,11 +10,9 @@ import AdminPage from "./pages/admin/AdminPage";
 import HowItWorksPage from "./pages/rules/RulesPage";
 import { isFirebaseConfigured } from "./lib/firebase";
 import {
-  NAV_SECTIONS,
   SEASON_LENGTH_WEEKS,
   SQUAD_SIZE,
   STARTING_BUDGET,
-  LEAGUE_NAME,
 } from "./constants/league";
 import useAuth from "./hooks/useAuth";
 import useLeagueActions from "./hooks/useLeagueActions";
@@ -47,6 +38,7 @@ function App() {
     signIn,
     signUp,
     logOut,
+    updateManagerProfile,
   } = useAuth();
   const { players, setPlayers, managers, dataError } = useLeagueData(user);
   const [page, setPage] = useState("home");
@@ -55,6 +47,8 @@ function App() {
   const [notice, setNotice] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
   const [search, setSearch] = useState("");
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const [showAccountModal, setShowAccountModal] = useState(false);
   const marketStatus = getMarketStatus();
   const activeWeek =
     marketStatus.currentWeek ?? marketStatus.nextWeek ?? SEASON_LENGTH_WEEKS;
@@ -174,12 +168,18 @@ function App() {
     const form = new FormData(formElement);
     const ownerUids = form.getAll("ownerUids").map(String).filter(Boolean);
     const value = Number(form.get("value"));
+    const ageRaw = form.get("age");
+    const footRaw = String(form.get("foot") || "").trim();
     const player = {
       name: String(form.get("name")).trim(),
       position: "MID",
       club: String(form.get("club")).trim(),
       number: Number(form.get("number")),
+      age: ageRaw ? Number(ageRaw) : null,
+      foot: footRaw || null,
       value,
+      jerseyColor: String(form.get("jerseyColor") || "").trim() || null,
+      injured: form.get("injured") === "on",
       ownerUids,
       listed: true,
       listedPrice: value,
@@ -219,65 +219,14 @@ function App() {
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
-        <div className="brand">
-          <span className="brand-mark">FL</span>
-          <span>
-            <strong>{LEAGUE_NAME}</strong>
-            <small>Season 1</small>
-          </span>
-        </div>
-        <p className="nav-caption">LEAGUE</p>
-        <nav className="main-nav" aria-label="Main navigation">
-          {NAV_SECTIONS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              className={`nav-item ${page === id ? "active" : ""}`}
-              onClick={() => changePage(id)}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-              {id === "market" && marketPlayers.length > 0 && (
-                <span className="nav-count">{marketPlayers.length}</span>
-              )}
-            </button>
-          ))}
-          <button
-            className={`nav-item ${page === "table" ? "active" : ""}`}
-            onClick={() => changePage("table")}
-          >
-            <Users size={18} />
-            <span>League table</span>
-          </button>
-        </nav>
-        <div className="sidebar-bottom">
-          {isAdmin && (
-            <>
-              <p className="nav-caption">MANAGEMENT</p>
-              <button
-                className={`nav-item ${page === "admin" ? "active" : ""}`}
-                onClick={() => changePage("admin")}
-              >
-                <ShieldCheck size={18} />
-                <span>Admin data</span>
-              </button>
-            </>
-          )}
-          <div className="sidebar-help">
-            <CircleHelp size={17} />
-            <span>Need a hand?</span>
-            <button aria-label="Help">↗</button>
-          </div>
-          <button className="account-row" onClick={leave}>
-            <span className="avatar">
-              {displayName.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="account-copy">
-              <strong>{displayName}</strong>
-              <small>{isAdmin ? "League admin" : "Manager"}</small>
-            </span>
-            <LogOut size={17} />
-          </button>
-        </div>
+        <Sidebar
+          page={page}
+          isAdmin={isAdmin}
+          displayName={displayName}
+          marketPlayerCount={marketPlayers.length}
+          onChangePage={changePage}
+          onAccountClick={() => setShowAccountModal(true)}
+        />
       </aside>
       {mobileNav && (
         <button
@@ -288,13 +237,6 @@ function App() {
       )}
       <main className="main-area">
         <header className="topbar">
-          <button
-            className="icon-button mobile-menu"
-            onClick={() => setMobileNav(true)}
-            aria-label="Open navigation"
-          >
-            <Menu size={20} />
-          </button>
           <div className="breadcrumb">
             <span>Friends League</span>
             <span className="crumb-sep">/</span>
@@ -304,16 +246,6 @@ function App() {
             <span className="round-pill">
               <span className="live-dot" />{" "}
               {seasonLabel(marketStatus, SEASON_LENGTH_WEEKS)}
-            </span>
-            <button
-              className="icon-button notification-button"
-              aria-label="Notifications"
-            >
-              <Bell size={18} />
-              <i />
-            </button>
-            <span className="top-avatar">
-              {displayName.slice(0, 1).toUpperCase()}
             </span>
           </div>
         </header>
@@ -342,6 +274,8 @@ function App() {
               onBuy={buyPlayer}
               onSwap={swapPlayers}
               marketStatus={marketStatus}
+              weeklyTransfer={profile?.weeklyTransfer || null}
+              onSelectPlayer={setSelectedPlayer}
             />
           )}
           {page === "table" && (
@@ -377,6 +311,18 @@ function App() {
             {notice || dataError || authError}
           </div>
         )}
+        <PlayerDetailModal player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />
+        <AccountModal
+          open={showAccountModal}
+          onClose={() => setShowAccountModal(false)}
+          displayName={displayName}
+          clubName={profile?.club || ""}
+          onSave={async (updates) => {
+            await updateManagerProfile(updates);
+            announce("Settings saved");
+          }}
+          onLogout={leave}
+        />
       </main>
     </div>
   );

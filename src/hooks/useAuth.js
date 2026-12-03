@@ -186,7 +186,20 @@ export default function useAuth() {
     signInWithEmailAndPassword(auth, email, password);
   const logOut = () => signOut(auth);
 
-  return { user, profile, setProfile, authReady, authError, signIn, signUp, logOut };
+  /** @param {{ name?: string, club?: string }} updates */
+  const updateManagerProfile = async (updates) => {
+    const changes = {};
+    if (updates.name != null) changes.name = updates.name;
+    if (updates.club != null) changes.club = updates.club;
+    if (Object.keys(changes).length === 0) return;
+    if (db && user) {
+      await setDoc(doc(db, "users", user.uid), changes, { merge: true });
+      if (changes.name) await updateProfile(user, { displayName: changes.name });
+    }
+    setProfile((current) => ({ ...current, ...changes }));
+  };
+
+  return { user, profile, setProfile, authReady, authError, signIn, signUp, logOut, updateManagerProfile };
 }
 
 function getErrorMessage(error) {

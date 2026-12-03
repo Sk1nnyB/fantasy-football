@@ -1,2 +1,107 @@
-.page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:25px}.page-heading h1{font:600 37px/.98 var(--font-display);margin:8px 0 6px;color:#1f2923}.page-heading p{color:#818a82}.market-window,.admin-badge,.table-gameweek,.squad-count{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:#6c786d;font-size:9px;letter-spacing:.3px}.live-dot{width:6px;height:6px;border-radius:50%;background:#75a84f;box-shadow:0 0 0 3px #75a84f20}.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.player-card{background:#fff;border:1px solid var(--line);min-width:0}.player-card-banner{height:112px;position:relative;overflow:hidden;background:#dfe9d2;padding:11px 12px}.banner-1{background:#eee2d8}.banner-2{background:#dbe6df}.banner-3{background:#e9e4d4}.player-number{position:absolute;right:10px;top:-10px;color:#ffffff99;font:700 52px var(--font-display);letter-spacing:-2px}.player-card-silhouette{position:absolute;right:-6px;bottom:-26px;width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:#ffffff40;color:#ffffff90;font:800 38px var(--font-display)}.player-club-mark{position:absolute;left:12px;bottom:10px;color:#58715f;font:700 8px var(--font-display);letter-spacing:.7px}.player-card-body{padding:14px}.card-owner{display:block;color:#879087;font-size:8px}.card-owner span{color:#b2b9b0}.player-card h3{margin:6px 0 12px;font:600 21px/1 var(--font-display);color:#26372d}.player-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #edf0ea;border-bottom:1px solid #edf0ea}.player-metrics>span{display:grid;gap:5px;padding:10px 7px;border-right:1px solid #edf0ea}.player-metrics>span:last-child{border-right:0}.player-metrics small{font-size:7px;color:#929b92}.player-metrics strong{font-size:13px}.form-mark{color:#71836a}.card-buy{width:100%;height:36px;margin-top:10px}.market-grid button:disabled,.sell-row button:disabled{opacity:.48;cursor:not-allowed;transform:none}.empty-state{min-height:180px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;align-content:center;gap:7px;text-align:center}.empty-state h2{margin:8px 0 2px;font:600 21px var(--font-display)}.empty-state p{margin:0;color:#879087;font-size:9px}.empty-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#edf2e4;color:#668050}
-@media(max-width:1100px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.page-heading h1{font-size:33px}.page-heading{margin-bottom:19px}.market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.player-card-banner{height:93px}.player-card-body{padding:10px}.player-card h3{font-size:19px}.player-metrics small{font-size:6px}.market-window{font-size:7px;padding:7px}.market-toolbar{flex-wrap:wrap}.search-box{max-width:none;flex-basis:100%}.results-count{font-size:9px}}@media(max-width:420px){.market-grid{grid-template-columns:1fr 1fr}.player-card-banner{height:78px}.player-card-silhouette{right:20px;width:72px;height:72px;font-size:22px}.player-card h3{font-size:17px}.player-metrics strong{font-size:12px}.card-buy{font-size:9px}.page-heading{align-items:flex-start;gap:10px}.market-window,.squad-count{font-size:7px;padding:6px 7px}}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:25px}.page-heading h1{font:600 37px/.98 var(--font-display);margin:8px 0 6px;color:#1f2923}.page-heading p{color:#818a82}.market-window,.admin-badge,.table-gameweek,.squad-count{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:#6c786d;font-size:9px;letter-spacing:.3px}.live-dot{width:6px;height:6px;border-radius:50%;background:#75a84f;box-shadow:0 0 0 3px #75a84f20}.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.player-card{background:#fff;border:1px solid var(--line);min-width:0}.player-card-banner{height:112px;position:relative;overflow:hidden;background:#dfe9d2;padding:11px 12px}.banner-1{background:#eee2d8}.banner-2{background:#dbe6df}.banner-3{background:#e9e4d4}.player-number{position:absolute;right:10px;top:-10px;color:#ffffff99;font:700 52px var(--font-display);letter-spacing:-2px}.player-card-silhouette{position:absolute;right:-6px;bottom:-26px;width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:#ffffff40;color:#ffffff90;font:800 38px var(--font-display)}.player-club-mark{position:absolute;left:12px;bottom:10px;color:#58715f;font:700 8px var(--font-display);letter-spacing:.7px}.player-card-body{padding:14px}.card-owner{display:block;color:#879087;font-size:8px}.card-owner span{color:#b2b9b0}.player-card h3{margin:6px 0 12px;font:600 21px/1 var(--font-display);color:#26372d}.player-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #edf0ea;border-bottom:1px solid #edf0ea}.player-metrics>span{display:grid;gap:5px;padding:10px 7px;border-right:1px solid #edf0ea}.player-metrics>span:last-child{border-right:0}.player-metrics small{font-size:7px;color:#929b92}.player-metrics strong{font-size:13px}.form-mark{color:#71836a}.card-buy{width:100%;height:36px;margin-top:10px}.market-grid button:disabled,.sell-row button:disabled{opacity:.48;cursor:not-allowed;transform:none}.empty-state{min-height:180px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;align-content:center;gap:7px;text-align:center}.empty-state h2{margin:8px 0 2px;font:600 21px var(--font-display)}.empty-state p{margin:0;color:#879087;font-size:9px}.empty-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#edf2e4;color:#668050}.player-name-button{border:0;padding:0;background:transparent;text-align:left}.player-name-button h3{margin:0}.card-stats{display:block;margin:4px 0 0;color:#879087;font-size:8px;letter-spacing:.2px}.injury-badge{display:inline-flex;align-items:center;width:max-content;padding:5px 7px;background:#f8ece7;border:1px solid #efdad1;color:#925a48;font-size:8px}.card-injury{margin:8px 0}.player-detail-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:#7e887f;font-size:10px}.player-detail-facts{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px;border:1px solid var(--line)}.player-detail-facts span{display:grid;gap:5px;padding:10px}.player-detail-facts span+span{border-left:1px solid var(--line)}.player-detail-facts small{color:#929b92;font-size:7px}.player-detail-facts strong{font-size:13px}.player-detail-table{display:grid;border-top:1px solid var(--line);border-left:1px solid var(--line);grid-template-columns:repeat(2,1fr)}.player-detail-row{display:flex;justify-content:space-between;padding:9px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9px}.player-detail-row strong{color:#64804d}
+.sort-controls{display:flex;align-items:center;gap:5px;color:#879087}.sort-btn{height:28px;padding:0 9px;border:1px solid var(--line);background:#fff;color:#6c786d;font-size:9px;font-weight:600;white-space:nowrap;transition:background .12s,color .12s}.sort-btn:hover{background:#f3f5ef}.sort-btn.sort-active{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* Market notices */
+.market-notice{display:block;padding:12px 14px;margin:0 0 15px;background:#edf2e4;border:1px solid #dfe8d3;color:#4f664c;font-size:10px;line-height:1.5}
+.market-notice-closed{background:#f8ece7;border-color:#efdad1;color:#925a48}
+
+/* My squad panel */
+.my-squad-panel{margin-bottom:18px;padding:15px 17px;background:#fff;border:1px solid var(--line)}
+.my-squad-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.my-squad-heading h2{margin:5px 0 0;font:600 23px/1 var(--font-display);color:#29372d}
+.my-squad-heading h2 small{font:500 11px 'DM Sans',sans-serif;color:#7c887e}
+.swap-instruction{margin:8px 0 12px;color:#7e887f;font-size:10px;line-height:1.55}
+.my-squad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.squad-player-chip{min-width:0;min-height:53px;display:flex;align-items:center;gap:7px;padding:7px 8px;text-align:left;background:#f8faf5;border:1px solid #e8ebe4;color:var(--ink);font-family:'DM Sans',sans-serif}
+button.squad-player-chip{cursor:pointer}
+button.squad-player-chip:disabled{cursor:default}
+.squad-player-chip.selected-for-swap{border-color:#d0714d;background:#fff5f0;box-shadow:inset 0 0 0 1px #d0714d}
+.squad-chip-copy{min-width:0;flex:1;display:grid;gap:3px}
+.squad-chip-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
+.squad-chip-copy small{color:#8a948a;font-size:8px;white-space:nowrap}
+.squad-chip-gain{font-size:8px;font-weight:700;white-space:nowrap}
+.squad-chip-gain.positive{color:#64804d}
+.squad-chip-gain.negative{color:#be644d}
+.squad-player-open{border-style:dashed;background:#fbfcf9;color:#899289}
+.swap-selected{padding:9px 10px;margin-top:10px;border-left:3px solid var(--rust);background:#fff5f0;color:#7c5c50;font-size:10px}
+.swap-selected strong{color:#503d35}
+
+/* Toolbar */
+.market-toolbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.search-box{height:38px;max-width:420px;flex:1;display:flex;align-items:center;gap:8px;padding:0 11px;background:#fff;border:1px solid var(--line);color:#879087}
+.search-box input{width:100%;border:0;outline:0;background:transparent;font-size:10px;color:var(--ink)}
+.search-box input::placeholder{color:#9ba39b}
+.results-count{margin-left:auto;font-size:10px;color:#8a928a}
+
+/* Sell row */
+.sell-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #eef0ea}
+.sell-player-copy{min-width:100px;display:grid;gap:3px}
+.sell-player-copy strong{font-size:10px}
+.sell-player-copy span{font-size:8px;color:#879087}
+.sell-points,.sell-value{min-width:45px;display:grid;gap:3px;text-align:center}
+.sell-points strong,.sell-value strong{font:600 14px var(--font-display)}
+.sell-points small,.sell-value small{font-size:7px;color:#929b92}
+.listing-status{display:flex;align-items:center;gap:5px;font-size:8px;color:#879087}
+.listing-status i{width:8px;height:8px;border-radius:50%}
+.button-small{height:29px;border:0;background:var(--green);color:#fff;font-size:8px;padding:0 9px}
+
+@media(max-width:1100px){
+  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .page-heading h1{font-size:33px}
+  .page-heading{margin-bottom:19px}
+  .my-squad-panel{padding:12px 14px}
+  .my-squad-heading{flex-wrap:wrap;gap:8px}
+  .my-squad-heading h2{font-size:20px}
+  .my-squad-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .squad-player-chip{min-height:48px;padding:8px 9px;gap:6px}
+  .squad-chip-copy strong{font-size:10px}
+  .squad-chip-copy small{font-size:8px}
+  .swap-instruction{font-size:9px}
+  .swap-selected{font-size:9px;padding:8px 10px}
+  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .player-card-banner{height:93px}
+  .player-card-body{padding:10px}
+  .player-card h3{font-size:19px}
+  .player-metrics small{font-size:6px}
+  .card-buy{height:40px;font-size:10px}
+  .market-window{font-size:7px;padding:7px}
+  .market-toolbar{flex-wrap:wrap;gap:8px}
+  .search-box{max-width:none;flex-basis:100%;height:42px}
+  .sort-controls{flex-wrap:wrap;gap:4px}
+  .sort-btn{height:32px;padding:0 10px;font-size:9px}
+  .filter-box{height:34px}
+  .results-count{flex-basis:100%;font-size:9px}
+  .sell-row{padding:9px 10px;gap:8px}
+  .sell-points,.sell-value{min-width:38px}
+  .sell-points strong,.sell-value strong{font-size:13px}
+  .listing-status{font-size:0;min-width:auto}
+  .listing-status i{width:7px;height:7px}
+  .button-small{padding:0 7px;font-size:8px}
+  .empty-state{min-height:140px;padding:20px}
+}
+@media(max-width:420px){
+  .my-squad-grid{gap:5px}
+  .squad-player-chip{min-height:44px;padding:7px 8px}
+  .squad-chip-gain{font-size:7px}
+  .market-grid{grid-template-columns:1fr}
+  .player-card{display:grid;grid-template-columns:120px 1fr}
+  .player-card-banner{height:auto;min-height:100%}
+  .player-card-silhouette{width:60px;height:60px;font-size:18px;right:50%;transform:translateX(50%);bottom:-16px}
+  .player-number{font-size:36px;right:6px}
+  .player-club-mark{left:8px;bottom:6px;font-size:7px}
+  .player-card h3{font-size:17px;margin:4px 0 8px}
+  .player-card-body{padding:10px}
+  .player-metrics strong{font-size:12px}
+  .card-buy{font-size:9px;height:36px}
+  .page-heading{align-items:flex-start;gap:10px}
+  .market-window,.squad-count{font-size:7px;padding:6px 7px}
+  .sell-player-copy{min-width:83px}
+  .sell-player-copy strong{font-size:9px}
+  .sell-player-copy span{font-size:8px}
+  .sell-value,.sell-points{min-width:31px}
+  .button-small{font-size:7px;height:28px;padding:0 5px}
+  .search-box{height:40px}
+  .sort-btn{height:30px;padding:0 8px}
+}
