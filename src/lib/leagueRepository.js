@@ -206,6 +206,24 @@ export function swapPlayers(
       ];
     }
 
+    // Update lineupOrder: replace the outgoing player with the incoming one
+    // so the new signing inherits the old player's pitch position.
+    const currentOrder = Array.isArray(manager.lineupOrder)
+      ? manager.lineupOrder
+      : [];
+    let nextLineupOrder;
+    if (undoing) {
+      // Restore: put the original outgoing player back wherever the previous
+      // incoming player sat (which is where the outgoing originally was).
+      nextLineupOrder = changingMind && existingTransfer.originalLineupOrder
+        ? existingTransfer.originalLineupOrder
+        : currentOrder;
+    } else {
+      nextLineupOrder = currentOrder.map((id) =>
+        id === realOutgoingId ? incomingId : id,
+      );
+    }
+
     // Build weeklyTransfer to persist
     const weeklyTransfer =
       inSeason && !undoing
@@ -216,6 +234,9 @@ export function swapPlayers(
             originalBudget,
             originalSquad,
             originalPlayerHistory,
+            originalLineupOrder: changingMind
+              ? existingTransfer.originalLineupOrder || currentOrder
+              : currentOrder,
           }
         : null;
 
@@ -249,6 +270,7 @@ export function swapPlayers(
       squad: nextSquad,
       playerHistory: nextPlayerHistory,
       weeklyTransfer: weeklyTransfer ?? deleteField(),
+      lineupOrder: nextLineupOrder,
     });
     transaction.update(outgoingRef, {
       ownerUids: outgoingOwners,
@@ -340,6 +362,12 @@ export function sellPlayer(playerId, managerId, soldWeek) {
     }
     playerHistory[playerId] = history;
 
+    // Remove the sold player from the lineup order
+    const currentOrder = Array.isArray(manager.lineupOrder)
+      ? manager.lineupOrder
+      : [];
+    const nextLineupOrder = currentOrder.filter((id) => id !== playerId);
+
     const ownerUids = [
       ...(player.ownerUids || []),
       ...(player.ownerUid ? [player.ownerUid] : []),
@@ -350,6 +378,7 @@ export function sellPlayer(playerId, managerId, soldWeek) {
       squad: nextSquad,
       playerHistory,
       weeklyTransfer: deleteField(),
+      lineupOrder: nextLineupOrder,
     });
     transaction.update(playerRef, {
       ownerUids: [...new Set(ownerUids)],

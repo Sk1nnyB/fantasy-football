@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Menu } from "lucide-react";
 import AccountModal from "./components/AccountModal";
 import PlayerDetailModal from "./components/PlayerDetailModal";
 import Sidebar from "./components/Sidebar";
@@ -95,7 +96,6 @@ function App() {
   };
   const {
     buyPlayer,
-    sellPlayer,
     swapPlayers,
     addPlayer,
     removePlayer,
@@ -240,6 +240,13 @@ function App() {
       )}
       <main className="main-area">
         <header className="topbar">
+          <button
+            className="mobile-menu"
+            aria-label="Open navigation"
+            onClick={() => setMobileNav(true)}
+          >
+            <Menu size={22} />
+          </button>
           <div className="breadcrumb">
             <span>Friends League</span>
             <span className="crumb-sep">/</span>
@@ -283,7 +290,6 @@ function App() {
               search={search}
               setSearch={setSearch}
               onBuy={buyPlayer}
-              onSell={sellPlayer}
               onSwap={swapPlayers}
               marketStatus={marketStatus}
               weeklyTransfer={profile?.weeklyTransfer || null}

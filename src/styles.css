@@ -58,6 +58,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .notification-button i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--rust);top:7px;right:7px}
 .top-avatar{width:29px;height:29px;background:#e3ddcf;color:#35443a}
 
+/* Mobile hamburger — hidden on desktop, shown on mobile */
+.mobile-menu{display:none;place-items:center;border:0;background:none;color:var(--ink);width:36px;height:36px;flex:none}
+
 /* ── Page content (shared) ── */
 .page-content{max-width:1450px;padding:31px 38px 55px;margin:0 auto}
 .eyebrow{display:flex;align-items:center;gap:6px;color:#7d8a80;font-size:9px;font-weight:700;letter-spacing:1.25px}
