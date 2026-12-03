@@ -8,6 +8,8 @@ export default function RulesPage({ marketStatus }) {
     ["04", "Points start when you buy a player", "A player's points count for your squad only from the week you acquire them onward."],
     ["05", "Transfers pause on Tuesdays", "You can add players or swap on every other day. The market locks for all of Tuesday, then reopens Wednesday."],
     ["06", "Transfers are one-for-one", "Fill your seven places and make as many transfers as you like during pre-season. After that, choose one player per week to replace."],
+    ["07", "Subs play when your players don't", "When one of your main five players doesn't play, your highest-scoring substitutes will automatically fill in for them."],
+    ["08", "Have fun", "Remember, this is a fantasy league that is just for fun. If you think you are under-costed, then back yourself and buy yourself!"],
   ];
 
   const scoring = [
