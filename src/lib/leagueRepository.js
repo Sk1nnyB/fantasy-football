@@ -304,3 +304,58 @@ export function updatePlayerWeek(playerId, week, value, points, injured = false,
     });
   });
 }
+
+export function sellPlayer(playerId, managerId, soldWeek) {
+  return runTransaction(db, async (transaction) => {
+    const playerRef = doc(db, "players", playerId);
+    const managerRef = doc(db, "users", managerId);
+    const [playerSnapshot, managerSnapshot] = await Promise.all([
+      transaction.get(playerRef),
+      transaction.get(managerRef),
+    ]);
+
+    if (!playerSnapshot.exists() || !managerSnapshot.exists()) {
+      throw new Error("Player or manager record was not found.");
+    }
+
+    const player = playerSnapshot.data();
+    const manager = managerSnapshot.data();
+    const squad = manager.squad || {};
+    if (!squad[playerId]) {
+      throw new Error("This player is not in your squad.");
+    }
+
+    const salePrice = Number(player.value || 0);
+    const budget = Number(manager.budget ?? STARTING_BUDGET);
+    const nextSquad = { ...squad };
+    delete nextSquad[playerId];
+
+    const playerHistory = JSON.parse(JSON.stringify(manager.playerHistory || {}));
+    const history = [...(playerHistory[playerId] || [])];
+    if (history.length) {
+      history[history.length - 1] = {
+        ...history[history.length - 1],
+        soldWeek,
+      };
+    }
+    playerHistory[playerId] = history;
+
+    const ownerUids = [
+      ...(player.ownerUids || []),
+      ...(player.ownerUid ? [player.ownerUid] : []),
+    ].filter((ownerId) => ownerId !== managerId);
+
+    transaction.update(managerRef, {
+      budget: budget + salePrice,
+      squad: nextSquad,
+      playerHistory,
+      weeklyTransfer: deleteField(),
+    });
+    transaction.update(playerRef, {
+      ownerUids: [...new Set(ownerUids)],
+      ownerUid: deleteField(),
+    });
+
+    return { salePrice, budget: budget + salePrice };
+  });
+}

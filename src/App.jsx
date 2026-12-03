@@ -95,6 +95,7 @@ function App() {
   };
   const {
     buyPlayer,
+    sellPlayer,
     swapPlayers,
     addPlayer,
     removePlayer,
@@ -282,6 +283,7 @@ function App() {
               search={search}
               setSearch={setSearch}
               onBuy={buyPlayer}
+              onSell={sellPlayer}
               onSwap={swapPlayers}
               marketStatus={marketStatus}
               weeklyTransfer={profile?.weeklyTransfer || null}

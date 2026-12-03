@@ -3,6 +3,7 @@ import {
   buyPlayer as buyPlayerTransaction,
   createPlayer,
   deletePlayer,
+  sellPlayer as sellPlayerTransaction,
   swapPlayers as swapPlayersTransaction,
   updatePlayerWeek,
 } from "../lib/leagueRepository";
@@ -355,8 +356,73 @@ export default function useLeagueActions({
     }
   };
 
+  const sell = async (player) => {
+    if (!checkTradeAllowed()) return;
+    if (!profile?.squad?.[player.id]) {
+      notify("This player is not in your squad.");
+      return;
+    }
+
+    const salePrice = Number(player.value || 0);
+    const soldWeek = marketStatus.phase === "preseason"
+      ? 0
+      : marketStatus.currentWeek || 0;
+
+    if (!db || demoMode) {
+      const budget = Number(profile?.budget ?? STARTING_BUDGET);
+      const nextSquad = { ...(profile.squad || {}) };
+      delete nextSquad[player.id];
+      const nextHistory = JSON.parse(JSON.stringify(profile.playerHistory || {}));
+      if (nextHistory[player.id]?.length) {
+        nextHistory[player.id][nextHistory[player.id].length - 1] = {
+          ...nextHistory[player.id][nextHistory[player.id].length - 1],
+          soldWeek,
+        };
+      }
+
+      setPlayers((current) =>
+        current.map((item) =>
+          item.id === player.id
+            ? {
+                ...item,
+                ownerUids: (item.ownerUids || []).filter(
+                  (ownerId) => ownerId !== user.uid,
+                ),
+                ownerUid: item.ownerUid === user.uid ? undefined : item.ownerUid,
+              }
+            : item,
+        ),
+      );
+      setProfile((current) => ({
+        ...current,
+        budget: budget + salePrice,
+        squad: nextSquad,
+        playerHistory: nextHistory,
+        weeklyTransfer: null,
+      }));
+      notify(
+        `${player.name} sold for ${formatPlayerValue(salePrice)}; ${formatPlayerValue(budget + salePrice)} remains.`,
+      );
+      return;
+    }
+
+    try {
+      const result = await sellPlayerTransaction(
+        player.id,
+        user.uid,
+        soldWeek,
+      );
+      notify(
+        `${player.name} sold for ${formatPlayerValue(result.salePrice)}; ${formatPlayerValue(result.budget)} remains.`,
+      );
+    } catch (error) {
+      notify(error.message);
+    }
+  };
+
   return {
     buyPlayer: buy,
+    sellPlayer: sell,
     swapPlayers: swap,
     addPlayer,
     removePlayer,

@@ -31,6 +31,7 @@ function sortPlayers(list, sortKey, sortAsc, week) {
 }
 
 export default function MarketPage({ players, owned, squad, budget, search, setSearch, onBuy, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
+export default function MarketPage({ players, owned, squad, budget, search, setSearch, onBuy, onSell, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
   const [outgoingId, setOutgoingId] = useState("");
   const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
   const [sortKey, setSortKey] = useState("");
@@ -52,11 +53,47 @@ export default function MarketPage({ players, owned, squad, budget, search, setS
       {marketStatus.locked && <div className="market-notice market-notice-closed">Transfers are paused every Tuesday. You can browse players, but buys and swaps reopen tomorrow.</div>}
       <section className="my-squad-panel">
         <div className="my-squad-heading"><div><span className="eyebrow">YOUR FANTASY SQUAD</span><h2>{owned.length} / {SQUAD_SIZE} players <small>· {formatPlayerValue(budget)} budget</small></h2></div><span className="squad-count">{squadIsFull ? "SQUAD COMPLETE" : `${SQUAD_SIZE - owned.length} OPEN PLACES`}</span></div>
-        <p className="swap-instruction">{!squadIsFull ? `Add ${SQUAD_SIZE - owned.length} more player${SQUAD_SIZE - owned.length === 1 ? "" : "s"} to complete your squad. After that, transfers are one-for-one swaps.` : hasUsedTransfer ? `You've used your transfer this week. To change who you swapped in, select ${previousIncomingPlayer ? formatPlayerName(previousIncomingPlayer.name) : "that player"} and pick a new replacement.` : "Choose one of your seven players to replace, then add a player from the pool. Your squad stays at seven."}</p>
+        <p className="swap-instruction">Sell a player to open a squad place, or choose a player to replace when your squad is full. Selling adds the player's current value to your budget.</p>
         <div className="my-squad-grid">
-          {owned.map((player) => { const acquisition = squad[player.id]; const difference = Number(player.value || 0) - Number(acquisition?.purchasePrice || 0); return (
-            <button key={player.id} className={`squad-player-chip ${outgoingId === player.id ? "selected-for-swap" : ""} ${hasUsedTransfer && player.id === weeklyTransfer.incomingId ? "weekly-transfer-in" : ""}`} onClick={() => { if (!squadIsFull || !marketStatus.canTrade) return; if (hasUsedTransfer && player.id !== weeklyTransfer.incomingId) return; setOutgoingId(outgoingId === player.id ? "" : player.id); }} disabled={!squadIsFull || !marketStatus.canTrade || (hasUsedTransfer && player.id !== weeklyTransfer.incomingId)}><span className="squad-chip-copy"><strong>{formatPlayerName(player.name)}</strong><small>{player.club} · bought {formatPlayerValue(acquisition?.purchasePrice)}{hasUsedTransfer && player.id === weeklyTransfer.incomingId ? " · swapped in this week" : ""}</small></span><span className={`squad-chip-gain ${difference >= 0 ? "positive" : "negative"}`}>{formatValueDifference(difference)}</span></button>
-          ); })}
+          {owned.map((player) => {
+            const acquisition = squad[player.id];
+            const difference = Number(player.value || 0) - Number(acquisition?.purchasePrice || 0);
+            return (
+              <div
+                key={player.id}
+                className={`squad-player-row ${outgoingId === player.id ? "selected-for-swap" : ""} ${hasUsedTransfer && player.id === weeklyTransfer.incomingId ? "weekly-transfer-in" : ""}`}
+              >
+                <button
+                  type="button"
+                  className="squad-player-chip"
+                  onClick={() => {
+                    if (!squadIsFull || !marketStatus.canTrade) return;
+                    if (hasUsedTransfer && player.id !== weeklyTransfer.incomingId) return;
+                    setOutgoingId(outgoingId === player.id ? "" : player.id);
+                  }}
+                  disabled={!squadIsFull || !marketStatus.canTrade || (hasUsedTransfer && player.id !== weeklyTransfer.incomingId)}
+                >
+                  <span className="squad-chip-copy">
+                    <strong>{formatPlayerName(player.name)}</strong>
+                    <small>{player.club} · bought {formatPlayerValue(acquisition?.purchasePrice)}{hasUsedTransfer && player.id === weeklyTransfer.incomingId ? " · swapped in this week" : ""}</small>
+                  </span>
+                  <span className={`squad-chip-gain ${difference >= 0 ? "positive" : "negative"}`}>{formatValueDifference(difference)}</span>
+                </button>
+                <button
+                  type="button"
+                  className="sell-player-button"
+                  disabled={!marketStatus.canTrade}
+                  onClick={() => {
+                    setOutgoingId("");
+                    onSell(player);
+                  }}
+                  aria-label={`Sell ${player.name}`}
+                >
+                  Sell · {formatPlayerValue(player.value)}
+                </button>
+              </div>
+            );
+          })}
           {Array.from({ length: Math.max(0, SQUAD_SIZE - owned.length) }, (_, index) => <div className="squad-player-chip squad-player-open" key={`open-${index}`}><span className="substitute-shirt">+</span><span className="squad-chip-copy"><strong>Open squad place</strong><small>Choose a player below</small></span></div>)}
         </div>
         {outgoingPlayer && <div className="swap-selected">Replacing <strong>{formatPlayerName(outgoingPlayer.name)}</strong> for up to {formatPlayerValue(Number(budget || 0) + Number(outgoingPlayer.value || 0))}. Select a player below to confirm the swap.</div>}
