@@ -59,7 +59,7 @@ button.squad-player-chip:disabled{cursor:default}
 .market-table tbody tr:hover{background:#fbfcf9}
 .table-player-name{border:0;padding:0;background:transparent;color:var(--ink);text-align:left;font-weight:700;display:grid;gap:3px}
 .table-player-name small{color:#879087;font-size:8px;font-weight:400}
-.table-injury{display:inline-block;margin-top:4px;padding:3px 5px;background:#f8ece7;color:#925a48;font-size:7px}
+.table-injury{display:inline-block;margin:4px 0 0 8px;padding:3px 5px;background:#f8ece7;color:#925a48;font-size:7px}
 .table-action{height:32px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 

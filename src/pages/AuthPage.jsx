@@ -29,7 +29,7 @@ export default function AuthPage({
           <h1>
             Football is
             <br />
-            <em>better with numbers.</em>
+            <em>better in numbers.</em>
           </h1>
           <p>The Stoke Gifford-based five-a-sde fantasy league.</p>
           <div className="mini-lineup">
@@ -41,7 +41,6 @@ export default function AuthPage({
             </span>
           </div>
         </div>
-        <span className="auth-visual-foot">STOKE GIFFORD PREMIER LEAGUE</span>
       </div>
       <div className="auth-panel">
         <div className="auth-mobile-brand">

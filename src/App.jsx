@@ -224,6 +224,7 @@ function App() {
           page={page}
           isAdmin={isAdmin}
           displayName={displayName}
+          photoURL={profile?.photoURL}
           marketPlayerCount={marketPlayers.length}
           onChangePage={changePage}
           onAccountClick={() => setShowAccountModal(true)}
@@ -263,8 +264,12 @@ function App() {
               teamValue={teamValue}
               setPage={changePage}
               formation={profile?.formation}
+              lineupOrder={profile?.lineupOrder}
               onFormationChange={async (formation) => {
                 await updateManagerProfile({ formation });
+              }}
+              onLineupChange={async (lineupOrder) => {
+                await updateManagerProfile({ lineupOrder });
               }}
             />
           )}
@@ -304,10 +309,22 @@ function App() {
           {page === "admin" && !isAdmin && (
             <HomePage
               owned={owned}
-              managers={managers}
+              managers={scoredManagers}
+              budget={profile?.budget ?? STARTING_BUDGET}
+              week={marketStatus.currentWeek}
+              seasonStatus={marketStatus}
+              weeklyPoints={weeklyPoints}
               displayName={displayName}
               teamValue={teamValue}
               setPage={changePage}
+              formation={profile?.formation}
+              lineupOrder={profile?.lineupOrder}
+              onFormationChange={async (formation) => {
+                await updateManagerProfile({ formation });
+              }}
+              onLineupChange={async (lineupOrder) => {
+                await updateManagerProfile({ lineupOrder });
+              }}
             />
           )}
         </div>

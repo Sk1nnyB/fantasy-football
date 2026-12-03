@@ -19,7 +19,7 @@ export const PAGE_TITLES = {
 
 export const LEAGUE_NAME = "Five-a-sde Fantasy League";
 
-export const SEASON_START_DATE = "2026-12-16T00:00:00";
+export const SEASON_START_DATE = "2026-12-15T00:00:00";
 export const SEASON_LENGTH_WEEKS = 10;
 export const STARTING_BUDGET = 100;
 export const SQUAD_SIZE = 7;

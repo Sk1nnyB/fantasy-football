@@ -9,6 +9,7 @@ export default function Sidebar({
   page,
   isAdmin,
   displayName,
+  photoURL,
   marketPlayerCount,
   onChangePage,
   onAccountClick,
@@ -59,9 +60,13 @@ export default function Sidebar({
           </>
         )}
         <button className="account-row" onClick={onAccountClick}>
-          <span className="avatar">
-            {displayName.slice(0, 1).toUpperCase()}
-          </span>
+          {photoURL ? (
+            <img src={photoURL} alt="" className="avatar avatar-photo" />
+          ) : (
+            <span className="avatar">
+              {displayName.slice(0, 1).toUpperCase()}
+            </span>
+          )}
           <span className="account-copy">
             <strong>{displayName}</strong>
             <small>{isAdmin ? "League admin" : "Manager"}</small>

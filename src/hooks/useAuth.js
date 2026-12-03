@@ -188,12 +188,13 @@ export default function useAuth() {
     signInWithEmailAndPassword(auth, email, password);
   const logOut = () => signOut(auth);
 
-  /** @param {{ name?: string, club?: string, formation?: string }} updates */
+  /** @param {{ name?: string, club?: string, formation?: string, lineupOrder?: string[] }} updates */
   const updateManagerProfile = async (updates) => {
     const changes = {};
     if (updates.name != null) changes.name = updates.name;
     if (updates.club != null) changes.club = updates.club;
     if (updates.formation != null) changes.formation = updates.formation;
+    if (updates.lineupOrder != null) changes.lineupOrder = updates.lineupOrder;
     if (Object.keys(changes).length === 0) return;
     if (db && user) {
       await setDoc(doc(db, "users", user.uid), changes, { merge: true });

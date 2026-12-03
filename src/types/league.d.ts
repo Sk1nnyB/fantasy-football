@@ -42,6 +42,7 @@ export interface Manager {
   uid: string;
   name: string;
   club?: string;
+  photoURL?: string;
   points: number;
   rank?: number;
   role?: "member" | "admin";
@@ -64,6 +65,7 @@ export interface WeeklyTransfer {
 export interface ManagerProfile {
   name: string;
   role: "member" | "admin";
+  photoURL?: string;
   createdAt?: string;
   budget?: number;
   squad?: Record<string, Acquisition>;

@@ -1,10 +1,11 @@
  .modal-backdrop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#10271bbb;backdrop-filter:blur(3px)}
 .modal-card{width:min(520px,100%);max-height:calc(100vh - 40px);overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 18px 50px #10271b38}
+.modal-wide{width:min(820px,100%)}
 .modal-header{height:58px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .modal-header h2{margin:0;font:600 24px/1 var(--font-display);color:#29372d}
 .modal-close{width:32px;height:32px;border:0;background:#f1f3ed;color:#647067;display:grid;place-items:center}
 .modal-body{max-height:calc(100vh - 98px);overflow:auto;padding:18px}
-@media(max-width:760px){.modal-backdrop{padding:10px}.modal-card{max-height:calc(100vh - 20px)}.modal-body{max-height:calc(100vh - 78px)}}
+@media(max-width:760px){.modal-backdrop{padding:10px}.modal-card{max-height:calc(100vh - 20px)}.modal-body{max-height:calc(100vh - 78px)}.modal-wide{width:min(520px,100%)}}
 
 /* Account modal form */
 .account-form{display:flex;flex-direction:column;gap:16px}
@@ -25,6 +26,7 @@
 .team-modal-club{display:block;font:600 11px/1 var(--font-body,system-ui);color:#29372d;letter-spacing:.3px;text-transform:uppercase}
 .team-modal-stat{display:block;margin-top:5px;font-size:10px;color:#879087}
 .team-modal-empty{color:#879087;font-size:11px;text-align:center;padding:24px 0}
+.team-modal-layout{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:start}
 .team-modal-list{display:flex;flex-direction:column;gap:1px;border:1px solid var(--line)}
 .team-modal-player{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fafcf8}
 .team-modal-player:nth-child(even){background:#f4f6f0}
@@ -34,3 +36,22 @@
 .team-modal-info small{display:block;margin-top:2px;font-size:9px;color:#879087}
 .team-modal-value{font:600 11px var(--font-display);color:#58715f;white-space:nowrap}
 .team-modal-form{width:28px;text-align:right;font:600 11px var(--font-display);color:#71836a}
+
+/* Mini pitch in modal */
+.team-modal-pitch-wrap{display:flex;flex-direction:column;gap:6px}
+.team-modal-pitch{position:relative;height:320px;background-color:#347450;background-image:linear-gradient(90deg,#2c6945,#3f8559 48%,#36734b);border:4px solid #e8eee7;display:flex;flex-direction:column;justify-content:space-around;padding:16px 10px;overflow:hidden}
+.tmp-lines{position:absolute;inset:6px;border:1px solid #ffffff60;pointer-events:none}
+.tmp-halfway{position:absolute;top:50%;left:0;right:0;border-top:1px solid #ffffff60}
+.tmp-circle{position:absolute;width:60px;height:60px;border:1px solid #ffffff60;border-radius:50%;top:calc(50% - 30px);left:calc(50% - 30px)}
+.tmp-row{z-index:1;display:flex;justify-content:space-evenly;align-items:center;min-height:50px}
+.tmp-player{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tmp-shirt{width:28px;height:26px;display:grid;place-items:center;clip-path:polygon(24% 0,38% 10%,62% 10%,76% 0,100% 17%,88% 39%,78% 32%,78% 100%,22% 100%,22% 32%,12% 39%,0 17%);font:700 9px var(--font-display);filter:drop-shadow(0 1px 2px #153d2a50)}
+.tmp-shirt b{margin-top:3px}
+.tmp-name{font-size:8px;font-weight:700;color:#fff;text-shadow:0 1px 2px #17442e70;text-align:center;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmp-empty{position:absolute;inset:40% 15% auto;text-align:center;color:#ffffffa0;font-size:11px}
+.tmp-formation-label{text-align:center;font:700 9px var(--font-display);color:#8b948c;letter-spacing:.5px}
+.tmp-subs{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f8f9f5;border:1px solid var(--line);font-size:9px;color:#647067}
+.tmp-subs-label{font-weight:700;font-size:8px;color:#8b948c;letter-spacing:.5px}
+.tmp-sub-name{font-weight:600;color:#29372d}
+
+@media(max-width:760px){.team-modal-layout{grid-template-columns:1fr}.team-modal-pitch-wrap{order:-1}}
