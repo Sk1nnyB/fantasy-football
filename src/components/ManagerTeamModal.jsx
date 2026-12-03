@@ -1,5 +1,6 @@
 import Modal from "./Modal";
 import {
+  applyLineupOrder,
   formatPlayerName,
   formatPlayerValue,
   getPlayerJerseyColor,
@@ -14,7 +15,13 @@ export default function ManagerTeamModal({ open, manager, players, onClose }) {
   if (!manager) return null;
 
   const squadIds = new Set(Object.keys(manager.squad || {}));
-  const squad = players.filter((p) => squadIds.has(p.id));
+  // The manager's own line-up order decides who is on the pitch, so apply it
+  // here too — without it this modal shows a different team from the one they
+  // picked on their home pitch.
+  const squad = applyLineupOrder(
+    players.filter((p) => squadIds.has(p.id)),
+    manager.lineupOrder,
+  );
   const totalValue = squad.reduce((s, p) => s + Number(p.value || 0), 0);
 
   const starters = squad.slice(0, STARTER_COUNT);

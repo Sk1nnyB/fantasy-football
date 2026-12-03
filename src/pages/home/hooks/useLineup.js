@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { applyLineupOrder } from "../../../utils/league";
 
 /**
  * Keeps the squad in a chosen order: the first STARTER_COUNT players are on
@@ -36,7 +37,7 @@ export default function useLineup(owned, options = {}) {
 
   // Cheap enough to redo each render (seven players), and recomputing keeps
   // the player objects fresh when their points or value change.
-  const lineup = applyOrder(players, localOrder ?? savedOrder ?? []);
+  const lineup = applyLineupOrder(players, localOrder ?? savedOrder);
 
   const latest = useRef(null);
   latest.current = { lineup, onOrderChange };
@@ -66,19 +67,4 @@ export default function useLineup(owned, options = {}) {
   }, []);
 
   return { lineup, movePlayer };
-}
-
-/** Sort players by a saved ID order, appending any new players at the end */
-function applyOrder(players, order) {
-  const idToPlayer = new Map(players.map((p) => [p.id, p]));
-  const ordered = [];
-  for (const id of order) {
-    const p = idToPlayer.get(id);
-    if (p) {
-      ordered.push(p);
-      idToPlayer.delete(id);
-    }
-  }
-  for (const p of idToPlayer.values()) ordered.push(p);
-  return ordered;
 }

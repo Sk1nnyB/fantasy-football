@@ -231,3 +231,30 @@ export function getJerseyTextColor(hex) {
     ? "#173829"
     : "#FFFFFF";
 }
+
+/**
+ * Sort a squad into a manager's chosen line-up order, appending any player
+ * the order does not mention (a new signing) at the end, and skipping ids it
+ * mentions that are no longer owned.
+ *
+ * The first STARTER_COUNT places of the result are the pitch, so this order is
+ * the team selection itself. Every view of a squad must apply it — the home
+ * pitch, the league-table modal — or they show different teams.
+ *
+ * @param {import('../types/league').Player[]} players
+ * @param {string[] | undefined} order
+ */
+export function applyLineupOrder(players, order) {
+  const squad = Array.isArray(players) ? players : [];
+  const idToPlayer = new Map(squad.map((player) => [player.id, player]));
+  const ordered = [];
+  for (const id of Array.isArray(order) ? order : []) {
+    const player = idToPlayer.get(id);
+    if (player) {
+      ordered.push(player);
+      idToPlayer.delete(id);
+    }
+  }
+  for (const player of idToPlayer.values()) ordered.push(player);
+  return ordered;
+}
