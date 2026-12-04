@@ -2,6 +2,7 @@ import {
   PAGE_TITLES,
   SEASON_LENGTH_WEEKS,
   SEASON_START_DATE,
+  SQUAD_SIZE,
   STARTER_COUNT,
 } from "../constants/league";
 
@@ -102,6 +103,21 @@ export function getPlayerOwnerIds(player) {
   ];
 }
 
+/**
+ * Share of league managers who currently have this player in their squad, as a
+ * whole-number percentage. Returns null when there are no managers to measure.
+ * @param {import('../types/league').Player} player
+ * @param {import('../types/league').Manager[]} managers
+ */
+export function getPlayerPickRate(player, managers = []) {
+  if (!managers.length) return null;
+  const ownerIds = new Set(getPlayerOwnerIds(player));
+  const picks = managers.filter(
+    (manager) => ownerIds.has(manager.uid) || Boolean(manager.squad?.[player.id]),
+  ).length;
+  return Math.round((picks / managers.length) * 100);
+}
+
 /** @param {import('../types/league').Player[]} players @param {string} search */
 export function searchPlayers(players, search) {
   const term = search.trim().toLowerCase();
@@ -142,13 +158,16 @@ export function getManagerWeekPoints(players, manager, week) {
           playerId,
           [acquisition],
         ]);
-  return entries.reduce((total, [playerId, acquisitions]) => {
-    const ownedThisWeek = acquisitions.some(
+  const ownedThisWeek = entries.filter(([, acquisitions]) =>
+    acquisitions.some(
       (acquisition) =>
         Number(acquisition.acquiredWeek || 1) <= week &&
         (acquisition.soldWeek == null || Number(acquisition.soldWeek) >= week),
-    );
-    if (!ownedThisWeek) return total;
+    ),
+  );
+  // A manager only scores in weeks where they held a full squad.
+  if (ownedThisWeek.length < SQUAD_SIZE) return 0;
+  return ownedThisWeek.reduce((total, [playerId]) => {
     const player = players.find((item) => item.id === playerId);
     return total + Number(player?.weeklyPoints?.[week] || 0);
   }, 0);

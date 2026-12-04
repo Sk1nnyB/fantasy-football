@@ -6,10 +6,11 @@ export default function RulesPage({ marketStatus }) {
     ["02", "Seasons last for 10 weeks", "Pre-season lasts for one week, starting from the first Tuesday of the season, and the season ends on the tenth Tuesday. Points are entered for each player each Tuesday."],
     ["03", "Start with £100m", "Each manager gets their own £100m budget. A swap uses the outgoing player's current value against the incoming player's value."],
     ["04", "Points start when you buy a player", "A player's points count for your squad only from the week you acquire them onward."],
-    ["05", "Transfers pause on Tuesdays", "You can add players or swap on every other day. The market locks for all of Tuesday, then reopens Wednesday."],
-    ["06", "Transfers are one-for-one", "Fill your seven places and make as many transfers as you like during pre-season. After that, choose one player per week to replace."],
-    ["07", "Subs play when your players don't", "When one of your main five players doesn't play, your highest-scoring substitutes will automatically fill in for them."],
-    ["08", "Have fun", "Remember, this is a fantasy league that is just for fun. If you think you are under-costed, then back yourself and buy yourself!"],
+    ["05", "No full squad, no points", "You only score in weeks where you have all seven players. If your squad is short of seven, you score zero for that week."],
+    ["06", "Transfers pause on Tuesdays", "You can add players or swap on every other day. The market locks for all of Tuesday, then reopens Wednesday."],
+    ["07", "Transfers are one-for-one", "Fill your seven places and make as many transfers as you like during pre-season. After that, choose one player per week to replace."],
+    ["08", "Subs play when your players don't", "When one of your main five players doesn't play, your highest-scoring substitutes will automatically fill in for them."],
+    ["09", "Have fun", "Remember, this is a fantasy league that is just for fun. If you think you are under-costed, then back yourself and buy yourself!"],
   ];
 
   const scoring = [

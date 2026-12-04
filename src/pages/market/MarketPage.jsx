@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowUpDown, Grid2X2, Plus, Search, Table2 } from "lucide-react";
 import { SQUAD_SIZE } from "../../constants/league";
-import { formatPlayerName, formatPlayerValue, formatValueDifference, getPlayerForm } from "../../utils/league";
+import { formatPlayerName, formatPlayerValue, formatValueDifference, getPlayerForm, getPlayerPickRate } from "../../utils/league";
 import "./market.css";
 
 const MARKET_COPY = {
@@ -14,9 +14,10 @@ const SORT_OPTIONS = [
   { key: "value", label: "Value" },
   { key: "points", label: "Points" },
   { key: "form", label: "Form" },
+  { key: "pickRate", label: "Pick %" },
 ];
 
-function sortPlayers(list, sortKey, sortAsc, week) {
+function sortPlayers(list, sortKey, sortAsc, week, managers) {
   if (!sortKey) return list;
   const sorted = [...list].sort((a, b) => {
     switch (sortKey) {
@@ -24,20 +25,21 @@ function sortPlayers(list, sortKey, sortAsc, week) {
       case "value": return Number(a.value || 0) - Number(b.value || 0);
       case "points": return Number(a.weeklyPoints?.[week] || 0) - Number(b.weeklyPoints?.[week] || 0);
       case "form": return Number(getPlayerForm(a) || 0) - Number(getPlayerForm(b) || 0);
+      case "pickRate": return Number(getPlayerPickRate(a, managers) || 0) - Number(getPlayerPickRate(b, managers) || 0);
       default: return 0;
     }
   });
   return sortAsc ? sorted : sorted.reverse();
 }
 
-export default function MarketPage({ players, owned, squad, budget, search, setSearch, onBuy, onSell, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
+export default function MarketPage({ players, managers = [], owned, squad, budget, search, setSearch, onBuy, onSell, onSwap, marketStatus, weeklyTransfer, onSelectPlayer }) {
   const [outgoingId, setOutgoingId] = useState("");
   const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
   const [sortKey, setSortKey] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
   const [viewMode, setViewMode] = useState("cards");
   const week = marketStatus.currentWeek || marketStatus.nextWeek || 1;
-  const sortedPlayers = sortPlayers(players, sortKey, sortAsc, week);
+  const sortedPlayers = sortPlayers(players, sortKey, sortAsc, week, managers);
   const squadIsFull = owned.length >= SQUAD_SIZE;
   const inSeason = marketStatus.phase === "season" && week > 0;
   const hasUsedTransfer = inSeason && weeklyTransfer?.week === week;
@@ -50,8 +52,9 @@ export default function MarketPage({ players, owned, squad, budget, search, setS
       <div className="page-heading"><div><span className="eyebrow">MAKE YOUR MOVE</span><h1>Squad & player pool</h1><p>Complete your seven, then swap one player at a time.</p></div><span className={`market-window ${marketStatus.canTrade ? "" : "market-window-closed"}`}><span className="live-dot" /> {marketStatus.locked ? "CLOSED TODAY · TUESDAY" : marketStatus.phase === "complete" ? "SEASON COMPLETE" : "WINDOW OPEN"}</span></div>
       {marketStatus.phase === "preseason" && <div className="market-notice">Pre-season is open. Week 1 begins on {marketStatus.startDate.toLocaleDateString(undefined, { month: "long", day: "numeric" })}; players bought now start scoring from Week 1.</div>}
       {marketStatus.locked && <div className="market-notice market-notice-closed">Transfers are paused every Tuesday. You can browse players, but buys and swaps reopen tomorrow.</div>}
-      <section className="my-squad-panel">
-        <div className="my-squad-heading"><div><span className="eyebrow">YOUR FANTASY SQUAD</span><h2>{owned.length} / {SQUAD_SIZE} players <small>· {formatPlayerValue(budget)} budget</small></h2></div><span className="squad-count">{squadIsFull ? "SQUAD COMPLETE" : `${SQUAD_SIZE - owned.length} OPEN PLACES`}</span></div>
+      <section className={`my-squad-panel ${squadIsFull ? "" : "my-squad-incomplete"}`}>
+        <div className="my-squad-heading"><div><span className="eyebrow">YOUR FANTASY SQUAD</span><h2><span className="squad-size-count">{owned.length} / {SQUAD_SIZE} players</span> <small>· {formatPlayerValue(budget)} budget</small></h2></div><span className="squad-count">{squadIsFull ? "SQUAD COMPLETE" : `${SQUAD_SIZE - owned.length} OPEN PLACES`}</span></div>
+        {!squadIsFull && <p className="squad-incomplete-warning" role="status">Your squad has {owned.length} of {SQUAD_SIZE} players. You won't score points until you have {SQUAD_SIZE}.</p>}
         <p className="swap-instruction">Sell a player to open a squad place, or choose a player to replace when your squad is full. Selling adds the player's current value to your budget.</p>
         <div className="my-squad-grid">
           {owned.map((player) => {
@@ -121,8 +124,9 @@ export default function MarketPage({ players, owned, squad, budget, search, setS
           </div>
         </article>
         );
-      })}</div> : <div className="market-table-wrap"><table className="market-table"><thead><tr><th>Player</th><th>Club</th><th>Value</th><th>Form</th><th>Points</th><th>Status</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>{sortedPlayers.map((player) => {
+      })}</div> : <div className="market-table-wrap"><table className="market-table"><thead><tr><th>Player</th><th>Club</th><th>Value</th><th>Form</th><th>Points</th><th title="Share of managers with this player in their squad">Pick %</th><th>Status</th><th><span className="sr-only">Action</span></th></tr></thead><tbody>{sortedPlayers.map((player) => {
         const form = getPlayerForm(player);
+        const pickRate = getPlayerPickRate(player, managers);
         return (
           <tr key={player.id}>
             <td><button className="table-player-name" type="button" onClick={() => onSelectPlayer(player)}>{formatPlayerName(player.name)}<small>{player.age ? `Age ${player.age}` : ""}{player.age && player.foot ? " · " : ""}{player.foot ? `${player.foot} foot` : ""}</small></button>{player.injured && <span className="table-injury">Injured</span>}</td>
@@ -130,6 +134,7 @@ export default function MarketPage({ players, owned, squad, budget, search, setS
             <td><strong>{formatPlayerValue(player.value)}</strong></td>
             <td>{form ?? "—"}</td>
             <td>{player.weeklyPoints?.[week] || "0"}</td>
+            <td>{pickRate == null ? "—" : `${pickRate}%`}</td>
             <td><span className="listing-status"><i />{player.ownerName ? `Owned by ${player.ownerName}` : "Available"}</span></td>
             <td><button className="button-small table-action" onClick={() => { if (squadIsFull && outgoingPlayer) onSwap(outgoingPlayer, player); else if (!squadIsFull) onBuy(player); }} disabled={!marketStatus.canTrade || (squadIsFull && !outgoingPlayer)}>{squadIsFull ? (outgoingPlayer ? "Swap" : "Select player") : `Buy · ${formatPlayerValue(player.value)}`} <Plus size={12} /></button></td>
           </tr>

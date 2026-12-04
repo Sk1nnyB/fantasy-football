@@ -96,6 +96,7 @@ function App() {
   };
   const {
     buyPlayer,
+    sellPlayer,
     swapPlayers,
     addPlayer,
     removePlayer,
@@ -284,12 +285,14 @@ function App() {
           {page === "market" && (
             <MarketPage
               players={filteredMarket}
+              managers={managers}
               owned={owned}
               squad={profile?.squad || {}}
               budget={profile?.budget ?? STARTING_BUDGET}
               search={search}
               setSearch={setSearch}
               onBuy={buyPlayer}
+              onSell={sellPlayer}
               onSwap={swapPlayers}
               marketStatus={marketStatus}
               weeklyTransfer={profile?.weeklyTransfer || null}

@@ -107,7 +107,7 @@ export default function HomePage({ owned, managers, displayName, teamValue, budg
       <div className="stat-strip">
         <div className="stat-block"><span className="stat-label">SQUAD VALUE</span><strong>{formatPlayerValue(teamValue)}</strong><small>Current market value</small></div>
         <div className="stat-block"><span className="stat-label">AVAILABLE BUDGET</span><strong>{formatPlayerValue(budget ?? STARTING_BUDGET)}</strong><small>£100.0m starting budget</small></div>
-        <div className="stat-block"><span className="stat-label">SQUAD</span><strong>{owned.length}<small className="stat-denom"> / {SQUAD_SIZE}</small></strong><small>5 starters · 2 substitutes</small></div>
+        <div className={`stat-block ${owned.length < SQUAD_SIZE ? "stat-block-incomplete" : ""}`}><span className="stat-label">SQUAD</span><strong>{owned.length}<small className="stat-denom"> / {SQUAD_SIZE}</small></strong><small>{owned.length < SQUAD_SIZE ? `You won't score points until you have ${SQUAD_SIZE} players` : "5 starters · 2 substitutes"}</small></div>
         <div className="stat-block stat-deadline"><span className="stat-label">{week ? `WEEK ${week} POINTS` : "WEEK 1 POINTS"}</span><strong>{weeklyPoints}</strong><small>{week ? `of ${SEASON_LENGTH_WEEKS} weeks` : "Season starts in two weeks"}</small></div>
       </div>
       <div className="home-grid">

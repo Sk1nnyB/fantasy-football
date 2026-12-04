@@ -99,3 +99,5 @@
   .substitute-player{padding:8px 10px}
   .season-banner{padding:10px 12px;font-size:9px}
 }
+
+.stat-block.stat-block-incomplete{outline:2px solid #c8453b;outline-offset:-2px;background:#fdf3f2}.stat-block-incomplete>strong{color:#b33a30}.stat-block-incomplete>small{color:#b33a30;font-weight:600}
