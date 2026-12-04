@@ -10,6 +10,7 @@ import TablePage from "./pages/table/TablePage";
 import AdminPage from "./pages/admin/AdminPage";
 import HowItWorksPage from "./pages/rules/RulesPage";
 import { isFirebaseConfigured } from "./lib/firebase";
+import useTheme from "./hooks/useTheme";
 import {
   SEASON_LENGTH_WEEKS,
   SQUAD_SIZE,
@@ -50,6 +51,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [showAccountModal, setShowAccountModal] = useState(false);
+  const { theme, setTheme } = useTheme();
   const marketStatus = getMarketStatus();
   const activeWeek =
     marketStatus.currentWeek ?? marketStatus.nextWeek ?? SEASON_LENGTH_WEEKS;
@@ -355,6 +357,8 @@ function App() {
             announce("Settings saved");
           }}
           onLogout={leave}
+          theme={theme}
+          onThemeChange={setTheme}
         />
       </main>
     </div>

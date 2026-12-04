@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LogOut } from "lucide-react";
+import { LogOut, Moon } from "lucide-react";
 import Modal from "./Modal";
 
 export default function AccountModal({
@@ -9,6 +9,8 @@ export default function AccountModal({
   clubName,
   onSave,
   onLogout,
+  theme,
+  onThemeChange,
 }) {
   const [name, setName] = useState(displayName);
   const [club, setClub] = useState(clubName);
@@ -70,6 +72,23 @@ export default function AccountModal({
           {saving ? "Saving..." : "Save changes"}
         </button>
       </form>
+
+      <div className="account-divider" />
+
+      <label className="account-toggle">
+        <Moon size={16} />
+        <span className="account-toggle-copy">
+          <strong>Dark mode</strong>
+          <small>Saved on this device</small>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={theme === "dark"}
+          onChange={(event) => onThemeChange(event.target.checked ? "dark" : "light")}
+        />
+        <span className="account-switch" aria-hidden="true" />
+      </label>
 
       <div className="account-divider" />
 

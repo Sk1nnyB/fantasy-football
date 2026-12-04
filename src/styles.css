@@ -1,7 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
 
 /* ── Variables & resets ── */
-:root{font-family:'DM Sans',sans-serif;color:#202923;background:#f5f5f0;font-synthesis:none;text-rendering:optimizeLegibility;--ink:#202923;--muted:#7d867f;--green:#164b36;--green-deep:#103c2b;--acid:#d6ed69;--paper:#f5f5f0;--line:#e4e6df;--rust:#d0714d;--font-display:'Barlow Condensed',Impact,sans-serif;--font-body:'DM Sans',sans-serif}
+:root{font-family:'DM Sans',sans-serif;color:light-dark(#202923, #c8d4cc);background:light-dark(#f5f5f0, #161614);font-synthesis:none;text-rendering:optimizeLegibility;--ink:light-dark(#202923, #d5ddd7);--muted:light-dark(#7d867f, #98a29a);--green:#164b36;--green-deep:#103c2b;--acid:#d6ed69;--paper:light-dark(#f5f5f0, #161614);--line:light-dark(#e4e6df, #353a36);--rust:#d0714d;--font-display:'Barlow Condensed',Impact,sans-serif;--font-body:'DM Sans',sans-serif;--green-text:light-dark(#164b36, #8fc7a6);color-scheme:light}
+/* Dark mode:App sets data-theme="dark" on <html>. Colours are written as
+   light-dark(<light>, <dark>) so both themes live side by side; use that
+   form (or a variable built from it) for any new colour. */
+:root[data-theme="dark"]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;min-width:320px;background:var(--paper);font-family:'DM Sans',sans-serif}
 button,input,select{font:inherit}
@@ -25,7 +29,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .league-select small{font-size:10px;color:#a7b9ac;margin-top:3px}
 .league-select>svg{color:#a7b9ac}
 .league-badge{width:31px;height:31px;border:1px solid #ffffff50;display:grid;place-items:center;color:var(--acid);font:700 12px var(--font-display)}
-.nav-caption{font-size:9px;font-weight:700;letter-spacing:1.2px;color:#7e9c89;padding:0 12px;margin:0 0 9px}
+.nav-caption{font-size:9px;font-weight:700;letter-spacing:1.2px;color:light-dark(#7e9c89, #90b29c);padding:0 12px;margin:0 0 9px}
 .main-nav{display:grid;gap:4px}
 .nav-item{border:0;background:transparent;color:#b5c5b9;width:100%;height:43px;display:flex;align-items:center;text-align:left;gap:12px;padding:0 12px;font-size:12px;font-weight:500;transition:background .16s,color .16s}
 .nav-item:hover{background:#ffffff0b;color:white}
@@ -47,35 +51,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* Topbar */
 .main-area{margin-left:248px;min-height:100vh}
-.topbar{height:69px;display:flex;align-items:center;padding:0 38px;border-bottom:1px solid var(--line);background:#fafaf7}
-.breadcrumb{font-size:11px;color:#8a928b;display:flex;gap:10px;align-items:center}
+.topbar{height:69px;display:flex;align-items:center;padding:0 38px;border-bottom:1px solid var(--line);background:light-dark(#fafaf7, #1a1a19)}
+.breadcrumb{font-size:11px;color:light-dark(#8a928b, #a4aca5);display:flex;gap:10px;align-items:center}
 .breadcrumb strong{color:var(--ink);font-weight:600}
 .crumb-sep{color:#c3c8c0}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:17px}
-.round-pill{border:1px solid var(--line);padding:7px 10px;font-size:10px;color:#525d54;display:flex;align-items:center;gap:7px;background:#fff}
+.round-pill{border:1px solid var(--line);padding:7px 10px;font-size:10px;color:light-dark(#525d54, #b3c0b6);display:flex;align-items:center;gap:7px;background:light-dark(#fff, #1e1e1e)}
 .live-dot{height:6px;width:6px;border-radius:50%;background:#74ae5a;display:inline-block;box-shadow:0 0 0 3px #74ae5a24}
-.icon-button{border:0;background:transparent;color:#69736c;display:grid;place-items:center;width:34px;height:34px;position:relative}
+.icon-button{border:0;background:transparent;color:light-dark(#69736c, #acb7b0);display:grid;place-items:center;width:34px;height:34px;position:relative}
 .notification-button i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--rust);top:7px;right:7px}
-.top-avatar{width:29px;height:29px;background:#e3ddcf;color:#35443a}
+.top-avatar{width:29px;height:29px;background:light-dark(#e3ddcf, #383121);color:light-dark(#35443a, #b9cbbf)}
 
 /* Mobile hamburger — hidden on desktop, shown on mobile */
 .mobile-menu{display:none;place-items:center;border:0;background:none;color:var(--ink);width:36px;height:36px;flex:none}
 
 /* ── Page content (shared) ── */
 .page-content{max-width:1450px;padding:31px 38px 55px;margin:0 auto}
-.eyebrow{display:flex;align-items:center;gap:6px;color:#7d8a80;font-size:9px;font-weight:700;letter-spacing:1.25px}
+.eyebrow{display:flex;align-items:center;gap:6px;color:light-dark(#7d8a80, #a3b1a6);font-size:9px;font-weight:700;letter-spacing:1.25px}
 .page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:25px}
-.page-heading h1{font:600 37px/.98 var(--font-display);letter-spacing:0;margin:8px 0 6px;color:#1f2923}
-.page-heading p{color:#818980;font-size:11px;margin:0}
+.page-heading h1{font:600 37px/.98 var(--font-display);letter-spacing:0;margin:8px 0 6px;color:light-dark(#1f2923, #c7d4cc)}
+.page-heading p{color:light-dark(#818980, #a7afa6);font-size:11px;margin:0}
 
 /* ── Shared components ── */
 .button-primary{height:39px;padding:0 15px;background:var(--green);border:0;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:18px;font-size:11px;font-weight:600;transition:background .15s,transform .15s}
 .button-primary:hover{background:#206144;transform:translateY(-1px)}
 .button-primary>span{font-size:16px}
-.text-action,.full-link{border:0;background:none;color:var(--green);font-size:10px;font-weight:600;padding:7px 0}
+.text-action,.full-link{border:0;background:none;color:var(--green-text);font-size:10px;font-weight:600;padding:7px 0}
 .text-action span,.full-link span{font-size:14px;margin-left:6px}
-.market-window,.admin-badge,.table-gameweek,.squad-count{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:#6c786d;font-size:9px;letter-spacing:.3px}
-.market-window-closed{color:#985b49;background:#fff8f4}
+.market-window,.admin-badge,.table-gameweek,.squad-count{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:light-dark(#fff, #1e1e1e);color:light-dark(#6c786d, #aab7ab);font-size:9px;letter-spacing:.3px}
+.market-window-closed{color:light-dark(#985b49, #eaa08a);background:light-dark(#fff8f4, #1c1917)}
 .market-window-closed .live-dot{background:#c7775b;box-shadow:0 0 0 3px #c7775b24}
 .manager-avatar{height:26px;width:26px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:700;color:white;background:#668b72;flex:none}
 .color-1{background:#d1805f}
