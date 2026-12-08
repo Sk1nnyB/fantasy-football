@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { applyLineupOrder } from "../../../utils/league";
+import { useEffect, useRef, useState } from "react";
+import { applyLineupOrder, swapLineupPlaces } from "../../../domain/lineup";
 
 /**
  * Keeps the squad in a chosen order: the first STARTER_COUNT players are on
@@ -11,7 +11,7 @@ import { applyLineupOrder } from "../../../utils/league";
  * lands), so any latch set on mount would be burned while the order was still
  * undefined and would discard it when it finally arrived.
  *
- * @param {import('../../types/league').Player[]} owned
+ * @param {import('../../../types/league').Player[]} owned
  * @param {{ savedOrder?: string[], onOrderChange?: (order: string[]) => void }} [options]
  */
 export default function useLineup(owned, options = {}) {
@@ -39,32 +39,22 @@ export default function useLineup(owned, options = {}) {
   // the player objects fresh when their points or value change.
   const lineup = applyLineupOrder(players, localOrder ?? savedOrder);
 
-  const latest = useRef(null);
-  latest.current = { lineup, onOrderChange };
-
-  const movePlayer = useCallback((sourceId, targetId) => {
-    if (!sourceId || sourceId === targetId) return;
-    const { lineup: current, onOrderChange: save } = latest.current;
-    const sourceIndex = current.findIndex((player) => player.id === sourceId);
-    const targetIndex = current.findIndex((player) => player.id === targetId);
-    if (sourceIndex < 0 || targetIndex < 0) return;
-
-    const next = current.map((player) => player.id);
-    next[sourceIndex] = current[targetIndex].id;
-    next[targetIndex] = current[sourceIndex].id;
+  const movePlayer = (sourceId, targetId) => {
+    const next = swapLineupPlaces(lineup, sourceId, targetId);
+    if (!next) return;
 
     lastWritten.current = next.join(",");
     setLocalOrder(next);
-    if (!save) return;
+    if (!onOrderChange) return;
     pendingWrites.current += 1;
-    Promise.resolve(save(next))
+    Promise.resolve(onOrderChange(next))
       .catch((error) => {
         console.warn("Could not save your line-up order", error);
       })
       .finally(() => {
         pendingWrites.current -= 1;
       });
-  }, []);
+  };
 
   return { lineup, movePlayer };
 }

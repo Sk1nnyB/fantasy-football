@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LogOut, Moon } from "lucide-react";
 import Modal from "./Modal";
 
@@ -12,66 +12,15 @@ export default function AccountModal({
   theme,
   onThemeChange,
 }) {
-  const [name, setName] = useState(displayName);
-  const [club, setClub] = useState(clubName);
-  const [saving, setSaving] = useState(false);
-
-  const dirty = name.trim() !== displayName || club.trim() !== clubName;
-
-  useEffect(() => {
-    if (open) {
-      setName(displayName);
-      setClub(clubName);
-    }
-  }, [open, displayName, clubName]);
-
-  const handleSave = async (event) => {
-    event.preventDefault();
-    if (!name.trim() || saving) return;
-    setSaving(true);
-    try {
-      await onSave({ name: name.trim(), club: club.trim() });
-      onClose();
-    } finally {
-      setSaving(false);
-    }
-  };
-
   return (
     <Modal open={open} title="Account settings" onClose={onClose}>
-      <form className="account-form" onSubmit={handleSave}>
-        <label className="account-field">
-          <span className="account-label">Display name</span>
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Your name"
-            maxLength={40}
-            required
-          />
-        </label>
-
-        <label className="account-field">
-          <span className="account-label">Team name</span>
-          <input
-            type="text"
-            value={club}
-            onChange={(event) => setClub(event.target.value)}
-            placeholder="Sunday League FC"
-            maxLength={40}
-          />
-          <span className="account-hint">Shown on the league table</span>
-        </label>
-
-        <button
-          type="submit"
-          className="button-primary account-save"
-          disabled={!dirty || !name.trim() || saving}
-        >
-          {saving ? "Saving..." : "Save changes"}
-        </button>
-      </form>
+      {/* Mounted only while open, so the fields start from the saved values each time. */}
+      <ProfileForm
+        displayName={displayName}
+        clubName={clubName}
+        onSave={onSave}
+        onClose={onClose}
+      />
 
       <div className="account-divider" />
 
@@ -104,5 +53,61 @@ export default function AccountModal({
         <span>Log out</span>
       </button>
     </Modal>
+  );
+}
+
+function ProfileForm({ displayName, clubName, onSave, onClose }) {
+  const [name, setName] = useState(displayName);
+  const [club, setClub] = useState(clubName);
+  const [saving, setSaving] = useState(false);
+
+  const dirty = name.trim() !== displayName || club.trim() !== clubName;
+
+  const handleSave = async (event) => {
+    event.preventDefault();
+    if (!name.trim() || saving) return;
+    setSaving(true);
+    try {
+      await onSave({ name: name.trim(), club: club.trim() });
+      onClose();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form className="account-form" onSubmit={handleSave}>
+      <label className="account-field">
+        <span className="account-label">Display name</span>
+        <input
+          type="text"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Your name"
+          maxLength={40}
+          required
+        />
+      </label>
+
+      <label className="account-field">
+        <span className="account-label">Team name</span>
+        <input
+          type="text"
+          value={club}
+          onChange={(event) => setClub(event.target.value)}
+          placeholder="Sunday League FC"
+          maxLength={40}
+        />
+        <span className="account-hint">Shown on the league table</span>
+      </label>
+
+      <button
+        type="submit"
+        className="button-primary account-save"
+        disabled={!dirty || !name.trim() || saving}
+      >
+        {saving ? "Saving..." : "Save changes"}
+      </button>
+    </form>
   );
 }

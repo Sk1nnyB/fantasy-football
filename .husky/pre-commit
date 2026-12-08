@@ -1,0 +1,8 @@
+# Formats and lints only the staged files. Prettier and `eslint --fix` repair
+# what they can and re-stage it; anything left is a real problem to fix.
+npx lint-staged || {
+  echo ""
+  echo "pre-commit: lint failed. Fix the errors above (try 'npm run lint:fix'), stage, and commit again."
+  echo "Don't bypass this with --no-verify."
+  exit 1
+}

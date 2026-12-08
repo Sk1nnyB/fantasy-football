@@ -1,2 +1,4 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalise text files to LF in the repo and in the working copy, on every OS.
+# Prettier enforces LF, so a CRLF checkout (core.autocrlf on Windows) would
+# otherwise fail `npm run format:check` and the pre-push hook.
+* text=auto eol=lf

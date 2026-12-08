@@ -1,134 +1,867 @@
-.page-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:25px}.page-heading h1{font:600 37px/.98 var(--font-display);margin:8px 0 6px;color:light-dark(#1f2923, #c7d4cc)}.page-heading p{color:light-dark(#818a82, #a6afa7)}.market-window,.admin-badge,.table-gameweek,.squad-count{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);background:light-dark(#fff, #1e1e1e);color:light-dark(#6c786d, #aab7ab);font-size:9px;letter-spacing:.3px}.live-dot{width:6px;height:6px;border-radius:50%;background:#75a84f;box-shadow:0 0 0 3px #75a84f20}.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.player-card{width:100%;overflow:hidden;background:light-dark(#fff, #1e1e1e);border:1px solid var(--line);min-width:0}.player-card-banner{height:112px;position:relative;overflow:hidden;padding:11px 12px;background:light-dark(#dfe9d2, #2f3d2b)}.banner-1{background:light-dark(#eee2d8, #3d322b)}.banner-2{background:light-dark(#dbe6df, #2a3a31)}.banner-3{background:light-dark(#e9e4d4, #3a362a)}.player-number{position:absolute;right:10px;top:-10px;color:#ffffff99;font:700 52px var(--font-display);letter-spacing:-2px}.player-card-silhouette{position:absolute;right:-18px;bottom:-32px;height:calc(100% + 54px);width:164px;border-radius:50%;display:grid;place-items:center;background:#ffffff40;color:#ffffff90;font:800 38px var(--font-display)}.player-club-mark{position:absolute;left:12px;bottom:10px;color:light-dark(#58715f, #a1bfa9);font:700 8px var(--font-display);letter-spacing:.7px}.player-card-body{padding:14px}.card-owner{display:block;color:light-dark(#879087, #a4ada4);font-size:8px}.card-owner span{color:#b2b9b0}.player-card h3{margin:6px 0 12px;font:600 21px/1 var(--font-display);color:light-dark(#26372d, #bcd1c4)}.player-metrics{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid light-dark(#edf0ea, #3e403d);border-bottom:1px solid light-dark(#edf0ea, #3e403d)}.player-metrics>span{display:grid;gap:5px;padding:10px 7px;border-right:1px solid light-dark(#edf0ea, #3e403d)}.player-metrics>span:last-child{border-right:0}.player-metrics small{font-size:7px;color:light-dark(#929b92, #a0aaa0)}.player-metrics strong{font-size:13px}.form-mark{color:light-dark(#71836a, #a2b79a)}.card-buy{width:100%;height:36px;margin-top:10px}.market-grid button:disabled,.sell-row button:disabled{opacity:.48;cursor:not-allowed;transform:none}.empty-state{min-height:180px;border:1px solid var(--line);background:light-dark(#fff, #1e1e1e);display:grid;place-items:center;align-content:center;gap:7px;text-align:center}.empty-state h2{margin:8px 0 2px;font:600 21px var(--font-display)}.empty-state p{margin:0;color:light-dark(#879087, #a4ada4);font-size:9px}.empty-icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:light-dark(#edf2e4, #292e1f);color:light-dark(#668050, #9fbd85)}.player-name-button{border:0;padding:0;background:transparent;text-align:left}.player-name-button h3{margin:0}.card-stats{display:block;margin:4px 0 0;color:light-dark(#879087, #a4ada4);font-size:8px;letter-spacing:.2px}.injury-badge{display:inline-flex;align-items:center;width:max-content;padding:5px 7px;background:light-dark(#f8ece7, #352924);border:1px solid light-dark(#efdad1, #50443f);color:light-dark(#925a48, #e7a38d);font-size:8px}.card-injury{margin:8px 0}.player-detail-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:light-dark(#7e887f, #a6b0a7);font-size:10px}.player-detail-facts{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px;border:1px solid var(--line)}.player-detail-facts span{display:grid;gap:5px;padding:10px}.player-detail-facts span+span{border-left:1px solid var(--line)}.player-detail-facts small{color:light-dark(#929b92, #a0aaa0);font-size:7px}.player-detail-facts strong{font-size:13px}.player-detail-table{display:grid;border-top:1px solid var(--line);border-left:1px solid var(--line);grid-template-columns:repeat(2,1fr)}.player-detail-row{display:flex;justify-content:space-between;padding:9px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9px}.player-detail-row strong{color:light-dark(#64804d, #9dbe83)}
-.sort-controls{display:flex;align-items:center;gap:5px;color:light-dark(#879087, #a4ada4)}.sort-btn{height:28px;padding:0 9px;border:1px solid var(--line);background:light-dark(#fff, #1e1e1e);color:light-dark(#6c786d, #aab7ab);font-size:9px;font-weight:600;white-space:nowrap;transition:background .12s,color .12s}.sort-btn:hover{background:light-dark(#f3f5ef, #151613)}.sort-btn.sort-active{background:var(--green);color:#fff;border-color:var(--green)}
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+.page-heading h1 {
+  font: 600 37px/0.98 var(--font-display);
+  margin: 8px 0 6px;
+  color: light-dark(#1f2923, #c7d4cc);
+}
+.page-heading p {
+  color: light-dark(#818a82, #a6afa7);
+}
+.market-window,
+.admin-badge,
+.table-gameweek,
+.squad-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+  color: light-dark(#6c786d, #aab7ab);
+  font-size: 9px;
+  letter-spacing: 0.3px;
+}
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #75a84f;
+  box-shadow: 0 0 0 3px #75a84f20;
+}
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.player-card {
+  width: 100%;
+  overflow: hidden;
+  background: light-dark(#fff, #1e1e1e);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.player-card-banner {
+  height: 112px;
+  position: relative;
+  overflow: hidden;
+  padding: 11px 12px;
+  background: light-dark(#dfe9d2, #2f3d2b);
+}
+.banner-1 {
+  background: light-dark(#eee2d8, #3d322b);
+}
+.banner-2 {
+  background: light-dark(#dbe6df, #2a3a31);
+}
+.banner-3 {
+  background: light-dark(#e9e4d4, #3a362a);
+}
+.player-number {
+  position: absolute;
+  right: 10px;
+  top: -10px;
+  color: #ffffff99;
+  font: 700 52px var(--font-display);
+  letter-spacing: -2px;
+}
+.player-card-silhouette {
+  position: absolute;
+  right: -18px;
+  bottom: -32px;
+  height: calc(100% + 54px);
+  width: 164px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff40;
+  color: #ffffff90;
+  font: 800 38px var(--font-display);
+}
+.player-club-mark {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: light-dark(#58715f, #a1bfa9);
+  font: 700 8px var(--font-display);
+  letter-spacing: 0.7px;
+}
+.player-card-body {
+  padding: 14px;
+}
+.card-owner {
+  display: block;
+  color: light-dark(#879087, #a4ada4);
+  font-size: 8px;
+}
+.card-owner span {
+  color: #b2b9b0;
+}
+.player-card h3 {
+  margin: 6px 0 12px;
+  font: 600 21px/1 var(--font-display);
+  color: light-dark(#26372d, #bcd1c4);
+}
+.player-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid light-dark(#edf0ea, #3e403d);
+  border-bottom: 1px solid light-dark(#edf0ea, #3e403d);
+}
+.player-metrics > span {
+  display: grid;
+  gap: 5px;
+  padding: 10px 7px;
+  border-right: 1px solid light-dark(#edf0ea, #3e403d);
+}
+.player-metrics > span:last-child {
+  border-right: 0;
+}
+.player-metrics small {
+  font-size: 7px;
+  color: light-dark(#929b92, #a0aaa0);
+}
+.player-metrics strong {
+  font-size: 13px;
+}
+.form-mark {
+  color: light-dark(#71836a, #a2b79a);
+}
+.card-buy {
+  width: 100%;
+  height: 36px;
+  margin-top: 10px;
+}
+.market-grid button:disabled,
+.sell-row button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+.empty-state {
+  min-height: 180px;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  text-align: center;
+}
+.empty-state h2 {
+  margin: 8px 0 2px;
+  font: 600 21px var(--font-display);
+}
+.empty-state p {
+  margin: 0;
+  color: light-dark(#879087, #a4ada4);
+  font-size: 9px;
+}
+.empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: light-dark(#edf2e4, #292e1f);
+  color: light-dark(#668050, #9fbd85);
+}
+.player-name-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+}
+.player-name-button h3 {
+  margin: 0;
+}
+.card-stats {
+  display: block;
+  margin: 4px 0 0;
+  color: light-dark(#879087, #a4ada4);
+  font-size: 8px;
+  letter-spacing: 0.2px;
+}
+.injury-badge {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  padding: 5px 7px;
+  background: light-dark(#f8ece7, #352924);
+  border: 1px solid light-dark(#efdad1, #50443f);
+  color: light-dark(#925a48, #e7a38d);
+  font-size: 8px;
+}
+.card-injury {
+  margin: 8px 0;
+}
+.player-detail-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: light-dark(#7e887f, #a6b0a7);
+  font-size: 10px;
+}
+.player-detail-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+}
+.player-detail-facts span {
+  display: grid;
+  gap: 5px;
+  padding: 10px;
+}
+.player-detail-facts span + span {
+  border-left: 1px solid var(--line);
+}
+.player-detail-facts small {
+  color: light-dark(#929b92, #a0aaa0);
+  font-size: 7px;
+}
+.player-detail-facts strong {
+  font-size: 13px;
+}
+.player-detail-table {
+  display: grid;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  grid-template-columns: repeat(2, 1fr);
+}
+.player-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 9px;
+}
+.player-detail-row strong {
+  color: light-dark(#64804d, #9dbe83);
+}
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: light-dark(#879087, #a4ada4);
+}
+.sort-btn {
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+  color: light-dark(#6c786d, #aab7ab);
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.sort-btn:hover {
+  background: light-dark(#f3f5ef, #151613);
+}
+.sort-btn.sort-active {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
 
 /* Market notices */
-.market-notice{display:block;padding:12px 14px;margin:0 0 15px;background:light-dark(#edf2e4, #292e1f);border:1px solid light-dark(#dfe8d3, #42473b);color:light-dark(#4f664c, #a7c4a3);font-size:10px;line-height:1.5}
-.market-notice-closed{background:light-dark(#f8ece7, #352924);border-color:light-dark(#efdad1, #50443f);color:light-dark(#925a48, #e7a38d)}
+.market-notice {
+  display: block;
+  padding: 12px 14px;
+  margin: 0 0 15px;
+  background: light-dark(#edf2e4, #292e1f);
+  border: 1px solid light-dark(#dfe8d3, #42473b);
+  color: light-dark(#4f664c, #a7c4a3);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.market-notice-closed {
+  background: light-dark(#f8ece7, #352924);
+  border-color: light-dark(#efdad1, #50443f);
+  color: light-dark(#925a48, #e7a38d);
+}
 
 /* My squad panel */
-.my-squad-panel{margin-bottom:18px;padding:15px 17px;background:light-dark(#fff, #1e1e1e);border:1px solid var(--line)}
-.my-squad-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.my-squad-heading h2{margin:5px 0 0;font:600 23px/1 var(--font-display);color:light-dark(#29372d, #bfd0c3)}
-.my-squad-heading h2 small{font:500 11px 'DM Sans',sans-serif;color:light-dark(#7c887e, #a4b1a7)}
-.swap-instruction{margin:8px 0 12px;color:light-dark(#7e887f, #a6b0a7);font-size:10px;line-height:1.55}
-.my-squad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.squad-player-chip{min-width:0;min-height:53px;display:flex;align-items:center;gap:7px;padding:7px 8px;text-align:left;background:light-dark(#f8faf5, #191a18);border:1px solid light-dark(#e8ebe4, #41433f);color:var(--ink);font-family:'DM Sans',sans-serif}
-button.squad-player-chip{cursor:pointer}
-button.squad-player-chip:disabled{cursor:default}
-.squad-player-chip.selected-for-swap{border-color:#d0714d;background:light-dark(#fff5f0, #312721);box-shadow:inset 0 0 0 1px #d0714d}
-.squad-chip-copy{min-width:0;flex:1;display:grid;gap:3px}
-.squad-chip-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px}
-.squad-chip-copy small{color:light-dark(#8a948a, #a2aca2);font-size:8px;white-space:nowrap}
-.squad-chip-gain{font-size:8px;font-weight:700;white-space:nowrap}
-.squad-chip-gain.positive{color:light-dark(#64804d, #9dbe83)}
-.squad-chip-gain.negative{color:light-dark(#be644d, #f68e73)}
-.squad-player-open{border-style:dashed;background:light-dark(#fbfcf9, #1b1c1a);color:light-dark(#899289, #a3ada3)}
-.swap-selected{padding:9px 10px;margin-top:10px;border-left:3px solid var(--rust);background:light-dark(#fff5f0, #312721);color:light-dark(#7c5c50, #d6ae9f);font-size:10px}
-.swap-selected strong{color:light-dark(#503d35, #d7bfb6)}
+.my-squad-panel {
+  margin-bottom: 18px;
+  padding: 15px 17px;
+  background: light-dark(#fff, #1e1e1e);
+  border: 1px solid var(--line);
+}
+.my-squad-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.my-squad-heading h2 {
+  margin: 5px 0 0;
+  font: 600 23px/1 var(--font-display);
+  color: light-dark(#29372d, #bfd0c3);
+}
+.my-squad-heading h2 small {
+  font:
+    500 11px "DM Sans",
+    sans-serif;
+  color: light-dark(#7c887e, #a4b1a7);
+}
+.swap-instruction {
+  margin: 8px 0 12px;
+  color: light-dark(#7e887f, #a6b0a7);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.my-squad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.squad-player-chip {
+  min-width: 0;
+  min-height: 53px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 8px;
+  text-align: left;
+  background: light-dark(#f8faf5, #191a18);
+  border: 1px solid light-dark(#e8ebe4, #41433f);
+  color: var(--ink);
+  font-family: "DM Sans", sans-serif;
+}
+button.squad-player-chip {
+  cursor: pointer;
+}
+button.squad-player-chip:disabled {
+  cursor: default;
+}
+.squad-player-chip.selected-for-swap {
+  border-color: #d0714d;
+  background: light-dark(#fff5f0, #312721);
+  box-shadow: inset 0 0 0 1px #d0714d;
+}
+.squad-chip-copy {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.squad-chip-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+.squad-chip-copy small {
+  color: light-dark(#8a948a, #a2aca2);
+  font-size: 8px;
+  white-space: nowrap;
+}
+.squad-chip-gain {
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.squad-chip-gain.positive {
+  color: light-dark(#64804d, #9dbe83);
+}
+.squad-chip-gain.negative {
+  color: light-dark(#be644d, #f68e73);
+}
+.squad-player-open {
+  border-style: dashed;
+  background: light-dark(#fbfcf9, #1b1c1a);
+  color: light-dark(#899289, #a3ada3);
+}
+.swap-selected {
+  padding: 9px 10px;
+  margin-top: 10px;
+  border-left: 3px solid var(--rust);
+  background: light-dark(#fff5f0, #312721);
+  color: light-dark(#7c5c50, #d6ae9f);
+  font-size: 10px;
+}
+.swap-selected strong {
+  color: light-dark(#503d35, #d7bfb6);
+}
 
 /* Toolbar */
-.market-toolbar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.search-box{height:38px;max-width:420px;flex:1;display:flex;align-items:center;gap:8px;padding:0 11px;background:light-dark(#fff, #1e1e1e);border:1px solid var(--line);color:light-dark(#879087, #a4ada4)}
-.search-box input{width:100%;border:0;outline:0;background:transparent;font-size:10px;color:var(--ink)}
-.search-box input::placeholder{color:#9ba39b}
-.results-count{margin-left:auto;font-size:10px;color:light-dark(#8a928a, #a4aca4)}
+.market-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.search-box {
+  height: 38px;
+  max-width: 420px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  background: light-dark(#fff, #1e1e1e);
+  border: 1px solid var(--line);
+  color: light-dark(#879087, #a4ada4);
+}
+.search-box input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 10px;
+  color: var(--ink);
+}
+.search-box input::placeholder {
+  color: #9ba39b;
+}
+.results-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: light-dark(#8a928a, #a4aca4);
+}
 
 /* Sell row */
-.sell-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid light-dark(#eef0ea, #3f403d)}
-.sell-player-copy{min-width:100px;display:grid;gap:3px}
-.sell-player-copy strong{font-size:10px}
-.sell-player-copy span{font-size:8px;color:light-dark(#879087, #a4ada4)}
-.sell-points,.sell-value{min-width:45px;display:grid;gap:3px;text-align:center}
-.sell-points strong,.sell-value strong{font:600 14px var(--font-display)}
-.sell-points small,.sell-value small{font-size:7px;color:light-dark(#929b92, #a0aaa0)}
-.listing-status{display:flex;align-items:center;gap:5px;font-size:8px;color:light-dark(#879087, #a4ada4)}
-.listing-status i{width:8px;height:8px;border-radius:50%}
-.button-small{height:29px;border:0;background:var(--green);color:#fff;font-size:8px;padding:0 9px}
+.sell-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid light-dark(#eef0ea, #3f403d);
+}
+.sell-player-copy {
+  min-width: 100px;
+  display: grid;
+  gap: 3px;
+}
+.sell-player-copy strong {
+  font-size: 10px;
+}
+.sell-player-copy span {
+  font-size: 8px;
+  color: light-dark(#879087, #a4ada4);
+}
+.sell-points,
+.sell-value {
+  min-width: 45px;
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+.sell-points strong,
+.sell-value strong {
+  font: 600 14px var(--font-display);
+}
+.sell-points small,
+.sell-value small {
+  font-size: 7px;
+  color: light-dark(#929b92, #a0aaa0);
+}
+.listing-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8px;
+  color: light-dark(#879087, #a4ada4);
+}
+.listing-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.button-small {
+  height: 29px;
+  border: 0;
+  background: var(--green);
+  color: #fff;
+  font-size: 8px;
+  padding: 0 9px;
+}
 
 /* Player pool card and table views */
-.player-card{width:100%;overflow:hidden}
-.player-card-banner{width:100%;display:block;border:0;text-align:left;cursor:pointer}
-.view-toggle{height:38px;display:flex;border:1px solid var(--line);background:light-dark(#fff, #1e1e1e);padding:3px}
-.view-toggle button{width:34px;border:0;background:transparent;color:light-dark(#879087, #a4ada4);display:grid;place-items:center}
-.view-toggle button.active{background:var(--green);color:#fff}
-.market-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);background:light-dark(#fff, #1e1e1e)}
-.market-table{width:100%;border-collapse:collapse;min-width:760px}
-.market-table th{height:38px;padding:0 12px;background:light-dark(#fafbf8, #1a1b19);border-bottom:1px solid var(--line);text-align:left;color:light-dark(#879087, #a4ada4);font-size:8px;text-transform:uppercase;letter-spacing:.5px}
-.market-table td{height:58px;padding:8px 12px;border-bottom:1px solid light-dark(#eef0ea, #3f403d);font-size:10px}
-.market-table tbody tr:last-child td{border-bottom:0}
-.market-table tbody tr:hover{background:light-dark(#fbfcf9, #1b1c1a)}
-.table-player-name{border:0;padding:0;background:transparent;color:var(--ink);text-align:left;font-weight:700;display:grid;gap:3px}
-.table-player-name small{color:light-dark(#879087, #a4ada4);font-size:8px;font-weight:400}
-.table-injury{display:inline-block;margin:4px 0 0 8px;padding:3px 5px;background:light-dark(#f8ece7, #352924);color:light-dark(#925a48, #e7a38d);font-size:7px}
-.table-action{height:32px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.squad-player-row{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid light-dark(#e8ebe4, #41433f);background:light-dark(#f8faf5, #191a18)}
-.squad-player-row.selected-for-swap{border-color:#d0714d;background:light-dark(#fff5f0, #312721);box-shadow:inset 0 0 0 1px #d0714d}
-.squad-player-row.weekly-transfer-in{border-color:#aebd94}
-.squad-player-row .squad-player-chip{border:0;background:transparent;width:100%;height:100%}
-.sell-player-button{align-self:stretch;border:0;border-left:1px solid light-dark(#e8ebe4, #41433f);background:light-dark(#fff, #1e1e1e);color:light-dark(#a85843, #f6967d);font-size:8px;font-weight:700;padding:0 8px;white-space:nowrap}
-.sell-player-button:hover{background:light-dark(#fff5f0, #312721)}
-.sell-player-button:disabled{opacity:.48;cursor:not-allowed}
+.player-card {
+  width: 100%;
+  overflow: hidden;
+}
+.player-card-banner {
+  width: 100%;
+  display: block;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.view-toggle {
+  height: 38px;
+  display: flex;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+  padding: 3px;
+}
+.view-toggle button {
+  width: 34px;
+  border: 0;
+  background: transparent;
+  color: light-dark(#879087, #a4ada4);
+  display: grid;
+  place-items: center;
+}
+.view-toggle button.active {
+  background: var(--green);
+  color: #fff;
+}
+.market-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+}
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+.market-table th {
+  height: 38px;
+  padding: 0 12px;
+  background: light-dark(#fafbf8, #1a1b19);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: light-dark(#879087, #a4ada4);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.market-table td {
+  height: 58px;
+  padding: 8px 12px;
+  border-bottom: 1px solid light-dark(#eef0ea, #3f403d);
+  font-size: 10px;
+}
+.market-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.market-table tbody tr:hover {
+  background: light-dark(#fbfcf9, #1b1c1a);
+}
+.table-player-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-weight: 700;
+  display: grid;
+  gap: 3px;
+}
+.table-player-name small {
+  color: light-dark(#879087, #a4ada4);
+  font-size: 8px;
+  font-weight: 400;
+}
+.table-injury {
+  display: inline-block;
+  margin: 4px 0 0 8px;
+  padding: 3px 5px;
+  background: light-dark(#f8ece7, #352924);
+  color: light-dark(#925a48, #e7a38d);
+  font-size: 7px;
+}
+.table-action {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.squad-player-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border: 1px solid light-dark(#e8ebe4, #41433f);
+  background: light-dark(#f8faf5, #191a18);
+}
+.squad-player-row.selected-for-swap {
+  border-color: #d0714d;
+  background: light-dark(#fff5f0, #312721);
+  box-shadow: inset 0 0 0 1px #d0714d;
+}
+.squad-player-row.weekly-transfer-in {
+  border-color: #aebd94;
+}
+.squad-player-row .squad-player-chip {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  height: 100%;
+}
+.sell-player-button {
+  align-self: stretch;
+  border: 0;
+  border-left: 1px solid light-dark(#e8ebe4, #41433f);
+  background: light-dark(#fff, #1e1e1e);
+  color: light-dark(#a85843, #f6967d);
+  font-size: 8px;
+  font-weight: 700;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.sell-player-button:hover {
+  background: light-dark(#fff5f0, #312721);
+}
+.sell-player-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
 
-@media(max-width:1100px){
-  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width: 1100px) {
+  .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
-@media(max-width:760px){
-  .page-heading h1{font-size:33px}
-  .page-heading{margin-bottom:19px}
-  .my-squad-panel{padding:12px 14px}
-  .my-squad-heading{flex-wrap:wrap;gap:8px}
-  .my-squad-heading h2{font-size:20px}
-  .my-squad-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-  .squad-player-chip{min-height:48px;padding:8px 9px;gap:6px}
-  .squad-chip-copy strong{font-size:10px}
-  .squad-chip-copy small{font-size:8px}
-  .swap-instruction{font-size:9px}
-  .swap-selected{font-size:9px;padding:8px 10px}
-  .market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .player-card-banner{height:93px}
-  .player-card-body{padding:10px}
-  .player-card h3{font-size:19px}
-  .player-metrics small{font-size:6px}
-  .card-buy{height:40px;font-size:10px}
-  .market-window{font-size:7px;padding:7px}
-  .market-toolbar{flex-wrap:wrap;gap:8px}
-  .search-box{max-width:none;flex-basis:100%;height:42px}
-  .sort-controls{flex-wrap:wrap;gap:4px}
-  .sort-btn{height:32px;padding:0 10px;font-size:9px}
-  .filter-box{height:34px}
-  .results-count{flex-basis:100%;font-size:9px}
-  .sell-row{padding:9px 10px;gap:8px}
-  .sell-points,.sell-value{min-width:38px}
-  .sell-points strong,.sell-value strong{font-size:13px}
-  .listing-status{font-size:0;min-width:auto}
-  .listing-status i{width:7px;height:7px}
-  .button-small{padding:0 7px;font-size:8px}
-  .empty-state{min-height:140px;padding:20px}
+@media (max-width: 760px) {
+  .page-heading h1 {
+    font-size: 33px;
+  }
+  .page-heading {
+    margin-bottom: 19px;
+  }
+  .my-squad-panel {
+    padding: 12px 14px;
+  }
+  .my-squad-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .my-squad-heading h2 {
+    font-size: 20px;
+  }
+  .my-squad-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .squad-player-chip {
+    min-height: 48px;
+    padding: 8px 9px;
+    gap: 6px;
+  }
+  .squad-chip-copy strong {
+    font-size: 10px;
+  }
+  .squad-chip-copy small {
+    font-size: 8px;
+  }
+  .swap-instruction {
+    font-size: 9px;
+  }
+  .swap-selected {
+    font-size: 9px;
+    padding: 8px 10px;
+  }
+  .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .player-card-banner {
+    height: 93px;
+  }
+  .player-card-body {
+    padding: 10px;
+  }
+  .player-card h3 {
+    font-size: 19px;
+  }
+  .player-metrics small {
+    font-size: 6px;
+  }
+  .card-buy {
+    height: 40px;
+    font-size: 10px;
+  }
+  .market-window {
+    font-size: 7px;
+    padding: 7px;
+  }
+  .market-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .search-box {
+    max-width: none;
+    flex-basis: 100%;
+    height: 42px;
+  }
+  .sort-controls {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sort-btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 9px;
+  }
+  .filter-box {
+    height: 34px;
+  }
+  .results-count {
+    flex-basis: 100%;
+    font-size: 9px;
+  }
+  .sell-row {
+    padding: 9px 10px;
+    gap: 8px;
+  }
+  .sell-points,
+  .sell-value {
+    min-width: 38px;
+  }
+  .sell-points strong,
+  .sell-value strong {
+    font-size: 13px;
+  }
+  .listing-status {
+    font-size: 0;
+    min-width: auto;
+  }
+  .listing-status i {
+    width: 7px;
+    height: 7px;
+  }
+  .button-small {
+    padding: 0 7px;
+    font-size: 8px;
+  }
+  .empty-state {
+    min-height: 140px;
+    padding: 20px;
+  }
 }
-@media(max-width:420px){
-  .my-squad-grid{gap:5px}
-  .squad-player-chip{min-height:44px;padding:7px 8px}
-  .squad-chip-gain{font-size:7px}
-  .market-grid{grid-template-columns:1fr}
-  .player-card{display:grid;grid-template-columns:120px 1fr}
-  .player-card-banner{height:auto;min-height:100%}
-  .player-card-silhouette{width:60px;height:calc(100% + 20px);font-size:18px;right:50%;transform:translateX(50%);bottom:-10px}
-  .player-number{font-size:36px;right:6px}
-  .player-club-mark{left:8px;bottom:6px;font-size:7px}
-  .player-card h3{font-size:17px;margin:4px 0 8px}
-  .player-card-body{padding:10px}
-  .player-metrics strong{font-size:12px}
-  .card-buy{font-size:9px;height:36px}
-  .page-heading{align-items:flex-start;gap:10px}
-  .market-window,.squad-count{font-size:7px;padding:6px 7px}
-  .sell-player-copy{min-width:83px}
-  .sell-player-copy strong{font-size:9px}
-  .sell-player-copy span{font-size:8px}
-  .sell-value,.sell-points{min-width:31px}
-  .button-small{font-size:7px;height:28px;padding:0 5px}
-  .search-box{height:40px}
-  .sort-btn{height:30px;padding:0 8px}
+@media (max-width: 420px) {
+  .my-squad-grid {
+    gap: 5px;
+  }
+  .squad-player-chip {
+    min-height: 44px;
+    padding: 7px 8px;
+  }
+  .squad-chip-gain {
+    font-size: 7px;
+  }
+  .market-grid {
+    grid-template-columns: 1fr;
+  }
+  .player-card {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+  }
+  .player-card-banner {
+    height: auto;
+    min-height: 100%;
+  }
+  .player-card-silhouette {
+    width: 60px;
+    height: calc(100% + 20px);
+    font-size: 18px;
+    right: 50%;
+    transform: translateX(50%);
+    bottom: -10px;
+  }
+  .player-number {
+    font-size: 36px;
+    right: 6px;
+  }
+  .player-club-mark {
+    left: 8px;
+    bottom: 6px;
+    font-size: 7px;
+  }
+  .player-card h3 {
+    font-size: 17px;
+    margin: 4px 0 8px;
+  }
+  .player-card-body {
+    padding: 10px;
+  }
+  .player-metrics strong {
+    font-size: 12px;
+  }
+  .card-buy {
+    font-size: 9px;
+    height: 36px;
+  }
+  .page-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .market-window,
+  .squad-count {
+    font-size: 7px;
+    padding: 6px 7px;
+  }
+  .sell-player-copy {
+    min-width: 83px;
+  }
+  .sell-player-copy strong {
+    font-size: 9px;
+  }
+  .sell-player-copy span {
+    font-size: 8px;
+  }
+  .sell-value,
+  .sell-points {
+    min-width: 31px;
+  }
+  .button-small {
+    font-size: 7px;
+    height: 28px;
+    padding: 0 5px;
+  }
+  .search-box {
+    height: 40px;
+  }
+  .sort-btn {
+    height: 30px;
+    padding: 0 8px;
+  }
 }
 
-.my-squad-incomplete .squad-size-count{display:inline-block;padding:3px 8px;outline:2px solid #c8453b;background:light-dark(#fdf3f2, #1a1615)}.my-squad-incomplete .squad-count{border-color:#c8453b;color:light-dark(#b33a30, #ff8574);background:light-dark(#fdf3f2, #1a1615)}.squad-incomplete-warning{margin:0 0 10px;padding:8px 10px;border:1px solid light-dark(#e6b3ad, #6c4d4a);background:light-dark(#fdf3f2, #1a1615);color:light-dark(#b33a30, #ff8574);font-size:10px;font-weight:600}
+.my-squad-incomplete .squad-size-count {
+  display: inline-block;
+  padding: 3px 8px;
+  outline: 2px solid #c8453b;
+  background: light-dark(#fdf3f2, #1a1615);
+}
+.my-squad-incomplete .squad-count {
+  border-color: #c8453b;
+  color: light-dark(#b33a30, #ff8574);
+  background: light-dark(#fdf3f2, #1a1615);
+}
+.squad-incomplete-warning {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid light-dark(#e6b3ad, #6c4d4a);
+  background: light-dark(#fdf3f2, #1a1615);
+  color: light-dark(#b33a30, #ff8574);
+  font-size: 10px;
+  font-weight: 600;
+}

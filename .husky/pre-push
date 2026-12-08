@@ -1,0 +1,7 @@
+# Lint, formatting and the unit tests across the whole project before anything leaves this machine.
+npm run check || {
+  echo ""
+  echo "pre-push: 'npm run check' failed, so nothing was pushed. Fix the failures above and push again."
+  echo "Don't bypass this with --no-verify."
+  exit 1
+}

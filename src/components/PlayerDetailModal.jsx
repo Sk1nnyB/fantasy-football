@@ -1,5 +1,6 @@
 import Modal from "./Modal";
-import { formatPlayerValue, getPlayerForm, getPlayerLastAppearance } from "../utils/league";
+import { formatPlayerValue } from "../domain/format";
+import { getPlayerForm, getPlayerLastAppearance } from "../domain/players";
 import { SEASON_LENGTH_WEEKS } from "../constants/league";
 
 export default function PlayerDetailModal({ player, onClose }) {
@@ -21,8 +22,18 @@ export default function PlayerDetailModal({ player, onClose }) {
         ))}
       </div>
       <div className="player-detail-facts">
-        <span><small>FORM</small><strong>{getPlayerForm(player) ?? "—"}</strong></span>
-        <span><small>LAST APPEARED</small><strong>{getPlayerLastAppearance(player) ? `Week ${getPlayerLastAppearance(player)}` : "No record"}</strong></span>
+        <span>
+          <small>FORM</small>
+          <strong>{getPlayerForm(player) ?? "—"}</strong>
+        </span>
+        <span>
+          <small>LAST APPEARED</small>
+          <strong>
+            {getPlayerLastAppearance(player)
+              ? `Week ${getPlayerLastAppearance(player)}`
+              : "No record"}
+          </strong>
+        </span>
       </div>
     </Modal>
   );

@@ -1,40 +1,40 @@
 import { useEffect, useState } from "react";
-import {
-  subscribeToManagers,
-  subscribeToPlayers,
-} from "../lib/leagueRepository";
+import { subscribeToPlayers } from "../lib/repository/players";
+import { subscribeToManagers } from "../lib/repository/managers";
 import { db } from "../lib/firebase";
 import { seedManagers, seedPlayers } from "../seed";
 
+const LOAD_ERROR = "Could not load players. Ask Ben to check the Firestore rules.";
+
+/** Live players and managers for a signed-in user; seed data otherwise. */
 export default function useLeagueData(user) {
   const [players, setPlayers] = useState(seedPlayers);
   const [managers, setManagers] = useState(seedManagers);
   const [dataError, setDataError] = useState("");
 
-  useEffect(() => {
+  // Start again from the seed data whenever the signed-in user changes. This
+  // runs during render (React's pattern for resetting state on a prop change)
+  // so the old user's data is never shown alongside the new user.
+  const [loadedFor, setLoadedFor] = useState(user);
+  if (user !== loadedFor) {
+    setLoadedFor(user);
     setPlayers(seedPlayers);
     setManagers(seedManagers);
     setDataError("");
-    if (!user || !db) {
-      return undefined;
-    }
+  }
+
+  useEffect(() => {
+    if (!user || !db) return undefined;
 
     const stopPlayers = subscribeToPlayers(
-      (snapshot) => {
-        setPlayers(
-          snapshot.docs.map((item) => ({ id: item.id, ...item.data() })),
-        );
+      (nextPlayers) => {
+        setPlayers(nextPlayers);
         setDataError("");
       },
-      () => setDataError("Could not load players. Ask Ben to check the Firestore rules."),
+      () => setDataError(LOAD_ERROR),
     );
-
     const stopManagers = subscribeToManagers(
-      (snapshot) => {
-        const entries = snapshot.docs.map((item) => ({
-          uid: item.id,
-          ...item.data(),
-        }));
+      (entries) => {
         if (entries.length) {
           setManagers(
             entries.map((manager, index) => ({
@@ -46,8 +46,7 @@ export default function useLeagueData(user) {
         }
         setDataError("");
       },
-      () =>
-        setDataError("Could not load players. Ask Ben to check the Firestore rules."),
+      () => setDataError(LOAD_ERROR),
     );
 
     return () => {

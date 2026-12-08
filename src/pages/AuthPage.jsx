@@ -5,21 +5,16 @@ import "./auth.css";
 /** @typedef {import('../types/league').AuthMode} AuthMode */
 
 /** @param {{ mode: AuthMode, setMode: (mode: AuthMode) => void, onSubmit: (event: React.FormEvent<HTMLFormElement>) => void, onDemo: () => void, configured: boolean, notice: string }} props */
-export default function AuthPage({
-  mode,
-  setMode,
-  onSubmit,
-  onDemo,
-  configured,
-  notice,
-}) {
+export default function AuthPage({ mode, setMode, onSubmit, onDemo, configured, notice }) {
   return (
     <div className="auth-screen">
       <div className="auth-visual">
         <div className="auth-visual-grid" />
         <div className="auth-topline">
           <span className="brand-mark">FL</span>
-          <span> FIVE-A-SDE FANTASY LEAGUE<b>·</b> EST. 2026
+          <span>
+            {" "}
+            FIVE-A-SDE FANTASY LEAGUE<b>·</b> EST. 2026
           </span>
         </div>
         <div className="auth-story">
@@ -49,11 +44,7 @@ export default function AuthPage({
         </div>
         <div className="auth-form-wrap">
           <span className="auth-kicker">WELCOME TO THE CLUB</span>
-          <h2>
-            {mode === "login"
-              ? "Sign in."
-              : "Sign up."}
-          </h2>
+          <h2>{mode === "login" ? "Sign in." : "Sign up."}</h2>
           <p className="auth-intro">
             {mode === "login"
               ? "Complete your transfers by Tuesday."
@@ -64,12 +55,7 @@ export default function AuthPage({
               {mode === "signup" && (
                 <label>
                   Manager name
-                  <input
-                    name="name"
-                    type="text"
-                    placeholder="e.g. Hugh Jass"
-                    required
-                  />
+                  <input name="name" type="text" placeholder="e.g. Hugh Jass" required />
                 </label>
               )}
               <label>
@@ -89,9 +75,7 @@ export default function AuthPage({
                   type="password"
                   placeholder="At least 6 characters"
                   minLength="6"
-                  autoComplete={
-                    mode === "login" ? "current-password" : "new-password"
-                  }
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
                   required
                 />
               </label>
@@ -109,17 +93,14 @@ export default function AuthPage({
           {configured && (
             <div className="auth-switch">
               {mode === "login" ? "New around here?" : "Already in the league?"}{" "}
-              <button
-                onClick={() => setMode(mode === "login" ? "signup" : "login")}
-              >
+              <button onClick={() => setMode(mode === "login" ? "signup" : "login")}>
                 {mode === "login" ? "Create account" : "Sign in"}
               </button>
             </div>
           )}
           {!configured && (
             <div className="auth-switch demo-switch">
-              Want to connect a real account? Add Firebase settings in{" "}
-              <code>.env</code>.
+              Want to connect a real account? Add Firebase settings in <code>.env</code>.
             </div>
           )}
           {notice && (

@@ -1,14 +1,9 @@
 import Modal from "./Modal";
-import {
-  applyLineupOrder,
-  formatPlayerName,
-  formatPlayerValue,
-  getPlayerJerseyColor,
-  getJerseyTextColor,
-  getPlayerForm,
-} from "../utils/league";
-import { STARTER_COUNT, SUBSTITUTE_COUNT } from "../constants/league";
-import { FORMATIONS, DEFAULT_FORMATION } from "../pages/home/constants/home";
+import PlayerShirt from "./PlayerShirt";
+import { formatPlayerName, formatPlayerValue } from "../domain/format";
+import { getPlayerForm, getSquadValue } from "../domain/players";
+import { applyLineupOrder, getPitchRows, resolveFormation, splitLineup } from "../domain/lineup";
+import { DEFAULT_CLUB } from "../domain/standings";
 
 /** @param {{ open: boolean, manager: import('../types/league').Manager | null, players: import('../types/league').Player[], onClose: () => void }} props */
 export default function ManagerTeamModal({ open, manager, players, onClose }) {
@@ -22,40 +17,34 @@ export default function ManagerTeamModal({ open, manager, players, onClose }) {
     players.filter((p) => squadIds.has(p.id)),
     manager.lineupOrder,
   );
-  const totalValue = squad.reduce((s, p) => s + Number(p.value || 0), 0);
-
-  const starters = squad.slice(0, STARTER_COUNT);
-  const subs = squad.slice(STARTER_COUNT, STARTER_COUNT + SUBSTITUTE_COUNT);
-  const formation = manager.formation && FORMATIONS[manager.formation] ? manager.formation : DEFAULT_FORMATION;
-  const pitchLayout = FORMATIONS[formation].layout;
+  const { starters, substitutes } = splitLineup(squad);
+  const formation = resolveFormation(manager.formation);
 
   return (
     <Modal open={open} title={`${manager.name || "Manager"}'s Squad`} onClose={onClose} wide>
       <div className="team-modal">
         <div className="team-modal-header">
-          <span className="team-modal-club">{manager.club || "Sunday League FC"}</span>
-          <span className="team-modal-stat">{squad.length} players · £{totalValue.toFixed(1)}m value · {manager.points || 0} pts</span>
+          <span className="team-modal-club">{manager.club || DEFAULT_CLUB}</span>
+          <span className="team-modal-stat">
+            {squad.length} players · {formatPlayerValue(getSquadValue(squad))} value ·{" "}
+            {manager.points || 0} pts
+          </span>
         </div>
-        {squad.length === 0 && (
-          <p className="team-modal-empty">No players in squad yet.</p>
-        )}
+        {squad.length === 0 && <p className="team-modal-empty">No players in squad yet.</p>}
         {squad.length > 0 && (
           <div className="team-modal-layout">
             <div className="team-modal-list">
               {squad.map((player) => {
-                const jersey = getPlayerJerseyColor(player);
                 const form = getPlayerForm(player);
                 return (
                   <div className="team-modal-player" key={player.id}>
-                    <span
-                      className="team-modal-shirt"
-                      style={{ backgroundColor: jersey, color: getJerseyTextColor(jersey) }}
-                    >
-                      {player.number || "·"}
-                    </span>
+                    <PlayerShirt player={player} className="team-modal-shirt" wrapNumber={false} />
                     <div className="team-modal-info">
                       <strong>{formatPlayerName(player.name)}</strong>
-                      <small>{player.club || "Independent"}{player.age ? ` · ${player.age}` : ""}</small>
+                      <small>
+                        {player.club || "Independent"}
+                        {player.age ? ` · ${player.age}` : ""}
+                      </small>
                     </div>
                     <span className="team-modal-value">{formatPlayerValue(player.value)}</span>
                     {form != null && <span className="team-modal-form">{form}</span>}
@@ -65,30 +54,30 @@ export default function ManagerTeamModal({ open, manager, players, onClose }) {
             </div>
             <div className="team-modal-pitch-wrap">
               <div className="team-modal-pitch">
-                <div className="tmp-lines"><span className="tmp-halfway" /><span className="tmp-circle" /></div>
-                {pitchLayout.map(([start, end], rowIdx) => (
-                  <div key={rowIdx} className="tmp-row">
-                    {starters.slice(start, end).map((player) => {
-                      const jersey = getPlayerJerseyColor(player);
-                      return (
-                        <div key={player.id} className="tmp-player">
-                          <span className="tmp-shirt" style={{ backgroundColor: jersey, color: getJerseyTextColor(jersey) }}>
-                            <b>{player.number || "·"}</b>
-                          </span>
-                          <span className="tmp-name">{formatPlayerName(player.name)}</span>
-                        </div>
-                      );
-                    })}
+                <div className="tmp-lines">
+                  <span className="tmp-halfway" />
+                  <span className="tmp-circle" />
+                </div>
+                {getPitchRows(starters, formation).map((row, rowIndex) => (
+                  <div key={rowIndex} className="tmp-row">
+                    {row.map((player) => (
+                      <div key={player.id} className="tmp-player">
+                        <PlayerShirt player={player} className="tmp-shirt" />
+                        <span className="tmp-name">{formatPlayerName(player.name)}</span>
+                      </div>
+                    ))}
                   </div>
                 ))}
                 {starters.length === 0 && <div className="tmp-empty">No starters</div>}
               </div>
               <div className="tmp-formation-label">{formation}</div>
-              {subs.length > 0 && (
+              {substitutes.length > 0 && (
                 <div className="tmp-subs">
                   <span className="tmp-subs-label">SUBS</span>
-                  {subs.map((player) => (
-                    <span key={player.id} className="tmp-sub-name">{formatPlayerName(player.name)}</span>
+                  {substitutes.map((player) => (
+                    <span key={player.id} className="tmp-sub-name">
+                      {formatPlayerName(player.name)}
+                    </span>
                   ))}
                 </div>
               )}

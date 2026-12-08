@@ -1,9 +1,6 @@
-import {
-  Settings,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
-import { NAV_SECTIONS, LEAGUE_NAME } from "../constants/league";
+import { Settings, ShieldCheck, Users } from "lucide-react";
+import { LEAGUE_NAME } from "../constants/league";
+import { NAV_SECTIONS } from "../constants/navigation";
 
 export default function Sidebar({
   page,
@@ -63,9 +60,7 @@ export default function Sidebar({
           {photoURL ? (
             <img src={photoURL} alt="" className="avatar avatar-photo" />
           ) : (
-            <span className="avatar">
-              {displayName.slice(0, 1).toUpperCase()}
-            </span>
+            <span className="avatar">{displayName.slice(0, 1).toUpperCase()}</span>
           )}
           <span className="account-copy">
             <strong>{displayName}</strong>

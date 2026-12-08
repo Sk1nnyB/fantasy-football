@@ -49,7 +49,10 @@ export interface Manager {
   budget?: number;
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
-  seasonHistory?: Record<string, { points: number; weeklyPoints: Record<number, number>; rank?: number }>;
+  seasonHistory?: Record<
+    string,
+    { points: number; weeklyPoints: Record<number, number>; rank?: number }
+  >;
   weeklyTransfer?: WeeklyTransfer;
 }
 
@@ -70,7 +73,10 @@ export interface ManagerProfile {
   budget?: number;
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
-  seasonHistory?: Record<string, { points: number; weeklyPoints: Record<number, number>; rank?: number }>;
+  seasonHistory?: Record<
+    string,
+    { points: number; weeklyPoints: Record<number, number>; rank?: number }
+  >;
   weeklyTransfer?: WeeklyTransfer;
   weeklyTransfers?: WeeklyTransfer[];
   formation?: "1-1-2-1" | "1-3-1" | "1-2-2" | "1-2-1-1" | "1-1-1-2";

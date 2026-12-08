@@ -1,12 +1,27 @@
 import { useState } from "react";
 import { ChevronUp, ChevronDown } from "lucide-react";
 import { SEASON_LENGTH_WEEKS } from "../../constants/league";
-import { getManagerWeekPoints } from "../../utils/league";
+import { getManagerWeekPoints } from "../../domain/scoring";
+import {
+  buildTableColumns,
+  DEFAULT_CLUB,
+  defaultSortDirection,
+  sortStandings,
+} from "../../domain/standings";
 import ManagerTeamModal from "../../components/ManagerTeamModal";
-import { buildTableColumns } from "./utils/table";
 import "./table.css";
 
 /** @param {{ players: import('../../types/league').Player[], managers: import('../../types/league').Manager[], week: number | null }} props */
+/** The arrow on the column the table is sorted by. */
+function SortIcon({ column, sortKey, sortDir }) {
+  if (sortKey !== column) return null;
+  return sortDir === "asc" ? (
+    <ChevronUp size={10} className="sort-icon" />
+  ) : (
+    <ChevronDown size={10} className="sort-icon" />
+  );
+}
+
 export default function TablePage({ players, managers, week }) {
   const [selectedManager, setSelectedManager] = useState(null);
   const [sortKey, setSortKey] = useState("points");
@@ -19,37 +34,11 @@ export default function TablePage({ players, managers, week }) {
       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     } else {
       setSortKey(key);
-      setSortDir(key === "name" || key === "club" ? "asc" : "desc");
+      setSortDir(defaultSortDirection(key));
     }
   };
 
-  const sorted = [...(managers || [])].sort((a, b) => {
-    const dir = sortDir === "asc" ? 1 : -1;
-
-    if (sortKey === "name") {
-      return dir * (a.name || "").localeCompare(b.name || "");
-    }
-    if (sortKey === "club") {
-      return dir * (a.club || "Sunday League FC").localeCompare(b.club || "Sunday League FC");
-    }
-    if (sortKey === "points") {
-      return dir * (Number(a.points || 0) - Number(b.points || 0));
-    }
-    if (sortKey.startsWith("w")) {
-      const weekNumber = Number(sortKey.slice(1));
-      const aWeek = weekNumber <= weekCount ? getManagerWeekPoints(players, a, weekNumber) : 0;
-      const bWeek = weekNumber <= weekCount ? getManagerWeekPoints(players, b, weekNumber) : 0;
-      return dir * (aWeek - bWeek);
-    }
-    return 0;
-  });
-
-  const SortIcon = ({ column }) => {
-    if (sortKey !== column) return null;
-    return sortDir === "asc"
-      ? <ChevronUp size={10} className="sort-icon" />
-      : <ChevronDown size={10} className="sort-icon" />;
-  };
+  const sorted = sortStandings(managers, players, { key: sortKey, direction: sortDir, weekCount });
 
   return (
     <>
@@ -64,11 +53,19 @@ export default function TablePage({ players, managers, week }) {
       <div className="standings-table">
         <div className="standings-head" style={{ gridTemplateColumns: tableColumns }}>
           <span>#</span>
-          <button type="button" className={`sort-header ${sortKey === "name" ? "sort-active" : ""}`} onClick={() => handleSort("name")}>
-            MANAGER <SortIcon column="name" />
+          <button
+            type="button"
+            className={`sort-header ${sortKey === "name" ? "sort-active" : ""}`}
+            onClick={() => handleSort("name")}
+          >
+            MANAGER <SortIcon sortKey={sortKey} sortDir={sortDir} column="name" />
           </button>
-          <button type="button" className={`sort-header ${sortKey === "club" ? "sort-active" : ""}`} onClick={() => handleSort("club")}>
-            CLUB <SortIcon column="club" />
+          <button
+            type="button"
+            className={`sort-header ${sortKey === "club" ? "sort-active" : ""}`}
+            onClick={() => handleSort("club")}
+          >
+            CLUB <SortIcon sortKey={sortKey} sortDir={sortDir} column="club" />
           </button>
           {Array.from({ length: SEASON_LENGTH_WEEKS }, (_, index) => {
             const weekNumber = index + 1;
@@ -81,12 +78,16 @@ export default function TablePage({ players, managers, week }) {
                 onClick={() => handleSort(key)}
                 disabled={weekNumber > weekCount}
               >
-                W{weekNumber} <SortIcon column={key} />
+                W{weekNumber} <SortIcon sortKey={sortKey} sortDir={sortDir} column={key} />
               </button>
             );
           })}
-          <button type="button" className={`sort-header ${sortKey === "points" ? "sort-active" : ""}`} onClick={() => handleSort("points")}>
-            POINTS <SortIcon column="points" />
+          <button
+            type="button"
+            className={`sort-header ${sortKey === "points" ? "sort-active" : ""}`}
+            onClick={() => handleSort("points")}
+          >
+            POINTS <SortIcon sortKey={sortKey} sortDir={sortDir} column="points" />
           </button>
         </div>
         {sorted.map((manager, index) => (
@@ -97,26 +98,37 @@ export default function TablePage({ players, managers, week }) {
             role="button"
             tabIndex={0}
             onClick={() => setSelectedManager(manager)}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSelectedManager(manager); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") setSelectedManager(manager);
+            }}
           >
             <span className="standing-rank">{String(index + 1).padStart(2, "0")}</span>
             <span className="standing-person">
-              <span className={`manager-avatar color-${index % 3}`}>{manager.name?.slice(0, 1) || "M"}</span>
+              <span className={`manager-avatar color-${index % 3}`}>
+                {manager.name?.slice(0, 1) || "M"}
+              </span>
               <strong>{manager.name || "Manager"}</strong>
             </span>
-            <span className="standing-club">{manager.club || "Sunday League FC"}</span>
+            <span className="standing-club">{manager.club || DEFAULT_CLUB}</span>
             {Array.from({ length: SEASON_LENGTH_WEEKS }, (_, index) => {
               const weekNumber = index + 1;
-              const weeklyPoints = weekNumber <= weekCount
-                ? getManagerWeekPoints(players, manager, weekNumber)
-                : null;
+              const weeklyPoints =
+                weekNumber <= weekCount ? getManagerWeekPoints(players, manager, weekNumber) : null;
               return (
-                <strong className={weeklyPoints == null ? "standing-week standing-week-future" : "standing-week"} key={weekNumber}>
+                <strong
+                  className={
+                    weeklyPoints == null ? "standing-week standing-week-future" : "standing-week"
+                  }
+                  key={weekNumber}
+                >
                   {weeklyPoints == null ? "—" : weeklyPoints}
                 </strong>
               );
             })}
-            <strong className="standing-points">{manager.points || 0}<small> pts</small></strong>
+            <strong className="standing-points">
+              {manager.points || 0}
+              <small> pts</small>
+            </strong>
           </div>
         ))}
       </div>

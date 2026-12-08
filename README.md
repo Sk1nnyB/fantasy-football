@@ -4,11 +4,14 @@ An AI vibe coded private fantasy football league for my friends; built with Reac
 
 ## Code layout
 
-- `src/hooks` contains authentication, league subscriptions, and player actions.
-- `src/lib` contains Firebase initialization and Firestore repository functions.
-- `src/pages` contains the account and league screens.
-- `src/constants` and `src/utils` hold shared league rules and pure helpers.
+- `src/domain` holds the league rules as pure functions: scoring, the season calendar, transfers (buy, sell, swap), profiles and formatting. Each has a `*.test.js` beside it.
+- `src/hooks` connects those rules to React: authentication, league subscriptions, transfers and admin actions.
+- `src/lib` contains Firebase initialization; `src/lib/repository` holds the Firestore reads, writes and transactions.
+- `src/pages` contains the screens; each page keeps its own pieces in `components/`, `hooks/` and `utils/`.
+- `src/components` holds pieces shared across pages, and `src/constants` the fixed league settings.
 - `src/types/league.d.ts` defines the domain models used by JSDoc annotations in this JavaScript project.
+
+Transfer rules live only in `src/domain/transfers.js`. Firestore transactions and demo mode both apply its plans, so change the rules there.
 
 ## Run locally
 
@@ -16,6 +19,8 @@ An AI vibe coded private fantasy football league for my friends; built with Reac
 npm install
 npm run dev
 ```
+
+Run the tests with `npm test`, or `npm run test:watch` while working.
 
 To use real accounts and shared data, get `.env` from Ben.
 

@@ -1,36 +1,28 @@
 import { useState } from "react";
-import { Menu } from "lucide-react";
 import AccountModal from "./components/AccountModal";
 import PlayerDetailModal from "./components/PlayerDetailModal";
 import Sidebar from "./components/Sidebar";
+import Topbar from "./components/Topbar";
 import AuthPage from "./pages/AuthPage";
 import HomePage from "./pages/home/HomePage";
 import MarketPage from "./pages/market/MarketPage";
 import TablePage from "./pages/table/TablePage";
 import AdminPage from "./pages/admin/AdminPage";
-import HowItWorksPage from "./pages/rules/RulesPage";
+import RulesPage from "./pages/rules/RulesPage";
 import { isFirebaseConfigured } from "./lib/firebase";
-import useTheme from "./hooks/useTheme";
-import {
-  SEASON_LENGTH_WEEKS,
-  SQUAD_SIZE,
-  STARTING_BUDGET,
-} from "./constants/league";
+import { STARTING_BUDGET } from "./constants/league";
 import useAuth from "./hooks/useAuth";
-import useLeagueActions from "./hooks/useLeagueActions";
 import useLeagueData from "./hooks/useLeagueData";
-import {
-  getManagerTotalPoints,
-  getMarketStatus,
-  getMarketPlayers,
-  getManagerWeekPoints,
-  getOwnedPlayers,
-  getPageTitle,
-  getSquadValue,
-  searchPlayers,
-} from "./utils/league";
+import useTransfers from "./hooks/useTransfers";
+import useAdminActions from "./hooks/useAdminActions";
+import useNotice from "./hooks/useNotice";
+import useTheme from "./hooks/useTheme";
+import { getActiveWeek, getMarketStatus } from "./domain/season";
+import { getMarketPlayers, getOwnedPlayers, getSquadValue, searchPlayers } from "./domain/players";
+import { getManagerTotalPoints, getManagerWeekPoints } from "./domain/scoring";
+import { buildDemoProfile, DEMO_USER } from "./domain/profile";
 
-function App() {
+export default function App() {
   const {
     user,
     profile,
@@ -43,107 +35,55 @@ function App() {
     updateManagerProfile,
   } = useAuth();
   const { players, setPlayers, managers, dataError } = useLeagueData(user);
+  const { notice, announce } = useNotice();
+  const { theme, setTheme } = useTheme();
   const [page, setPage] = useState("home");
   const [authMode, setAuthMode] = useState("login");
   const [demoMode, setDemoMode] = useState(false);
-  const [notice, setNotice] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [showAccountModal, setShowAccountModal] = useState(false);
-  const { theme, setTheme } = useTheme();
-  const marketStatus = getMarketStatus();
-  const activeWeek =
-    marketStatus.currentWeek ?? marketStatus.nextWeek ?? SEASON_LENGTH_WEEKS;
 
-  const effectiveUser =
-    user ||
-    (demoMode
-      ? { uid: "demo", displayName: "Alex Morgan", email: "alex@SundayLeague" }
-      : null);
+  const marketStatus = getMarketStatus();
+  const activeWeek = getActiveWeek(marketStatus);
+  const effectiveUser = user || (demoMode ? DEMO_USER : null);
   const displayName =
-    profile?.name ||
-    effectiveUser?.displayName ||
-    effectiveUser?.email?.split("@")[0] ||
-    "Manager";
+    profile?.name || effectiveUser?.displayName || effectiveUser?.email?.split("@")[0] || "Manager";
   const isAdmin = profile?.role === "admin";
+  const budget = profile?.budget ?? STARTING_BUDGET;
   const owned = getOwnedPlayers(players, effectiveUser?.uid, profile?.squad);
-  const marketPlayers = getMarketPlayers(
-    players,
-    effectiveUser?.uid,
-    profile?.squad,
-  );
-  const filteredMarket = searchPlayers(marketPlayers, search);
-  const teamValue = getSquadValue(owned);
+  const marketPlayers = getMarketPlayers(players, effectiveUser?.uid, profile?.squad);
   const weeklyPoints = getManagerWeekPoints(
     players,
-    {
-      squad: profile?.squad || {},
-      playerHistory: profile?.playerHistory || {},
-    },
+    { squad: profile?.squad || {}, playerHistory: profile?.playerHistory || {} },
     activeWeek,
   );
   const scoredManagers = managers.map((manager) => ({
     ...manager,
-    points: getManagerTotalPoints(
-      manager,
-      players,
-      marketStatus.currentWeek || 0,
-    ),
+    points: getManagerTotalPoints(manager, players, marketStatus.currentWeek || 0),
   }));
 
-  const announce = (message) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 3500);
-  };
-  const {
-    buyPlayer,
-    sellPlayer,
-    swapPlayers,
-    addPlayer,
-    removePlayer,
-    updatePlayerForWeek,
-  } = useLeagueActions({
+  const { buyPlayer, sellPlayer, swapPlayers } = useTransfers({
     user: effectiveUser,
     profile,
     setProfile,
     demoMode,
     owned,
     players,
-    managers,
     setPlayers,
     notify: announce,
     marketStatus,
   });
+  const { addPlayer, removePlayer, updatePlayerForWeek } = useAdminActions({
+    managers,
+    setPlayers,
+    notify: announce,
+  });
 
   const enterDemo = () => {
-    const demoSquad = Object.fromEntries(
-      players
-        .filter((player) => (player.ownerUids || []).includes("demo"))
-        .map((player) => [
-          player.id,
-          { acquiredWeek: 1, purchasePrice: Number(player.value || 0) },
-        ]),
-    );
-    const spent = Object.values(demoSquad).reduce(
-      (total, item) => total + item.purchasePrice,
-      0,
-    );
-    const playerHistory = Object.fromEntries(
-      Object.entries(demoSquad).map(([playerId, acquisition]) => [
-        playerId,
-        [{ ...acquisition, soldWeek: null }],
-      ]),
-    );
     setDemoMode(true);
-    setProfile({
-      name: "Alex Morgan",
-      role: "member",
-      budget: Math.max(0, STARTING_BUDGET - spent),
-      squad: demoSquad,
-      playerHistory,
-      formation: profile?.formation || "1-1-2-1",
-    });
+    setProfile(buildDemoProfile(players, profile?.formation));
   };
 
   const handleAuth = async (event) => {
@@ -152,10 +92,8 @@ function App() {
     const email = String(form.get("email")).trim();
     const password = String(form.get("password"));
     try {
-      if (authMode === "signup") {
-        const name = String(form.get("name")).trim();
-        await signUp(name, email, password);
-      } else await signIn(email, password);
+      if (authMode === "signup") await signUp(String(form.get("name")).trim(), email, password);
+      else await signIn(email, password);
     } catch (error) {
       announce(error.message.replace("Firebase: ", ""));
     }
@@ -167,43 +105,21 @@ function App() {
     setPage("home");
   };
 
-  const savePlayer = async (event) => {
-    event.preventDefault();
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const ownerUids = form.getAll("ownerUids").map(String).filter(Boolean);
-    const value = Number(form.get("value"));
-    const ageRaw = form.get("age");
-    const footRaw = String(form.get("foot") || "").trim();
-    const player = {
-      name: String(form.get("name")).trim(),
-      position: "MID",
-      club: String(form.get("club")).trim(),
-      number: Number(form.get("number")),
-      age: ageRaw ? Number(ageRaw) : null,
-      foot: footRaw || null,
-      value,
-      jerseyColor: String(form.get("jerseyColor") || "").trim() || null,
-      injured: form.get("injured") === "on",
-      ownerUids,
-      listed: true,
-      listedPrice: value,
-      valueHistory: { [activeWeek]: value },
-      weeklyPoints: { [activeWeek]: 0 },
-    };
-    if (!player.name) return;
-    const saved = await addPlayer(player);
-    if (saved) formElement.reset();
+  const changePage = (nextPage) => {
+    setPage(nextPage);
+    setMobileNav(false);
+    setSearch("");
   };
 
-  if (!authReady)
+  if (!authReady) {
     return (
       <div className="loading-screen">
         <span className="crest">SL</span>
         <span>Opening the dressing room...</span>
       </div>
     );
-  if (!effectiveUser)
+  }
+  if (!effectiveUser) {
     return (
       <AuthPage
         mode={authMode}
@@ -214,12 +130,11 @@ function App() {
         notice={notice || authError}
       />
     );
+  }
 
-  const changePage = (nextPage) => {
-    setPage(nextPage);
-    setMobileNav(false);
-    setSearch("");
-  };
+  // Only admins see the admin page; anyone else gets their pitch.
+  const visiblePage = page === "admin" && !isAdmin ? "home" : page;
+  const toast = notice || dataError || authError;
 
   return (
     <div className="app-shell">
@@ -242,55 +157,32 @@ function App() {
         />
       )}
       <main className="main-area">
-        <header className="topbar">
-          <button
-            className="mobile-menu"
-            aria-label="Open navigation"
-            onClick={() => setMobileNav(true)}
-          >
-            <Menu size={22} />
-          </button>
-          <div className="breadcrumb">
-            <span>Friends League</span>
-            <span className="crumb-sep">/</span>
-            <strong>{getPageTitle(page)}</strong>
-          </div>
-          <div className="topbar-right">
-            <span className="round-pill">
-              <span className="live-dot" />{" "}
-              {seasonLabel(marketStatus, SEASON_LENGTH_WEEKS)}
-            </span>
-          </div>
-        </header>
+        <Topbar page={page} marketStatus={marketStatus} onOpenMenu={() => setMobileNav(true)} />
         <div className="page-content">
-          {page === "home" && (
+          {visiblePage === "home" && (
             <HomePage
               owned={owned}
               managers={scoredManagers}
-              budget={profile?.budget ?? STARTING_BUDGET}
+              budget={budget}
               week={marketStatus.currentWeek}
               seasonStatus={marketStatus}
               weeklyPoints={weeklyPoints}
               displayName={displayName}
-              teamValue={teamValue}
+              teamValue={getSquadValue(owned)}
               setPage={changePage}
               formation={profile?.formation}
               lineupOrder={profile?.lineupOrder}
-              onFormationChange={async (formation) => {
-                await updateManagerProfile({ formation });
-              }}
-              onLineupChange={async (lineupOrder) => {
-                await updateManagerProfile({ lineupOrder });
-              }}
+              onFormationChange={(formation) => updateManagerProfile({ formation })}
+              onLineupChange={(lineupOrder) => updateManagerProfile({ lineupOrder })}
             />
           )}
-          {page === "market" && (
+          {visiblePage === "market" && (
             <MarketPage
-              players={filteredMarket}
+              players={searchPlayers(marketPlayers, search)}
               managers={managers}
               owned={owned}
               squad={profile?.squad || {}}
-              budget={profile?.budget ?? STARTING_BUDGET}
+              budget={budget}
               search={search}
               setSearch={setSearch}
               onBuy={buyPlayer}
@@ -301,49 +193,28 @@ function App() {
               onSelectPlayer={setSelectedPlayer}
             />
           )}
-          {page === "table" && (
+          {visiblePage === "table" && (
             <TablePage
               players={players}
               managers={scoredManagers}
               week={marketStatus.currentWeek}
             />
           )}
-          {page === "how" && <HowItWorksPage marketStatus={marketStatus} />}
-          {page === "admin" && isAdmin && (
+          {visiblePage === "how" && <RulesPage />}
+          {visiblePage === "admin" && (
             <AdminPage
               players={players}
               managers={managers}
-              onSave={savePlayer}
+              onAdd={addPlayer}
               onRemove={removePlayer}
               onUpdateWeek={updatePlayerForWeek}
               week={activeWeek}
             />
           )}
-          {page === "admin" && !isAdmin && (
-            <HomePage
-              owned={owned}
-              managers={scoredManagers}
-              budget={profile?.budget ?? STARTING_BUDGET}
-              week={marketStatus.currentWeek}
-              seasonStatus={marketStatus}
-              weeklyPoints={weeklyPoints}
-              displayName={displayName}
-              teamValue={teamValue}
-              setPage={changePage}
-              formation={profile?.formation}
-              lineupOrder={profile?.lineupOrder}
-              onFormationChange={async (formation) => {
-                await updateManagerProfile({ formation });
-              }}
-              onLineupChange={async (lineupOrder) => {
-                await updateManagerProfile({ lineupOrder });
-              }}
-            />
-          )}
         </div>
-        {(notice || dataError || authError) && (
+        {toast && (
           <div className="toast-note" role="status">
-            {notice || dataError || authError}
+            {toast}
           </div>
         )}
         <PlayerDetailModal player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />
@@ -363,13 +234,4 @@ function App() {
       </main>
     </div>
   );
-}
-
-export default App;
-
-function seasonLabel(status, seasonLength) {
-  if (status.phase === "preseason")
-    return `Pre-season · Week 1 in ${status.daysUntilStart} days`;
-  if (status.phase === "complete") return "Season complete";
-  return `Week ${status.currentWeek} / ${seasonLength}`;
 }

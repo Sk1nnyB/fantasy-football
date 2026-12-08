@@ -1,36 +1,176 @@
-.standings-table{overflow-x:auto;background:light-dark(#fff, #1e1e1e);border:1px solid var(--line)}
-.standings-head,.standing-row{display:grid;align-items:center;min-width:1019px;padding:0 20px}
-.standings-head{height:37px;background:light-dark(#f7f8f3, #181816);color:light-dark(#899289, #a3ada3);font-size:8px;letter-spacing:.7px;font-weight:700}
-.standing-row{height:67px;border-top:1px solid light-dark(#eef0ea, #3f403d);transition:background .12s}.standing-row:hover{background:light-dark(#f5f7f1, #171815)}.standing-row.first-place{background:light-dark(#fbfcf5, #1b1b18)}.standing-row.first-place:hover{background:light-dark(#f3f6ec, #292b21)}
-.standing-rank{font:600 16px var(--font-display);color:light-dark(#919b91, #a0aaa0)}.first-place .standing-rank{color:light-dark(#557d4e, #94c38b)}
-.standing-person{display:flex;align-items:center;gap:9px;font-size:11px}.manager-avatar{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:light-dark(#e7eddf, #2a3021);color:light-dark(#62705f, #acbba8);font:700 10px var(--font-display)}
-.standing-club{font-size:10px;color:light-dark(#7f897f, #a6b0a6)}.standing-week{text-align:center;font:600 12px var(--font-display);color:light-dark(#536151, #b1c0ae)}.standing-week-future{color:#abb3a8}.standing-points{font:600 17px var(--font-display)}.standing-points small{font:400 9px 'DM Sans',sans-serif;color:light-dark(#889188, #a4ada4)}
-.standing-week-future strong{font-weight:400}
+.standings-table {
+  overflow-x: auto;
+  background: light-dark(#fff, #1e1e1e);
+  border: 1px solid var(--line);
+}
+.standings-head,
+.standing-row {
+  display: grid;
+  align-items: center;
+  min-width: 1019px;
+  padding: 0 20px;
+}
+.standings-head {
+  height: 37px;
+  background: light-dark(#f7f8f3, #181816);
+  color: light-dark(#899289, #a3ada3);
+  font-size: 8px;
+  letter-spacing: 0.7px;
+  font-weight: 700;
+}
+.standing-row {
+  height: 67px;
+  border-top: 1px solid light-dark(#eef0ea, #3f403d);
+  transition: background 0.12s;
+}
+.standing-row:hover {
+  background: light-dark(#f5f7f1, #171815);
+}
+.standing-row.first-place {
+  background: light-dark(#fbfcf5, #1b1b18);
+}
+.standing-row.first-place:hover {
+  background: light-dark(#f3f6ec, #292b21);
+}
+.standing-rank {
+  font: 600 16px var(--font-display);
+  color: light-dark(#919b91, #a0aaa0);
+}
+.first-place .standing-rank {
+  color: light-dark(#557d4e, #94c38b);
+}
+.standing-person {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+}
+.manager-avatar {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: light-dark(#e7eddf, #2a3021);
+  color: light-dark(#62705f, #acbba8);
+  font: 700 10px var(--font-display);
+}
+.standing-club {
+  font-size: 10px;
+  color: light-dark(#7f897f, #a6b0a6);
+}
+.standing-week {
+  text-align: center;
+  font: 600 12px var(--font-display);
+  color: light-dark(#536151, #b1c0ae);
+}
+.standing-week-future {
+  color: #abb3a8;
+}
+.standing-points {
+  font: 600 17px var(--font-display);
+}
+.standing-points small {
+  font:
+    400 9px "DM Sans",
+    sans-serif;
+  color: light-dark(#889188, #a4ada4);
+}
+.standing-week-future strong {
+  font-weight: 400;
+}
 
 /* Sortable headers */
-.sort-header{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;transition:color .12s}
-.sort-header:hover{color:light-dark(#536151, #b1c0ae)}
-.sort-header:disabled{cursor:default;opacity:.5}
-.sort-header:disabled:hover{color:inherit}
-.sort-header.sort-active{color:light-dark(#29372d, #bfd0c3)}
-.sort-icon{flex:none}
-
-@media(max-width:1100px){.standings-head,.standing-row{grid-template-columns:52px minmax(170px,1.4fr) minmax(135px,1fr) 70px 80px;padding:0 14px}}
-@media(max-width:760px){
-  .standings-table{overflow:auto;border-radius:2px;-webkit-overflow-scrolling:touch}
-  .standings-head,.standing-row{min-width:580px;padding:0 10px}
-  .standing-row{height:58px}
-  .standing-person{font-size:10px;gap:7px}
-  .manager-avatar{width:26px;height:26px;font-size:9px}
-  .standing-points{font-size:15px}
-  .standing-points small{font-size:8px}
-  .standing-week{font-size:11px}
-  .standing-club{font-size:9px}
+.sort-header {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  transition: color 0.12s;
 }
-@media(max-width:420px){
-  .standings-head,.standing-row{min-width:520px;padding:0 8px}
-  .standing-row{height:52px}
-  .standing-rank{font-size:14px}
-  .standing-person{font-size:9px}
-  .standing-points{font-size:14px}
+.sort-header:hover {
+  color: light-dark(#536151, #b1c0ae);
+}
+.sort-header:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.sort-header:disabled:hover {
+  color: inherit;
+}
+.sort-header.sort-active {
+  color: light-dark(#29372d, #bfd0c3);
+}
+.sort-icon {
+  flex: none;
+}
+
+@media (max-width: 1100px) {
+  .standings-head,
+  .standing-row {
+    grid-template-columns: 52px minmax(170px, 1.4fr) minmax(135px, 1fr) 70px 80px;
+    padding: 0 14px;
+  }
+}
+@media (max-width: 760px) {
+  .standings-table {
+    overflow: auto;
+    border-radius: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .standings-head,
+  .standing-row {
+    min-width: 580px;
+    padding: 0 10px;
+  }
+  .standing-row {
+    height: 58px;
+  }
+  .standing-person {
+    font-size: 10px;
+    gap: 7px;
+  }
+  .manager-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 9px;
+  }
+  .standing-points {
+    font-size: 15px;
+  }
+  .standing-points small {
+    font-size: 8px;
+  }
+  .standing-week {
+    font-size: 11px;
+  }
+  .standing-club {
+    font-size: 9px;
+  }
+}
+@media (max-width: 420px) {
+  .standings-head,
+  .standing-row {
+    min-width: 520px;
+    padding: 0 8px;
+  }
+  .standing-row {
+    height: 52px;
+  }
+  .standing-rank {
+    font-size: 14px;
+  }
+  .standing-person {
+    font-size: 9px;
+  }
+  .standing-points {
+    font-size: 14px;
+  }
 }
