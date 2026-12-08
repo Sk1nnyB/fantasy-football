@@ -1,40 +1,60 @@
 import Modal from "./Modal";
-import { formatPlayerValue } from "../domain/format";
-import { getPlayerForm, getPlayerLastAppearance } from "../domain/players";
-import { SEASON_LENGTH_WEEKS } from "../constants/league";
+import PlayerShirt from "./PlayerShirt";
+import { formatPlayerValue, formatValueDifference } from "../domain/format";
+import { getPlayerFunFacts, getPlayerGameLog } from "../domain/playerInsights";
+import "./player-detail.css";
 
-export default function PlayerDetailModal({ player, onClose }) {
+/**
+ * A player's fun facts and previous games. Opens from the market and from
+ * the manager's own squad; `acquisition` is set when the manager owns them.
+ */
+export default function PlayerDetailModal({ player, managers = [], acquisition = null, onClose }) {
   if (!player) return null;
+  const games = getPlayerGameLog(player);
+  const { note, facts } = getPlayerFunFacts(player, { managers, acquisition });
 
   return (
     <Modal open title={player.name} onClose={onClose}>
       <div className="player-detail-summary">
-        <span>{player.club}</span>
+        <PlayerShirt player={player} />
+        <span>
+          <strong>{player.club || "Independent"}</strong>
+          {acquisition && <small className="player-detail-owned">In your squad</small>}
+        </span>
         {player.injured && <strong className="injury-badge">🩹 Injured</strong>}
-        <strong>{formatPlayerValue(player.value)}</strong>
       </div>
-      <div className="player-detail-table">
-        {Array.from({ length: SEASON_LENGTH_WEEKS }, (_, i) => i + 1).map((weekNumber) => (
-          <div className="player-detail-row" key={weekNumber}>
-            <span>Week {weekNumber}</span>
-            <strong>{player.weeklyPoints?.[weekNumber] ?? "—"}</strong>
-          </div>
+      {player.funFact && (
+        <figure className="player-detail-fun-fact">
+          <figcaption>FUN FACT</figcaption>
+          <blockquote>{player.funFact}</blockquote>
+        </figure>
+      )}
+      <p className="player-detail-note">{note}</p>
+      <div className="player-detail-facts">
+        {facts.map((fact) => (
+          <span key={fact.label}>
+            <small>{fact.label.toUpperCase()}</small>
+            <strong>{fact.value}</strong>
+          </span>
         ))}
       </div>
-      <div className="player-detail-facts">
-        <span>
-          <small>FORM</small>
-          <strong>{getPlayerForm(player) ?? "—"}</strong>
-        </span>
-        <span>
-          <small>LAST APPEARED</small>
-          <strong>
-            {getPlayerLastAppearance(player)
-              ? `Week ${getPlayerLastAppearance(player)}`
-              : "No record"}
-          </strong>
-        </span>
-      </div>
+      <h3 className="player-detail-heading">Previous games</h3>
+      {games.length === 0 ? (
+        <p className="player-detail-empty">No games played yet. Check back after Tuesday.</p>
+      ) : (
+        <ol className="player-detail-games">
+          {games.map((game) => (
+            <li key={game.week}>
+              <span>Week {game.week}</span>
+              <strong>{game.points} pts</strong>
+              <small>
+                {game.value == null ? "—" : formatPlayerValue(game.value)}
+                {game.valueChange ? ` (${formatValueDifference(game.valueChange)})` : ""}
+              </small>
+            </li>
+          ))}
+        </ol>
+      )}
     </Modal>
   );
 }

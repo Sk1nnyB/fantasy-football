@@ -11,6 +11,9 @@ export default function useLeagueData(user) {
   const [players, setPlayers] = useState(seedPlayers);
   const [managers, setManagers] = useState(seedManagers);
   const [dataError, setDataError] = useState("");
+  // False until the first players snapshot arrives; the seed data shown
+  // before then is only a placeholder when Firebase is in use.
+  const [playersLoaded, setPlayersLoaded] = useState(!db || !user);
 
   // Start again from the seed data whenever the signed-in user changes. This
   // runs during render (React's pattern for resetting state on a prop change)
@@ -21,6 +24,7 @@ export default function useLeagueData(user) {
     setPlayers(seedPlayers);
     setManagers(seedManagers);
     setDataError("");
+    setPlayersLoaded(!db || !user);
   }
 
   useEffect(() => {
@@ -29,6 +33,7 @@ export default function useLeagueData(user) {
     const stopPlayers = subscribeToPlayers(
       (nextPlayers) => {
         setPlayers(nextPlayers);
+        setPlayersLoaded(true);
         setDataError("");
       },
       () => setDataError(LOAD_ERROR),
@@ -55,5 +60,5 @@ export default function useLeagueData(user) {
     };
   }, [user]);
 
-  return { players, setPlayers, managers, dataError };
+  return { players, setPlayers, managers, dataError, playersLoaded };
 }

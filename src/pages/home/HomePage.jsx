@@ -21,10 +21,12 @@ export default function HomePage({
   lineupOrder,
   onFormationChange,
   onLineupChange,
+  onSelectPlayer,
 }) {
   const { lineup, movePlayer } = useLineup(owned, {
     savedOrder: lineupOrder,
     onOrderChange: onLineupChange,
+    locked: seasonStatus.locked,
   });
 
   return (
@@ -71,6 +73,8 @@ export default function HomePage({
         <PitchPanel
           lineup={lineup}
           movePlayer={movePlayer}
+          locked={seasonStatus.locked}
+          onSelectPlayer={onSelectPlayer}
           formation={formation}
           onFormationChange={onFormationChange}
           onManageSquad={() => setPage("market")}

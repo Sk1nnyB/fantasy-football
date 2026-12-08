@@ -15,3 +15,4 @@ React 19 + Vite + Firebase, plain JavaScript with JSDoc types. See README.md for
 - Transfer rules live only in `src/domain/transfers.js`. Firestore transactions and demo mode both apply its plans.
 - Colours use CSS `light-dark()` so dark mode works; don't add one-theme-only colours.
 - Test against the demo league with the `dev-demo` launch config (no Firebase needed).
+- When a change is something managers would notice, add a short entry to the top of `src/constants/siteUpdates.js` so it shows in the notification bell (see README, "Announcing site updates"). Never change an existing entry's `id`.

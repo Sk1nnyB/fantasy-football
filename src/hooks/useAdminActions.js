@@ -1,6 +1,12 @@
 import { db } from "../lib/firebase";
-import { createPlayer, deletePlayer, updatePlayerWeek } from "../lib/repository/players";
+import {
+  createPlayer,
+  deletePlayer,
+  updatePlayerFunFact,
+  updatePlayerWeek,
+} from "../lib/repository/players";
 import { isInAnySquad } from "../domain/players";
+import { cleanFunFact } from "../domain/admin";
 
 /** Admin edits to the shared player pool. Without Firebase they change local state. */
 export default function useAdminActions({ managers, setPlayers, notify }) {
@@ -42,6 +48,20 @@ export default function useAdminActions({ managers, setPlayers, notify }) {
         );
     }, `${player.name}: week ${week} value and points saved.`);
 
+  const updateFunFact = (player, text) => {
+    const funFact = cleanFunFact(text);
+    return attempt(
+      async () => {
+        if (db) await updatePlayerFunFact(player.id, funFact);
+        else
+          setPlayers((current) =>
+            current.map((item) => (item.id === player.id ? { ...item, funFact } : item)),
+          );
+      },
+      funFact ? `${player.name}: fun fact saved.` : `${player.name}: fun fact removed.`,
+    );
+  };
+
   const removePlayer = async (player) => {
     if (isInAnySquad(player, managers)) {
       notify("This player is in a manager's squad. Swap them out before deleting.");
@@ -53,5 +73,5 @@ export default function useAdminActions({ managers, setPlayers, notify }) {
     }, `${player.name} removed`);
   };
 
-  return { addPlayer, updatePlayerForWeek, removePlayer };
+  return { addPlayer, updatePlayerForWeek, updateFunFact, removePlayer };
 }

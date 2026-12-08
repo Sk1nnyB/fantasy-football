@@ -2,9 +2,17 @@ import { X } from "lucide-react";
 import { DEFAULT_JERSEY_COLOR } from "../../../domain/jersey";
 import { formatPlayerName, formatPlayerValue } from "../../../domain/format";
 import { isInAnySquad } from "../../../domain/players";
+import { FUN_FACT_MAX_LENGTH } from "../../../domain/admin";
 
 /** Every player, with a form to enter this week's value and points. */
-export default function PlayerDatabase({ players, managers, week, onRemove, onUpdateWeek }) {
+export default function PlayerDatabase({
+  players,
+  managers,
+  week,
+  onRemove,
+  onUpdateWeek,
+  onUpdateFunFact,
+}) {
   return (
     <section className="admin-roster">
       <div className="admin-roster-head">
@@ -24,13 +32,14 @@ export default function PlayerDatabase({ players, managers, week, onRemove, onUp
           week={week}
           onRemove={onRemove}
           onUpdateWeek={onUpdateWeek}
+          onUpdateFunFact={onUpdateFunFact}
         />
       ))}
     </section>
   );
 }
 
-function PlayerRow({ player, inSquad, week, onRemove, onUpdateWeek }) {
+function PlayerRow({ player, inSquad, week, onRemove, onUpdateWeek, onUpdateFunFact }) {
   const saveWeek = (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -102,6 +111,28 @@ function PlayerRow({ player, inSquad, week, onRemove, onUpdateWeek }) {
           Save week
         </button>
       </form>
+      {onUpdateFunFact && (
+        <form
+          className="fun-fact-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onUpdateFunFact(player, new FormData(event.currentTarget).get("funFact"));
+          }}
+        >
+          <label>
+            Fun fact{" "}
+            <input
+              name="funFact"
+              maxLength={FUN_FACT_MAX_LENGTH}
+              defaultValue={player.funFact || ""}
+              placeholder="Something the league should know"
+            />
+          </label>
+          <button className="button-small" type="submit">
+            Save fact
+          </button>
+        </form>
+      )}
     </div>
   );
 }

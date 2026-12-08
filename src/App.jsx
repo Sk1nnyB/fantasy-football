@@ -21,6 +21,8 @@ import { getActiveWeek, getMarketStatus } from "./domain/season";
 import { getMarketPlayers, getOwnedPlayers, getSquadValue, searchPlayers } from "./domain/players";
 import { getManagerTotalPoints, getManagerWeekPoints } from "./domain/scoring";
 import { buildDemoProfile, DEMO_USER } from "./domain/profile";
+import { getNotifications } from "./domain/notifications";
+import useNotificationState from "./hooks/useNotificationState";
 
 export default function App() {
   const {
@@ -34,7 +36,7 @@ export default function App() {
     logOut,
     updateManagerProfile,
   } = useAuth();
-  const { players, setPlayers, managers, dataError } = useLeagueData(user);
+  const { players, setPlayers, managers, dataError, playersLoaded } = useLeagueData(user);
   const { notice, announce } = useNotice();
   const { theme, setTheme } = useTheme();
   const [page, setPage] = useState("home");
@@ -75,11 +77,24 @@ export default function App() {
     notify: announce,
     marketStatus,
   });
-  const { addPlayer, removePlayer, updatePlayerForWeek } = useAdminActions({
+  const { addPlayer, removePlayer, updatePlayerForWeek, updateFunFact } = useAdminActions({
     managers,
     setPlayers,
     notify: announce,
   });
+
+  const allNotifications = getNotifications({
+    players,
+    owned,
+    manager: profile,
+    marketStatus,
+  });
+  const {
+    notifications,
+    unreadIds,
+    markAllRead,
+    clear: clearNotification,
+  } = useNotificationState(effectiveUser?.uid, allNotifications, playersLoaded && Boolean(profile));
 
   const enterDemo = () => {
     setDemoMode(true);
@@ -109,6 +124,13 @@ export default function App() {
     setPage(nextPage);
     setMobileNav(false);
     setSearch("");
+  };
+
+  /** Follow a notification to the page or player it is about. */
+  const openNotification = ({ action }) => {
+    if (!action) return;
+    if ("page" in action) changePage(action.page);
+    else setSelectedPlayer(players.find((player) => player.id === action.playerId) ?? null);
   };
 
   if (!authReady) {
@@ -157,7 +179,18 @@ export default function App() {
         />
       )}
       <main className="main-area">
-        <Topbar page={page} marketStatus={marketStatus} onOpenMenu={() => setMobileNav(true)} />
+        <Topbar
+          page={page}
+          marketStatus={marketStatus}
+          onOpenMenu={() => setMobileNav(true)}
+          notifications={{
+            notifications,
+            unreadIds,
+            onMarkAllRead: markAllRead,
+            onSelect: openNotification,
+            onClear: clearNotification,
+          }}
+        />
         <div className="page-content">
           {visiblePage === "home" && (
             <HomePage
@@ -174,6 +207,7 @@ export default function App() {
               lineupOrder={profile?.lineupOrder}
               onFormationChange={(formation) => updateManagerProfile({ formation })}
               onLineupChange={(lineupOrder) => updateManagerProfile({ lineupOrder })}
+              onSelectPlayer={setSelectedPlayer}
             />
           )}
           {visiblePage === "market" && (
@@ -208,6 +242,7 @@ export default function App() {
               onAdd={addPlayer}
               onRemove={removePlayer}
               onUpdateWeek={updatePlayerForWeek}
+              onUpdateFunFact={updateFunFact}
               week={activeWeek}
             />
           )}
@@ -217,7 +252,14 @@ export default function App() {
             {toast}
           </div>
         )}
-        <PlayerDetailModal player={selectedPlayer} onClose={() => setSelectedPlayer(null)} />
+        <PlayerDetailModal
+          player={
+            selectedPlayer && (players.find((p) => p.id === selectedPlayer.id) ?? selectedPlayer)
+          }
+          managers={managers}
+          acquisition={selectedPlayer ? (profile?.squad?.[selectedPlayer.id] ?? null) : null}
+          onClose={() => setSelectedPlayer(null)}
+        />
         <AccountModal
           open={showAccountModal}
           onClose={() => setShowAccountModal(false)}

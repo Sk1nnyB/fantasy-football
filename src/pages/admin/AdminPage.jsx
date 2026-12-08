@@ -4,7 +4,15 @@ import BulkUpdatePanel from "./components/BulkUpdatePanel";
 import PlayerDatabase from "./components/PlayerDatabase";
 import "./admin.css";
 
-export default function AdminPage({ players, managers, onAdd, onRemove, onUpdateWeek, week }) {
+export default function AdminPage({
+  players,
+  managers,
+  onAdd,
+  onRemove,
+  onUpdateWeek,
+  onUpdateFunFact,
+  week,
+}) {
   return (
     <>
       <div className="page-heading">
@@ -26,6 +34,7 @@ export default function AdminPage({ players, managers, onAdd, onRemove, onUpdate
           week={week}
           onRemove={onRemove}
           onUpdateWeek={onUpdateWeek}
+          onUpdateFunFact={onUpdateFunFact}
         />
       </div>
     </>

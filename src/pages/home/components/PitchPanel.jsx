@@ -9,13 +9,18 @@ import usePlayerDrag from "../hooks/usePlayerDrag";
 import useTapSwap from "../hooks/useTapSwap";
 import { exportElementAsImage } from "../utils/exportTeamImage";
 
-/** The manager's pitch and bench. Drag, or tap two players, to swap them. */
+/**
+ * The manager's pitch and bench. Drag, or tap two players, to swap them.
+ * While `locked` (Tuesdays) the line-up and formation are read-only.
+ */
 export default function PitchPanel({
   lineup,
   movePlayer,
+  locked = false,
   formation,
   onFormationChange,
   onManageSquad,
+  onSelectPlayer,
 }) {
   const pitchRef = useRef(null);
   const [exporting, setExporting] = useState(false);
@@ -37,19 +42,37 @@ export default function PitchPanel({
     }
   };
 
-  const swapButton = (player, direction) => (
-    <button
-      type="button"
-      className={`swap-btn ${direction === "down" ? "swap-to-bench" : "swap-to-pitch"}${tapSwap.selectedId === player.id ? " swap-selected" : ""}`}
-      aria-label={`Swap ${formatPlayerName(player.name)}`}
-      onClick={(event) => {
-        event.stopPropagation();
-        tapSwap.tap(player.id);
-      }}
-    >
-      {direction === "down" ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
-    </button>
-  );
+  // Click (or Enter/Space) a player to see their details; drag to swap.
+  const playerProps = (player) => ({
+    ...(locked ? {} : dragProps(player)),
+    ...(onSelectPlayer && {
+      role: "button",
+      tabIndex: 0,
+      "aria-label": `View ${player.name} details`,
+      onClick: () => onSelectPlayer(player),
+      onKeyDown: (event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        onSelectPlayer(player);
+      },
+    }),
+  });
+
+  const swapButton = (player, direction) =>
+    !locked && (
+      <button
+        type="button"
+        className={`swap-btn ${direction === "down" ? "swap-to-bench" : "swap-to-pitch"}${tapSwap.selectedId === player.id ? " swap-selected" : ""}`}
+        aria-label={`Swap ${formatPlayerName(player.name)}`}
+        onClick={(event) => {
+          event.stopPropagation();
+          tapSwap.tap(player.id);
+        }}
+      >
+        {direction === "down" ? <ChevronDown size={12} /> : <ChevronUp size={12} />}
+      </button>
+    );
 
   return (
     <section className="pitch-panel" ref={pitchRef}>
@@ -88,7 +111,7 @@ export default function PitchPanel({
               <div
                 key={player.id}
                 className={`pitch-player${dragClass(player)}`}
-                {...dragProps(player)}
+                {...playerProps(player)}
               >
                 <PlayerShirt player={player} />
                 <span className="pitch-player-name">{formatPlayerName(player.name)}</span>
@@ -111,10 +134,12 @@ export default function PitchPanel({
         <span>
           <i className="legend-dot dot-green" /> Starting five
         </span>
+        {locked && <span className="lineup-locked">Line-up locked on Tuesdays</span>}
         <label className="formation-select">
           <span>FORMATION</span>
           <select
             value={currentFormation}
+            disabled={locked}
             onChange={(event) => onFormationChange?.(event.target.value)}
           >
             {Object.entries(FORMATIONS).map(([key, option]) => (
@@ -137,7 +162,7 @@ export default function PitchPanel({
             <div
               key={player.id}
               className={`substitute-player${dragClass(player)}`}
-              {...dragProps(player)}
+              {...playerProps(player)}
             >
               <PlayerShirt player={player} />
               <span>

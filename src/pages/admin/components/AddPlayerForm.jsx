@@ -1,6 +1,6 @@
 import { ClipboardList, Plus } from "lucide-react";
 import { DEFAULT_JERSEY_COLOR } from "../../../domain/jersey";
-import { buildPlayerFromForm } from "../../../domain/admin";
+import { buildPlayerFromForm, FUN_FACT_MAX_LENGTH } from "../../../domain/admin";
 
 /** Add a new player to the shared pool. `onAdd` resolves true when saved. */
 export default function AddPlayerForm({ week, onAdd }) {
@@ -67,6 +67,15 @@ export default function AddPlayerForm({ week, onAdd }) {
             Injured
           </label>
         </div>
+        <label>
+          Fun fact (optional)
+          <textarea
+            name="funFact"
+            rows={2}
+            maxLength={FUN_FACT_MAX_LENGTH}
+            placeholder="e.g. Has never once passed the ball to his left"
+          />
+        </label>
         <label>
           <small>
             New players are available to every manager. Each manager buys into their own squad using

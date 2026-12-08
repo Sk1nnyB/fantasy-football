@@ -143,6 +143,35 @@
   border: 1px solid light-dark(#e4e8df, #42453f);
   padding: 0 5px;
 }
+.fun-fact-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 10px;
+}
+.fun-fact-form label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  font-size: 8px;
+  color: light-dark(#879087, #a4ada4);
+}
+.fun-fact-form input {
+  flex: 1;
+  min-width: 0;
+  height: 27px;
+  border: 1px solid light-dark(#e4e8df, #42453f);
+  padding: 0 7px;
+}
+.player-form textarea {
+  border: 1px solid light-dark(#e4e8df, #42453f);
+  background: light-dark(#fbfcf9, #1b1c1a);
+  padding: 8px 9px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
 .button-small {
   height: 27px;
   border: 0;

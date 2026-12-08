@@ -7,6 +7,7 @@ import {
   onSnapshot,
   query,
   runTransaction,
+  updateDoc,
 } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -31,6 +32,11 @@ export function createPlayer(player) {
 
 export function deletePlayer(playerId) {
   return deleteDoc(doc(db, "players", playerId));
+}
+
+/** Set or clear (null) a player's fun fact. */
+export function updatePlayerFunFact(playerId, funFact) {
+  return updateDoc(doc(db, "players", playerId), { funFact });
 }
 
 /** Record a player's value and points for one week. */

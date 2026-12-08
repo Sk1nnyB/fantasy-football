@@ -30,6 +30,8 @@ export interface Player {
   weeklyPoints?: Record<number, number>;
   jerseyColor?: string | null;
   injured?: boolean;
+  /** Written by an admin; shown in the player pop-up. */
+  funFact?: string | null;
 }
 
 export interface Acquisition {

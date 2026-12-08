@@ -199,53 +199,6 @@
 .card-injury {
   margin: 8px 0;
 }
-.player-detail-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
-  color: light-dark(#7e887f, #a6b0a7);
-  font-size: 10px;
-}
-.player-detail-facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 12px;
-  border: 1px solid var(--line);
-}
-.player-detail-facts span {
-  display: grid;
-  gap: 5px;
-  padding: 10px;
-}
-.player-detail-facts span + span {
-  border-left: 1px solid var(--line);
-}
-.player-detail-facts small {
-  color: light-dark(#929b92, #a0aaa0);
-  font-size: 7px;
-}
-.player-detail-facts strong {
-  font-size: 13px;
-}
-.player-detail-table {
-  display: grid;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-  grid-template-columns: repeat(2, 1fr);
-}
-.player-detail-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 9px 10px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  font-size: 9px;
-}
-.player-detail-row strong {
-  color: light-dark(#64804d, #9dbe83);
-}
 .sort-controls {
   display: flex;
   align-items: center;
@@ -600,6 +553,32 @@ button.squad-player-chip:disabled {
   grid-template-columns: minmax(0, 1fr) auto;
   border: 1px solid light-dark(#e8ebe4, #41433f);
   background: light-dark(#f8faf5, #191a18);
+}
+.squad-player-actions {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid light-dark(#e8ebe4, #41433f);
+}
+.squad-player-actions .sell-player-button {
+  flex: 1;
+  border-left: 0;
+}
+.squad-player-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid light-dark(#e8ebe4, #41433f);
+  background: light-dark(#fff, #1e1e1e);
+  color: var(--green-text);
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.squad-player-info:hover {
+  background: light-dark(#f2f5ee, #252a25);
 }
 .squad-player-row.selected-for-swap {
   border-color: #d0714d;

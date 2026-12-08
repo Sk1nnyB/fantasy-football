@@ -107,6 +107,7 @@ export default function MarketPage({
         </div>
       )}
       <MySquadPanel
+        onSelectPlayer={onSelectPlayer}
         owned={owned}
         squad={squad}
         budget={budget}

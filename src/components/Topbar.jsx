@@ -1,9 +1,10 @@
 import { Menu } from "lucide-react";
 import { getPageTitle } from "../constants/navigation";
 import { getSeasonLabel } from "../domain/season";
+import NotificationBell from "./NotificationBell";
 
-/** Breadcrumb, season status and (on mobile) the menu button. */
-export default function Topbar({ page, marketStatus, onOpenMenu }) {
+/** Breadcrumb, season status, notifications and (on mobile) the menu button. */
+export default function Topbar({ page, marketStatus, onOpenMenu, notifications }) {
   return (
     <header className="topbar">
       <button className="mobile-menu" aria-label="Open navigation" onClick={onOpenMenu}>
@@ -18,6 +19,7 @@ export default function Topbar({ page, marketStatus, onOpenMenu }) {
         <span className="round-pill">
           <span className="live-dot" /> {getSeasonLabel(marketStatus)}
         </span>
+        {notifications && <NotificationBell {...notifications} />}
       </div>
     </header>
   );

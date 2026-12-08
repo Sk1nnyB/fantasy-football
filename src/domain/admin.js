@@ -36,6 +36,18 @@ export function findPlayerByName(players, searchName) {
   );
 }
 
+export const FUN_FACT_MAX_LENGTH = 200;
+
+/** An admin's fun fact, tidied: one line, trimmed, capped in length; null when blank. */
+export function cleanFunFact(text) {
+  const fact = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, FUN_FACT_MAX_LENGTH)
+    .trim();
+  return fact || null;
+}
+
 /** The player record to create from the admin "Add a player" form. */
 export function buildPlayerFromForm(form, week) {
   const value = Number(form.get("value"));
@@ -48,6 +60,7 @@ export function buildPlayerFromForm(form, week) {
     number: Number(form.get("number")),
     age: age ? Number(age) : null,
     foot: foot || null,
+    funFact: cleanFunFact(form.get("funFact")),
     value,
     jerseyColor: String(form.get("jerseyColor") || "").trim() || null,
     injured: form.get("injured") === "on",

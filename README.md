@@ -13,6 +13,10 @@ An AI vibe coded private fantasy football league for my friends; built with Reac
 
 Transfer rules live only in `src/domain/transfers.js`. Firestore transactions and demo mode both apply its plans, so change the rules there.
 
+## Announcing site updates
+
+To tell everyone about a change to the website, add an entry to the top of `src/constants/siteUpdates.js` (a unique `id`, the `date` it goes live, a `title` and a short `body`, and optionally the `page` it should open) and deploy. It appears in every manager's notification bell as unread. Never reuse or change an `id`: the bell uses it to remember who has read the update. The bell shows the five latest updates; a test checks each entry is complete.
+
 ## Run locally
 
 ```sh

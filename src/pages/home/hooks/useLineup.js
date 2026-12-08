@@ -11,11 +11,14 @@ import { applyLineupOrder, swapLineupPlaces } from "../../../domain/lineup";
  * lands), so any latch set on mount would be burned while the order was still
  * undefined and would discard it when it finally arrived.
  *
+ * While `locked` (Tuesdays, when points are entered) the line-up is frozen
+ * and `movePlayer` does nothing.
+ *
  * @param {import('../../../types/league').Player[]} owned
- * @param {{ savedOrder?: string[], onOrderChange?: (order: string[]) => void }} [options]
+ * @param {{ savedOrder?: string[], onOrderChange?: (order: string[]) => void, locked?: boolean }} [options]
  */
 export default function useLineup(owned, options = {}) {
-  const { savedOrder, onOrderChange } = options;
+  const { savedOrder, onOrderChange, locked = false } = options;
   const players = Array.isArray(owned) ? owned : [];
   const savedKey = Array.isArray(savedOrder) ? savedOrder.join(",") : "";
 
@@ -40,6 +43,7 @@ export default function useLineup(owned, options = {}) {
   const lineup = applyLineupOrder(players, localOrder ?? savedOrder);
 
   const movePlayer = (sourceId, targetId) => {
+    if (locked) return;
     const next = swapLineupPlaces(lineup, sourceId, targetId);
     if (!next) return;
 

@@ -1,3 +1,4 @@
+import { Info } from "lucide-react";
 import { SQUAD_SIZE } from "../../../constants/league";
 import { formatPlayerName, formatPlayerValue, formatValueDifference } from "../../../domain/format";
 
@@ -14,6 +15,7 @@ export default function MySquadPanel({
   onSelectOutgoing,
   onSell,
   weeklyTransferInId,
+  onSelectPlayer,
 }) {
   const squadIsFull = owned.length >= SQUAD_SIZE;
   const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
@@ -76,15 +78,27 @@ export default function MySquadPanel({
                   {formatValueDifference(difference)}
                 </span>
               </button>
-              <button
-                type="button"
-                className="sell-player-button"
-                disabled={!canTrade}
-                onClick={() => onSell(player)}
-                aria-label={`Sell ${player.name}`}
-              >
-                Sell · {formatPlayerValue(player.value)}
-              </button>
+              <div className="squad-player-actions">
+                {onSelectPlayer && (
+                  <button
+                    type="button"
+                    className="squad-player-info"
+                    onClick={() => onSelectPlayer(player)}
+                    aria-label={`View ${player.name} details`}
+                  >
+                    <Info size={11} /> Info
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="sell-player-button"
+                  disabled={!canTrade}
+                  onClick={() => onSell(player)}
+                  aria-label={`Sell ${player.name}`}
+                >
+                  Sell · {formatPlayerValue(player.value)}
+                </button>
+              </div>
             </div>
           );
         })}

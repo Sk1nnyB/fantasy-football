@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildPlayerFromForm, findPlayerByName, parsePriceList } from "./admin";
+import {
+  buildPlayerFromForm,
+  cleanFunFact,
+  findPlayerByName,
+  FUN_FACT_MAX_LENGTH,
+  parsePriceList,
+} from "./admin";
 
 describe("parsePriceList", () => {
   it("reads prices with or without £ and m, and comma-separated names", () => {
@@ -51,10 +57,12 @@ describe("buildPlayerFromForm", () => {
         foot: "Left",
         injured: "on",
         jerseyColor: "#78BFA2",
+        funFact: "  Once scored\nfrom his own half. ",
       }),
       3,
     );
     expect(player).toMatchObject({
+      funFact: "Once scored from his own half.",
       name: "Morgan Hayes",
       club: "Northside",
       number: 10,
@@ -75,6 +83,24 @@ describe("buildPlayerFromForm", () => {
       formFrom({ name: "Kit", club: "X", value: "5", age: "", foot: "" }),
       1,
     );
-    expect(player).toMatchObject({ age: null, foot: null, injured: false, jerseyColor: null });
+    expect(player).toMatchObject({
+      age: null,
+      foot: null,
+      funFact: null,
+      injured: false,
+      jerseyColor: null,
+    });
+  });
+});
+
+describe("cleanFunFact", () => {
+  it("trims, joins lines and treats blank as no fact", () => {
+    expect(cleanFunFact("  Plays in\n\ngoalkeeper gloves  ")).toBe("Plays in goalkeeper gloves");
+    expect(cleanFunFact("   ")).toBeNull();
+    expect(cleanFunFact(undefined)).toBeNull();
+  });
+
+  it("caps the length", () => {
+    expect(cleanFunFact("x".repeat(500))).toHaveLength(FUN_FACT_MAX_LENGTH);
   });
 });

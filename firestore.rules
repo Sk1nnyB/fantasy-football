@@ -16,8 +16,45 @@ service cloud.firestore {
       return legacyOwners.union(sharedOwners);
     }
 
+    // Transfers and line-up changes are closed on Tuesdays, when points are
+    // entered. Weekday numbering here matches JavaScript's getDay()
+    // (0 = Sunday, 2 = Tuesday); 1 January 1970 was a Thursday (4). This is
+    // worked out from the timestamp because the docs don't say which day
+    // dayOfWeek() counts as 1. It is UTC, which is UK time during the season
+    // (December to February); in British Summer Time the lock would start and
+    // end an hour late.
+    function dayNumber() {
+      return math.floor(request.time.toMillis() / 86400000);
+    }
+
     function transfersOpen() {
-      return request.time.dayOfWeek() != 3;
+      return (dayNumber() + 4) % 7 != 2;
+    }
+
+    // The game week, 1 to 10, or 0 outside the season. Mirrors
+    // getSeasonState() in src/domain/season.js. 20802 is the day number of
+    // SEASON_START_DATE (15 December 2026); change both together.
+    function seasonWeek() {
+      let week = math.floor((dayNumber() - 20802) / 7.0) + 1;
+      return week >= 1 && week <= 10 ? week : 0;
+    }
+
+    // A manager's own settings: name and team name at any time; formation
+    // and line-up only while transfers are open.
+    function validProfileSettings(userId) {
+      let data = request.resource.data;
+      let changed = data.diff(resource.data).affectedKeys();
+      return signedIn()
+        && request.auth.uid == userId
+        && changed.hasOnly(['name', 'club', 'formation', 'lineupOrder'])
+        && (!changed.hasAny(['formation', 'lineupOrder']) || transfersOpen())
+        && (!changed.hasAny(['name'])
+          || (data.name is string && data.name.size() > 0 && data.name.size() <= 40))
+        && (!changed.hasAny(['club']) || (data.club is string && data.club.size() <= 40))
+        && (!changed.hasAny(['formation'])
+          || data.formation in ['1-1-2-1', '1-3-1', '1-2-2', '1-2-1-1', '1-1-1-2'])
+        && (!changed.hasAny(['lineupOrder'])
+          || (data.lineupOrder is list && data.lineupOrder.size() <= 7));
     }
 
     function validLegacyEntry(userId, squad, history, index) {
@@ -73,42 +110,128 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['budget', 'squad', 'playerHistory']);
     }
 
+    function playerValue(playerId) {
+      return get(/databases/$(database)/documents/players/$(playerId)).data.value;
+    }
+
+    // Every transfer: the manager's own profile, while the market is open,
+    // touching only transfer fields. Mirrors src/domain/transfers.js.
     function validManagerTransfer(userId) {
-      let beforeSquad = resource.data.squad;
-      let afterSquad = request.resource.data.squad;
-      let squadChanges = afterSquad.diff(beforeSquad);
-      let beforeHistory = resource.data.playerHistory;
-      let afterHistory = request.resource.data.playerHistory;
-      let historyDiff = afterHistory.diff(beforeHistory);
-      let historyChanges = historyDiff.addedKeys().union(historyDiff.changedKeys());
-      let addedPlayers = squadChanges.addedKeys();
-      let removedPlayers = squadChanges.removedKeys();
-      let changedPlayers = squadChanges.changedKeys();
-      let oldBudget = resource.data.budget;
-      let newBudget = request.resource.data.budget;
-      let saleValue = removedPlayers.size() == 1
-        ? get(/databases/$(database)/documents/players/$(removedPlayers.toList()[0])).data.value
-        : 0;
-      let purchaseValue = addedPlayers.size() == 1
-        ? get(/databases/$(database)/documents/players/$(addedPlayers.toList()[0])).data.value
-        : 0;
       return signedIn()
         && request.auth.uid == userId
         && transfersOpen()
         && request.resource.data.role == resource.data.role
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['budget', 'squad', 'playerHistory'])
-        && changedPlayers.size() == 0
-        && addedPlayers.size() == 1
-        && removedPlayers.size() <= 1
-        && historyChanges.size() == addedPlayers.size() + removedPlayers.size()
-        && newBudget == oldBudget + saleValue - purchaseValue
-        && historyChanges.hasAny(addedPlayers.toList())
-        && validPurchase(addedPlayers.toList()[0], beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget)
-        && (removedPlayers.size() == 0 || (historyChanges.hasAny(removedPlayers.toList())
-          && validSale(removedPlayers.toList()[0], beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget)));
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['budget', 'squad', 'playerHistory', 'weeklyTransfer', 'lineupOrder'])
+        && (validDirectTransfer() || validChangeOfMind() || validUndoSwap());
     }
 
-    function validPurchase(playerId, beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget) {
+    // A buy, a sell, or a swap of one squad player for another (planBuy,
+    // planSell, and planSwap's first swap of the week).
+    function validDirectTransfer() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let squadChanges = after.squad.diff(before.squad);
+      let historyDiff = after.playerHistory.diff(before.playerHistory);
+      let historyChanges = historyDiff.addedKeys().union(historyDiff.changedKeys());
+      let added = squadChanges.addedKeys().toList();
+      let removed = squadChanges.removedKeys().toList();
+      let saleValue = removed.size() == 1 ? playerValue(removed[0]) : 0;
+      let purchaseValue = added.size() == 1 ? playerValue(added[0]) : 0;
+      return squadChanges.changedKeys().size() == 0
+        && added.size() <= 1
+        && removed.size() <= 1
+        && added.size() + removed.size() >= 1
+        && historyDiff.removedKeys().size() == 0
+        && historyChanges.size() == added.size() + removed.size()
+        && after.budget == before.budget + saleValue - purchaseValue
+        && (added.size() == 0 || (historyChanges.hasAny(added)
+          && validPurchase(added[0], before.squad, after.squad, before.playerHistory, after.playerHistory)))
+        && (removed.size() == 0 || (historyChanges.hasAny(removed)
+          && validSale(removed[0], before.squad, after.squad, before.playerHistory, after.playerHistory)))
+        && validWeeklyTransferRecord(added, removed);
+    }
+
+    function hasCurrentWeeklyTransfer(data) {
+      return seasonWeek() > 0
+        && data.keys().hasAny(['weeklyTransfer'])
+        && data.weeklyTransfer != null
+        && data.weeklyTransfer.week == seasonWeek();
+    }
+
+    // In season a swap is the manager's one transfer of the week, and it must
+    // record the state from just before it, which a change of mind or an undo
+    // later goes back to. Anything else may only keep or clear the record.
+    function validWeeklyTransferRecord(added, removed) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let record = after.weeklyTransfer;
+      return (seasonWeek() > 0 && added.size() == 1 && removed.size() == 1)
+        ? (!hasCurrentWeeklyTransfer(before)
+          && hasCurrentWeeklyTransfer(after)
+          && record.keys().hasOnly(['week', 'outgoingId', 'incomingId', 'originalBudget',
+            'originalSquad', 'originalPlayerHistory', 'originalLineupOrder'])
+          && record.outgoingId == removed[0]
+          && record.incomingId == added[0]
+          && record.originalBudget == before.budget
+          && record.originalSquad == before.squad
+          && record.originalPlayerHistory == before.playerHistory)
+        : (!after.diff(before).affectedKeys().hasAny(['weeklyTransfer'])
+          || !after.keys().hasAny(['weeklyTransfer']));
+    }
+
+    // Changing mind about this week's swap: starting from the state before
+    // that swap, the original outgoing player is replaced by a different
+    // signing. The player swapped in earlier goes back to the market.
+    function validChangeOfMind() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let record = before.weeklyTransfer;
+      let outgoingId = record.outgoingId;
+      let squadChanges = after.squad.diff(record.originalSquad);
+      let historyDiff = after.playerHistory.diff(record.originalPlayerHistory);
+      let added = squadChanges.addedKeys().toList();
+      let oldPeriods = record.originalPlayerHistory[outgoingId];
+      let newPeriods = after.playerHistory[outgoingId];
+      let soldPeriod = newPeriods[newPeriods.size() - 1];
+      let originalPeriod = oldPeriods[oldPeriods.size() - 1];
+      return hasCurrentWeeklyTransfer(before)
+        && squadChanges.changedKeys().size() == 0
+        && squadChanges.removedKeys() == [outgoingId].toSet()
+        && added.size() == 1
+        && historyDiff.removedKeys().size() == 0
+        && historyDiff.addedKeys().union(historyDiff.changedKeys()) == [outgoingId, added[0]].toSet()
+        && newPeriods.size() == oldPeriods.size()
+        && soldPeriod.acquiredWeek == originalPeriod.acquiredWeek
+        && soldPeriod.purchasePrice == originalPeriod.purchasePrice
+        && soldPeriod.soldWeek == seasonWeek()
+        && validPurchase(added[0], record.originalSquad, after.squad,
+          record.originalPlayerHistory, after.playerHistory)
+        && after.budget == record.originalBudget + playerValue(outgoingId) - playerValue(added[0])
+        && hasCurrentWeeklyTransfer(after)
+        && after.weeklyTransfer.keys().hasOnly(['week', 'outgoingId', 'incomingId', 'originalBudget',
+          'originalSquad', 'originalPlayerHistory', 'originalLineupOrder'])
+        && after.weeklyTransfer.outgoingId == outgoingId
+        && after.weeklyTransfer.incomingId == added[0]
+        && after.weeklyTransfer.originalBudget == record.originalBudget
+        && after.weeklyTransfer.originalSquad == record.originalSquad
+        && after.weeklyTransfer.originalPlayerHistory == record.originalPlayerHistory;
+    }
+
+    // Swapping back to the original player cancels this week's swap: the
+    // squad, history and budget return to how they were before it.
+    function validUndoSwap() {
+      let before = resource.data;
+      let after = request.resource.data;
+      let record = before.weeklyTransfer;
+      return hasCurrentWeeklyTransfer(before)
+        && after.squad == record.originalSquad
+        && after.playerHistory == record.originalPlayerHistory
+        && after.budget == record.originalBudget
+        && !after.keys().hasAny(['weeklyTransfer']);
+    }
+
+    function validPurchase(playerId, beforeSquad, afterSquad, beforeHistory, afterHistory) {
       let player = get(/databases/$(database)/documents/players/$(playerId)).data;
       let playerAfter = getAfter(/databases/$(database)/documents/players/$(playerId)).data;
       let acquisition = afterSquad[playerId];
@@ -129,7 +252,7 @@ service cloud.firestore {
         && ownerIds(playerAfter).size() <= ownerIds(player).size() + 1;
     }
 
-    function validSale(playerId, beforeSquad, afterSquad, beforeHistory, afterHistory, oldBudget, newBudget) {
+    function validSale(playerId, beforeSquad, afterSquad, beforeHistory, afterHistory) {
       let player = get(/databases/$(database)/documents/players/$(playerId)).data;
       let playerAfter = getAfter(/databases/$(database)/documents/players/$(playerId)).data;
       let oldPeriods = beforeHistory[playerId];
@@ -155,6 +278,7 @@ service cloud.firestore {
         && request.resource.data.playerHistory.size() == 0;
       allow update: if isAdmin()
         || validProfileInitialization(userId)
+        || validProfileSettings(userId)
         || validManagerTransfer(userId);
       allow delete: if isAdmin();
     }
@@ -166,7 +290,10 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn() && transfersOpen()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUids', 'ownerUid'])
-          && ((ownerIds(request.resource.data).hasAny([request.auth.uid])
+          // Re-saving the same owners (a change of mind rewrites the player
+          // first swapped out, who has already left the squad).
+          && (ownerIds(request.resource.data) == ownerIds(resource.data)
+            || (ownerIds(request.resource.data).hasAny([request.auth.uid])
               && ownerIds(request.resource.data).hasAll(ownerIds(resource.data))
               && ownerIds(request.resource.data).size() <= ownerIds(resource.data).size() + 1
               && !get(/databases/$(database)/documents/users/$(request.auth.uid)).data.squad.keys().hasAny([playerId])
