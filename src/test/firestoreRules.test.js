@@ -28,10 +28,10 @@ const rulesSeasonWeek = (date) => {
 
 describe("firestore.rules", () => {
   it("uses the calendar formulas tested here", () => {
-    expect(rules).toContain("math.floor(request.time.toMillis() / 86400000)");
+    expect(rules).toContain("int(math.floor(request.time.toMillis() / 86400000))");
     expect(rules).toContain("(dayNumber() + 4) % 7 != 2");
     expect(rules).toContain(
-      `let days = dayNumber() - ${seasonStartDay};\n      let week = math.ceil(days / 7.0) + 1;\n      return week >= 1 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
+      `let days = dayNumber() - ${seasonStartDay};\n      let week = int(math.ceil(days / 7.0)) + 1;\n      return week >= 1 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
     );
   });
 
@@ -99,5 +99,10 @@ describe("firestore.rules", () => {
         !hasFreeTransfers(getMarketStatus(local)) && getMarketStatus(local).phase === "season",
       );
     }
+  });
+
+  it("keeps week numbers whole, so picks are keyed '1' and not '1.0'", () => {
+    expect(rules).not.toMatch(/(?<!int\()math\.(floor|ceil)\(/);
+    expect(rules).toMatch(/string\(pickWeek\(\)\)/);
   });
 });

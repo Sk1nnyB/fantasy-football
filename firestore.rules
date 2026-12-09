@@ -23,8 +23,10 @@ service cloud.firestore {
     // dayOfWeek() counts as 1. It is UTC, which is UK time during the season
     // (December to February); in British Summer Time the lock would start and
     // end an hour late.
+    // int() throughout: math.floor and math.ceil can return a float (1.0),
+    // and string(1.0) is "1.0", which wouldn't match the app's week keys.
     function dayNumber() {
-      return math.floor(request.time.toMillis() / 86400000);
+      return int(math.floor(request.time.toMillis() / 86400000));
     }
 
     function transfersOpen() {
@@ -39,7 +41,7 @@ service cloud.firestore {
     // together.
     function seasonWeek() {
       let days = dayNumber() - 20802;
-      let week = math.ceil(days / 7.0) + 1;
+      let week = int(math.ceil(days / 7.0)) + 1;
       return week >= 1 && week <= 10 ? week : 0;
     }
 
