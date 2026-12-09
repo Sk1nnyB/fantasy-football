@@ -1,5 +1,8 @@
-/** The top three managers, with a link to the full table. */
-export default function LeaguePreview({ managers, displayName, onShowTable }) {
+import RankMovement from "../../../components/RankMovement";
+import { managerKey } from "../../../domain/standings";
+
+/** The top three managers and how they moved, with a link to the full table. */
+export default function LeaguePreview({ managers, movement = {}, displayName, onShowTable }) {
   const topThree = [...managers]
     .sort((a, b) => Number(b.points || 0) - Number(a.points || 0))
     .slice(0, 3);
@@ -30,6 +33,7 @@ export default function LeaguePreview({ managers, displayName, onShowTable }) {
               {manager.name || "Manager"}
               {isYou && <small>YOU</small>}
             </span>
+            <RankMovement change={movement[managerKey(manager)]} />
             <strong>{manager.points || 0}</strong>
           </div>
         );

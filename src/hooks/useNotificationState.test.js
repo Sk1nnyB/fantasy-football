@@ -53,6 +53,19 @@ describe("useNotificationState", () => {
     expect(ids(again.result.current.notifications)).toEqual(["points:1"]);
   });
 
+  it("clears everything at once, but still shows news that arrives later", () => {
+    window.localStorage.setItem("notifications-read:m1", JSON.stringify([]));
+    window.localStorage.setItem("notifications-cleared:m1", JSON.stringify([]));
+    const { result, rerender } = renderHook(({ list }) => useNotificationState("m1", list, true), {
+      initialProps: { list: [older, latest] },
+    });
+    act(() => result.current.clearAll());
+    expect(result.current.notifications).toEqual([]);
+    expect(result.current.unreadCount).toBe(0);
+    rerender({ list: [older, latest, player] });
+    expect(ids(result.current.notifications)).toEqual(["player:p"]);
+  });
+
   it("clears market news that was read before clearing existed", () => {
     window.localStorage.setItem("notifications-read:m1", JSON.stringify(["player:p"]));
     const { result } = renderHook(() => useNotificationState("m1", [latest, player], true));

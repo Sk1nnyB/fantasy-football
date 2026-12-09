@@ -3,7 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FORMATIONS } from "../constants/formations";
 import { SEASON_LENGTH_WEEKS } from "../constants/league";
-import { getSeasonState } from "../domain/season";
+import { getMarketStatus, getSeasonState } from "../domain/season";
+import { getPickWeek } from "../domain/stratagems";
+import { STRATAGEM_PRICE, STRATAGEMS } from "../constants/stratagems";
 
 // firestore.rules is published by hand, so these checks keep it in step with
 // the app without needing the Firebase emulator.
@@ -50,6 +52,29 @@ describe("firestore.rules", () => {
       const state = getSeasonState(local);
       expect(rulesSeasonWeek(date)).toBe(state.phase === "season" ? state.currentWeek : 0);
     }
+  });
+
+  it("picks the same scoring week as the app", () => {
+    expect(rules).toContain(`return dayNumber() < ${seasonStartDay} ? 1`);
+    expect(rules).toContain(": (seasonWeek() > 0 && seasonWeek() < 10 ? seasonWeek() + 1 : 0);");
+    const rulesPickWeek = (date) => {
+      if (dayNumber(date) < seasonStartDay) return 1;
+      const week = rulesSeasonWeek(date);
+      return week > 0 && week < SEASON_LENGTH_WEEKS ? week + 1 : 0;
+    };
+    for (let day = -10; day < 80; day += 1) {
+      const date = new Date(Date.UTC(2026, 11, 15 + day, 12));
+      const local = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
+      expect(rulesPickWeek(date)).toBe(getPickWeek(getMarketStatus(local)) ?? 0);
+    }
+  });
+
+  it("allows exactly the app's stratagems at the app's price", () => {
+    const listed = rules.match(/type in \[([^\]]*)\]/)[1].match(/'([^']+)'/g);
+    expect(listed.map((item) => item.slice(1, -1)).sort()).toEqual(
+      STRATAGEMS.map((stratagem) => stratagem.id).sort(),
+    );
+    expect(rules).toContain(`(uses == 0 ? 0 : ${STRATAGEM_PRICE})`);
   });
 
   it("allows exactly the app's formations", () => {

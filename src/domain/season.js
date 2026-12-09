@@ -7,7 +7,10 @@ export function getSeasonState(now = new Date(), startDate = SEASON_START_DATE) 
   const start = new Date(startDate);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const firstDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-  const daysUntilStart = Math.ceil((firstDay - today) / DAY_MS);
+  // Whole days apart, rounded so a clock change (a 23- or 25-hour day) can't
+  // tip the count over a boundary.
+  const daysFromStart = Math.round((today - firstDay) / DAY_MS);
+  const daysUntilStart = -daysFromStart;
 
   if (daysUntilStart > 0) {
     return {
@@ -19,7 +22,7 @@ export function getSeasonState(now = new Date(), startDate = SEASON_START_DATE) 
     };
   }
 
-  const currentWeek = Math.floor((today - firstDay) / (7 * DAY_MS)) + 1;
+  const currentWeek = Math.floor(daysFromStart / 7) + 1;
   if (currentWeek > SEASON_LENGTH_WEEKS) {
     return {
       phase: "complete",

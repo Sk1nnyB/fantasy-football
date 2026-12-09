@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { subscribeToPlayers } from "../lib/repository/players";
 import { subscribeToManagers } from "../lib/repository/managers";
 import { db } from "../lib/firebase";
-import { seedManagers, seedPlayers } from "../seed";
+import { buildLocalLeague } from "../environments";
+
+const local = buildLocalLeague();
 
 const LOAD_ERROR = "Could not load players. Ask Ben to check the Firestore rules.";
 
-/** Live players and managers for a signed-in user; seed data otherwise. */
+/** Live players and managers for a signed-in user; local (demo or test) data otherwise. */
 export default function useLeagueData(user) {
-  const [players, setPlayers] = useState(seedPlayers);
-  const [managers, setManagers] = useState(seedManagers);
+  const [players, setPlayers] = useState(local.players);
+  const [managers, setManagers] = useState(local.managers);
   const [dataError, setDataError] = useState("");
   // False until the first players snapshot arrives; the seed data shown
   // before then is only a placeholder when Firebase is in use.
@@ -21,8 +23,8 @@ export default function useLeagueData(user) {
   const [loadedFor, setLoadedFor] = useState(user);
   if (user !== loadedFor) {
     setLoadedFor(user);
-    setPlayers(seedPlayers);
-    setManagers(seedManagers);
+    setPlayers(local.players);
+    setManagers(local.managers);
     setDataError("");
     setPlayersLoaded(!db || !user);
   }
@@ -60,5 +62,5 @@ export default function useLeagueData(user) {
     };
   }, [user]);
 
-  return { players, setPlayers, managers, dataError, playersLoaded };
+  return { players, setPlayers, managers, setManagers, dataError, playersLoaded };
 }

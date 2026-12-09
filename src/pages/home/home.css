@@ -642,10 +642,6 @@
   font-weight: 700;
   color: light-dark(#b45309, #f59e0b);
 }
-.formation-select select:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
 .legend-dot {
   width: 6px;
   height: 6px;
@@ -742,24 +738,36 @@
   font-size: 14px;
   color: var(--green);
 }
-/* Pitch formation selector */
-.formation-select {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: light-dark(#66736a, #aab9af);
-  font-size: 8px;
-  font-weight: 700;
+/* Pitch captain and formation selectors (Dropdowns) */
+.pitch-legend {
+  flex-wrap: wrap;
 }
-.formation-select select {
-  height: 28px;
-  padding: 0 24px 0 8px;
-  border: 1px solid var(--line);
-  background: light-dark(#fff, #1e1e1e);
-  color: var(--ink);
-  font-size: 9px;
-  font-weight: 700;
+.pitch-legend > label:first-of-type {
+  margin-left: auto;
+}
+.captain-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  padding: 0 3px;
+  border-radius: 50%;
+  background: var(--acid);
+  color: var(--green-deep);
+  font: 800 10px/1 var(--font-display);
+  vertical-align: 1px;
+  text-shadow: none;
+}
+.captain-badge.triple {
+  border-radius: 8px;
+  background: #f1c84b;
+}
+.picks-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
 }
 @media (max-width: 1100px) {
   .home-grid {
@@ -784,13 +792,19 @@
   .welcome-row > .button-primary {
     margin-top: 23px;
     white-space: nowrap;
-    height: 40px;
+    height: 44px;
     padding: 0 14px;
     gap: 9px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .stat-strip {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .stat-label {
+    font-size: 10px;
+  }
+  .stat-block > small {
+    font-size: 11px;
   }
   .stat-block {
     padding: 14px 15px;
@@ -829,7 +843,17 @@
   }
   .pitch-legend {
     gap: 12px;
-    font-size: 8px;
+    font-size: 11px;
+  }
+  .pitch-player-name {
+    font-size: 11px;
+    text-shadow: 0 1px 2px #0b2a1c;
+  }
+  .pitch-player-points {
+    font-size: 10px;
+  }
+  .export-btn {
+    font-size: 11px;
   }
   .substitutes {
     padding: 10px 12px;
@@ -890,13 +914,13 @@
     font-size: 9px;
   }
   .pitch-player-name {
-    font-size: 7px;
+    font-size: 10px;
   }
   .pitch-player-points {
-    font-size: 7px;
+    font-size: 9px;
   }
   .pitch-player-points small {
-    font-size: 6px;
+    font-size: 8px;
   }
   .right-rail {
     grid-template-columns: 1fr;
@@ -919,10 +943,14 @@
   }
   .season-banner {
     padding: 10px 12px;
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 
+.trophy-panel {
+  margin-top: 17px;
+  padding-bottom: 16px;
+}
 .stat-block.stat-block-incomplete {
   outline: 2px solid #c8453b;
   outline-offset: -2px;
@@ -934,4 +962,91 @@
 .stat-block-incomplete > small {
   color: light-dark(#b33a30, #ff8574);
   font-weight: 600;
+}
+
+/* Stratagems */
+.stratagem-panel {
+  margin-top: 17px;
+  padding-bottom: 14px;
+}
+.stratagem-week {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.stratagem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+}
+.stratagem {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  background: light-dark(#fbfcf9, #1b1c1a);
+}
+.stratagem.active {
+  border-color: light-dark(#9fbf4f, #b5cf5a);
+  background: light-dark(#f4f8e6, #22261b);
+}
+.stratagem-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--acid);
+}
+.stratagem-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.stratagem-copy strong {
+  font-size: 13px;
+}
+.stratagem-copy small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.stratagem-copy .stratagem-used {
+  color: var(--green-text);
+  font-weight: 600;
+}
+.stratagem-play {
+  flex: none;
+  min-width: 64px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.stratagem-play:hover:not(:disabled) {
+  background: #206144;
+}
+.stratagem-play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.stratagem-on {
+  flex: none;
+  color: var(--green-text);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
 }

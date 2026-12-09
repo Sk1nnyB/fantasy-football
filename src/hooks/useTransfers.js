@@ -7,6 +7,7 @@ import {
 import { SQUAD_SIZE } from "../constants/league";
 import { planBuy, planSell, planSwap, resolveSwapIntent } from "../domain/transfers";
 import { formatPlayerValue, formatValueDifference } from "../domain/format";
+import { getPickWeek, hasUnlimitedTransfers } from "../domain/stratagems";
 
 /**
  * Buy, sell and swap for the signed-in manager. Signed-in managers write to
@@ -30,6 +31,8 @@ export default function useTransfers({
   marketStatus,
 }) {
   const local = !db || demoMode;
+  const pickWeek = getPickWeek(marketStatus);
+  const unlimited = hasUnlimitedTransfers(profile, pickWeek);
 
   /** Apply a plan to local state (demo mode) and return its result. */
   const applyLocally = (plan) => {
@@ -99,8 +102,15 @@ export default function useTransfers({
     const soldWeek = marketStatus.phase === "preseason" ? 0 : marketStatus.currentWeek || 0;
     await run(
       () =>
-        planSell({ manager: profile, managerId: user.uid, player, playerId: player.id, soldWeek }),
-      () => sellInFirestore(player.id, user.uid, soldWeek),
+        planSell({
+          manager: profile,
+          managerId: user.uid,
+          player,
+          playerId: player.id,
+          soldWeek,
+          pickWeek,
+        }),
+      () => sellInFirestore(player.id, user.uid, soldWeek, pickWeek),
       ({ salePrice, budget }) =>
         `${player.name} sold for ${formatPlayerValue(salePrice)}; ${formatPlayerValue(budget)} remains.`,
     );
@@ -122,6 +132,7 @@ export default function useTransfers({
         clickedOutgoingId: clickedOutgoing.id,
         week,
         inSeason,
+        unlimited,
       });
     } catch (error) {
       notify(error.message);
@@ -142,8 +153,14 @@ export default function useTransfers({
           incomingId: incoming.id,
           previousIncoming: previousIncomingId ? clickedOutgoing : null,
           previousIncomingId,
+          unlimited,
+          pickWeek,
         }),
-      () => swapInFirestore(realOutgoingId, incoming.id, user.uid, week, previousIncomingId),
+      () =>
+        swapInFirestore(realOutgoingId, incoming.id, user.uid, week, previousIncomingId, {
+          unlimited,
+          pickWeek,
+        }),
       (result) =>
         result.undone
           ? `Transfer reversed — ${outgoing.name} is back. Budget: ${formatPlayerValue(result.budget)}.`

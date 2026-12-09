@@ -2,6 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import AddPlayerForm from "./components/AddPlayerForm";
 import BulkUpdatePanel from "./components/BulkUpdatePanel";
 import PlayerDatabase from "./components/PlayerDatabase";
+import EndSeasonPanel from "./components/EndSeasonPanel";
 import "./admin.css";
 
 export default function AdminPage({
@@ -12,6 +13,7 @@ export default function AdminPage({
   onUpdateWeek,
   onUpdateFunFact,
   week,
+  endOfSeason,
 }) {
   return (
     <>
@@ -36,6 +38,7 @@ export default function AdminPage({
           onUpdateWeek={onUpdateWeek}
           onUpdateFunFact={onUpdateFunFact}
         />
+        <EndSeasonPanel {...endOfSeason} />
       </div>
     </>
   );

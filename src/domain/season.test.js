@@ -76,3 +76,15 @@ describe("getSeasonLabel", () => {
     expect(getSeasonLabel({ phase: "complete" })).toBe("Season complete");
   });
 });
+
+describe("clock changes", () => {
+  it("counts weeks across daylight saving the same as without it", () => {
+    // A season starting before the UK clocks go forward (29 March 2026).
+    const start = "2026-03-17T00:00:00";
+    expect(getSeasonState(new Date(2026, 2, 31, 12), start).currentWeek).toBe(3);
+    expect(getSeasonState(new Date(2026, 3, 7, 0, 30), start).currentWeek).toBe(4);
+    expect(getSeasonState(new Date(2026, 2, 16, 12), "2026-03-31T00:00:00").daysUntilStart).toBe(
+      15,
+    );
+  });
+});

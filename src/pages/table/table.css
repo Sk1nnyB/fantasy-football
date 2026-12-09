@@ -7,12 +7,44 @@
 .standing-row {
   display: grid;
   align-items: center;
-  min-width: 1019px;
-  padding: 0 20px;
+  min-width: max-content;
+  padding: 0;
+  --row-bg: light-dark(#fff, #1e1e1e);
+  background: var(--row-bg);
+}
+/* Rank, manager and total stay put while the weekly columns scroll under them. */
+.standings-head > :nth-child(1),
+.standings-head > :nth-child(2),
+.standings-head > :last-child,
+.standing-rank,
+.standing-person,
+.standing-points {
+  position: sticky;
+  z-index: 1;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  background: var(--row-bg);
+}
+.standings-head > :nth-child(1),
+.standing-rank {
+  left: 0;
+  padding-left: 20px;
+}
+.standings-head > :nth-child(2),
+.standing-person {
+  left: var(--col-rank, 65px);
+}
+.standings-head > :last-child,
+.standing-points {
+  right: 0;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-right: 20px;
 }
 .standings-head {
   height: 37px;
-  background: light-dark(#f7f8f3, #181816);
+  --row-bg: light-dark(#f7f8f3, #181816);
   color: light-dark(#899289, #a3ada3);
   font-size: 8px;
   letter-spacing: 0.7px;
@@ -24,15 +56,16 @@
   transition: background 0.12s;
 }
 .standing-row:hover {
-  background: light-dark(#f5f7f1, #171815);
+  --row-bg: light-dark(#f5f7f1, #171815);
 }
 .standing-row.first-place {
-  background: light-dark(#fbfcf5, #1b1b18);
+  --row-bg: light-dark(#fbfcf5, #1b1b18);
 }
 .standing-row.first-place:hover {
-  background: light-dark(#f3f6ec, #292b21);
+  --row-bg: light-dark(#f3f6ec, #292b21);
 }
 .standing-rank {
+  gap: 6px;
   font: 600 16px var(--font-display);
   color: light-dark(#919b91, #a0aaa0);
 }
@@ -112,65 +145,56 @@
   flex: none;
 }
 
-@media (max-width: 1100px) {
-  .standings-head,
-  .standing-row {
-    grid-template-columns: 52px minmax(170px, 1.4fr) minmax(135px, 1fr) 70px 80px;
-    padding: 0 14px;
-  }
-}
 @media (max-width: 760px) {
   .standings-table {
-    overflow: auto;
-    border-radius: 2px;
-    -webkit-overflow-scrolling: touch;
+    --col-rank: 58px;
+    --col-manager: minmax(128px, 1fr);
+    --col-club: 0;
+    --col-week: 44px;
+    --col-points: 76px;
   }
-  .standings-head,
-  .standing-row {
-    min-width: 580px;
-    padding: 0 10px;
+  /* No room for clubs on a phone; tap a manager to see theirs. */
+  .standings-head > :nth-child(3),
+  .standing-club {
+    visibility: hidden;
+    overflow: hidden;
+  }
+  .standings-head > :nth-child(1),
+  .standing-rank {
+    padding-left: 12px;
+  }
+  .standings-head > :last-child,
+  .standing-points {
+    padding-right: 12px;
+  }
+  .standings-head {
+    font-size: 10px;
   }
   .standing-row {
-    height: 58px;
+    height: 56px;
   }
   .standing-person {
-    font-size: 10px;
-    gap: 7px;
+    font-size: 13px;
+    gap: 8px;
+    min-width: 0;
   }
-  .manager-avatar {
+  .standing-person strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .standing-person .manager-avatar {
     width: 26px;
     height: 26px;
-    font-size: 9px;
-  }
-  .standing-points {
-    font-size: 15px;
-  }
-  .standing-points small {
-    font-size: 8px;
-  }
-  .standing-week {
     font-size: 11px;
   }
-  .standing-club {
-    font-size: 9px;
-  }
-}
-@media (max-width: 420px) {
-  .standings-head,
-  .standing-row {
-    min-width: 520px;
-    padding: 0 8px;
-  }
-  .standing-row {
-    height: 52px;
-  }
-  .standing-rank {
-    font-size: 14px;
-  }
-  .standing-person {
-    font-size: 9px;
-  }
   .standing-points {
-    font-size: 14px;
+    font-size: 17px;
+  }
+  .standing-points small {
+    font-size: 10px;
+  }
+  .standing-week {
+    font-size: 13px;
   }
 }

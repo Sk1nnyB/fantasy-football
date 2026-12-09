@@ -50,7 +50,8 @@ describe("getNotifications", () => {
   it("announces a week's points with the manager's score", () => {
     const [points] = notify();
     expect(points).toMatchObject({ id: "points:1", title: "Week 1 points are in" });
-    expect(points.body).toMatch(/scored 14 points/);
+    // Five starters at 2 points each.
+    expect(points.body).toMatch(/scored 10 points/);
   });
 
   it("announces new prices, the biggest mover and the squad's change", () => {

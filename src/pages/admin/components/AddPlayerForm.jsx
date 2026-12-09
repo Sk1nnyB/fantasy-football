@@ -1,6 +1,14 @@
 import { ClipboardList, Plus } from "lucide-react";
 import { DEFAULT_JERSEY_COLOR } from "../../../domain/jersey";
 import { buildPlayerFromForm, FUN_FACT_MAX_LENGTH } from "../../../domain/admin";
+import Dropdown from "../../../components/Dropdown";
+
+const FOOT_OPTIONS = [
+  { value: "", label: "—" },
+  { value: "Left", label: "Left" },
+  { value: "Right", label: "Right" },
+  { value: "Both", label: "Both" },
+];
 
 /** Add a new player to the shared pool. `onAdd` resolves true when saved. */
 export default function AddPlayerForm({ week, onAdd }) {
@@ -43,15 +51,7 @@ export default function AddPlayerForm({ week, onAdd }) {
             Age
             <input name="age" type="number" min="16" max="50" placeholder="25" />
           </label>
-          <label>
-            Preferred foot
-            <select name="foot" defaultValue="">
-              <option value="">—</option>
-              <option value="Left">Left</option>
-              <option value="Right">Right</option>
-              <option value="Both">Both</option>
-            </select>
-          </label>
+          <Dropdown label="Preferred foot" name="foot" defaultValue="" options={FOOT_OPTIONS} />
         </div>
         <label>
           Value (£m)

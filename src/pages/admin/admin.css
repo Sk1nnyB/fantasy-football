@@ -312,3 +312,68 @@
     font-size: 17px;
   }
 }
+
+/* End of season */
+.end-season-panel {
+  grid-column: 1 / -1;
+}
+.end-season-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.end-season-steps li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid light-dark(#edf0ea, #3e403d);
+}
+.end-season-steps strong {
+  font-size: 13px;
+  color: var(--ink);
+}
+.end-season-steps p {
+  margin: 4px 0 0;
+  max-width: 620px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.end-season-steps .button-primary,
+.end-season-steps .button-danger {
+  flex: none;
+}
+.end-season-steps button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+p.end-season-done {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green-text);
+  font-weight: 600;
+}
+.end-season-note {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.end-season-note code {
+  font-size: 10px;
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .end-season-steps li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .end-season-steps p,
+  .end-season-note {
+    font-size: 12px;
+  }
+}

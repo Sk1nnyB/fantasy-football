@@ -1,12 +1,23 @@
 import Modal from "./Modal";
 import PlayerShirt from "./PlayerShirt";
+import TrophyCabinet from "./TrophyCabinet";
 import { formatPlayerName, formatPlayerValue } from "../domain/format";
 import { getPlayerForm, getSquadValue } from "../domain/players";
 import { applyLineupOrder, getPitchRows, resolveFormation, splitLineup } from "../domain/lineup";
 import { DEFAULT_CLUB } from "../domain/standings";
 
-/** @param {{ open: boolean, manager: import('../types/league').Manager | null, players: import('../types/league').Player[], onClose: () => void }} props */
-export default function ManagerTeamModal({ open, manager, players, onClose }) {
+/**
+ * A manager's squad, line-up and trophy cabinet.
+ * @param {{ open: boolean, manager: import('../types/league').Manager | null, players: import('../types/league').Player[], honours?: ReturnType<typeof import('../domain/achievements').getHonours> | null, isYou?: boolean, onClose: () => void }} props
+ */
+export default function ManagerTeamModal({
+  open,
+  manager,
+  players,
+  honours,
+  isYou = false,
+  onClose,
+}) {
   if (!manager) return null;
 
   const squadIds = new Set(Object.keys(manager.squad || {}));
@@ -82,6 +93,12 @@ export default function ManagerTeamModal({ open, manager, players, onClose }) {
                 </div>
               )}
             </div>
+          </div>
+        )}
+        {honours && (
+          <div className="team-modal-honours">
+            <h3>Trophy cabinet</h3>
+            <TrophyCabinet honours={honours} showLocked={isYou} />
           </div>
         )}
       </div>

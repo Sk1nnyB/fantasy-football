@@ -1,3 +1,4 @@
+import { getHeldPlayerIds, getWeekPicks } from "./scoring";
 /** @typedef {import('../types/league').Player} Player */
 /** @typedef {import('../types/league').Manager} Manager */
 
@@ -56,6 +57,23 @@ export function getPlayerPickRate(player, managers = []) {
   return Math.round((picks / managers.length) * 100);
 }
 
+/**
+ * Share of league managers who made this player captain for `week`, as a
+ * whole-number percentage. Use the latest scored week: its picks are locked,
+ * so this never gives away anyone's choice for the week still to come.
+ * Returns null when there are no managers or no week to measure.
+ * @param {Player} player @param {Manager[]} managers @param {number | null | undefined} week
+ */
+export function getPlayerCaptainRate(player, managers = [], week) {
+  if (!managers.length || !week) return null;
+  const captains = managers.filter(
+    (manager) =>
+      getWeekPicks(manager, week).captainId === player.id &&
+      getHeldPlayerIds(manager, week).includes(player.id),
+  ).length;
+  return Math.round((captains / managers.length) * 100);
+}
+
 /** Whether any manager has this player, by ownership or squad. @param {Manager[]} managers */
 export function isInAnySquad(player, managers = []) {
   return (
@@ -103,12 +121,15 @@ const SORTERS = {
   form: (a, b) => Number(getPlayerForm(a) || 0) - Number(getPlayerForm(b) || 0),
   pickRate: (a, b, { managers }) =>
     Number(getPlayerPickRate(a, managers) || 0) - Number(getPlayerPickRate(b, managers) || 0),
+  captainRate: (a, b, { managers, captainWeek }) =>
+    Number(getPlayerCaptainRate(a, managers, captainWeek) || 0) -
+    Number(getPlayerCaptainRate(b, managers, captainWeek) || 0),
 };
 
 /**
  * Sort the market list. An empty key keeps the original order.
  * @param {Player[]} list @param {string} sortKey @param {boolean} ascending
- * @param {{ week?: number, managers?: Manager[] }} [context]
+ * @param {{ week?: number, managers?: Manager[], captainWeek?: number | null }} [context]
  */
 export function sortPlayers(list, sortKey, ascending, context = {}) {
   const compare = SORTERS[sortKey];

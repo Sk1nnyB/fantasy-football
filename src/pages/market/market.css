@@ -276,7 +276,8 @@
 }
 .my-squad-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* As many columns as fit with room for name, value and the sell button. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: 7px;
 }
 .squad-player-chip {
@@ -319,6 +320,8 @@ button.squad-player-chip:disabled {
   color: light-dark(#8a948a, #a2aca2);
   font-size: 8px;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .squad-chip-gain {
   font-size: 8px;
@@ -636,25 +639,33 @@ button.squad-player-chip:disabled {
     font-size: 20px;
   }
   .my-squad-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
   .squad-player-chip {
-    min-height: 48px;
-    padding: 8px 9px;
-    gap: 6px;
+    min-height: 52px;
+    padding: 8px 10px;
+    gap: 8px;
   }
   .squad-chip-copy strong {
-    font-size: 10px;
+    font-size: 13px;
   }
   .squad-chip-copy small {
-    font-size: 8px;
+    font-size: 11px;
+  }
+  .squad-chip-gain {
+    font-size: 11px;
+  }
+  .squad-player-info,
+  .sell-player-button {
+    font-size: 11px;
+    min-height: 32px;
+    padding: 0 12px;
   }
   .swap-instruction {
-    font-size: 9px;
+    font-size: 12px;
   }
   .swap-selected {
-    font-size: 9px;
+    font-size: 12px;
     padding: 8px 10px;
   }
   .market-grid {
@@ -671,15 +682,11 @@ button.squad-player-chip:disabled {
     font-size: 19px;
   }
   .player-metrics small {
-    font-size: 6px;
+    font-size: 9px;
   }
   .card-buy {
-    height: 40px;
-    font-size: 10px;
-  }
-  .market-window {
-    font-size: 7px;
-    padding: 7px;
+    height: 44px;
+    font-size: 12px;
   }
   .market-toolbar {
     flex-wrap: wrap;
@@ -695,16 +702,16 @@ button.squad-player-chip:disabled {
     gap: 4px;
   }
   .sort-btn {
-    height: 32px;
-    padding: 0 10px;
-    font-size: 9px;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 12px;
   }
   .filter-box {
-    height: 34px;
+    height: 38px;
   }
   .results-count {
     flex-basis: 100%;
-    font-size: 9px;
+    font-size: 12px;
   }
   .sell-row {
     padding: 9px 10px;
@@ -727,8 +734,16 @@ button.squad-player-chip:disabled {
     height: 7px;
   }
   .button-small {
-    padding: 0 7px;
-    font-size: 8px;
+    padding: 0 10px;
+    font-size: 11px;
+    min-height: 34px;
+  }
+  .market-notice {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .card-owner {
+    font-size: 11px;
   }
   .empty-state {
     min-height: 140px;
@@ -736,22 +751,12 @@ button.squad-player-chip:disabled {
   }
 }
 @media (max-width: 420px) {
-  .my-squad-grid {
-    gap: 5px;
-  }
-  .squad-player-chip {
-    min-height: 44px;
-    padding: 7px 8px;
-  }
-  .squad-chip-gain {
-    font-size: 7px;
-  }
   .market-grid {
     grid-template-columns: 1fr;
   }
   .player-card {
     display: grid;
-    grid-template-columns: 120px 1fr;
+    grid-template-columns: 96px 1fr;
   }
   .player-card-banner {
     height: auto;
@@ -772,7 +777,7 @@ button.squad-player-chip:disabled {
   .player-club-mark {
     left: 8px;
     bottom: 6px;
-    font-size: 7px;
+    font-size: 9px;
   }
   .player-card h3 {
     font-size: 17px;
@@ -782,45 +787,30 @@ button.squad-player-chip:disabled {
     padding: 10px;
   }
   .player-metrics strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .card-buy {
-    font-size: 9px;
-    height: 36px;
-  }
-  .page-heading {
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .market-window,
-  .squad-count {
-    font-size: 7px;
-    padding: 6px 7px;
+    font-size: 12px;
+    height: 42px;
   }
   .sell-player-copy {
     min-width: 83px;
   }
   .sell-player-copy strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .sell-player-copy span {
-    font-size: 8px;
+    font-size: 11px;
   }
   .sell-value,
   .sell-points {
-    min-width: 31px;
-  }
-  .button-small {
-    font-size: 7px;
-    height: 28px;
-    padding: 0 5px;
+    min-width: 34px;
   }
   .search-box {
-    height: 40px;
+    height: 42px;
   }
   .sort-btn {
-    height: 30px;
-    padding: 0 8px;
+    padding: 0 10px;
   }
 }
 

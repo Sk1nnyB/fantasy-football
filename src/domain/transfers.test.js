@@ -163,6 +163,34 @@ describe("planSwap", () => {
     expect(weeklyTransfer.originalLineupOrder).toEqual(SEVEN);
   });
 
+  it("allows extra swaps with Unlimited Transfers, leaving the week's record alone", () => {
+    const earlier = { week: 3, outgoingId: "b", incomingId: "y" };
+    const manager = makeManager(SEVEN, { budget: 10, weeklyTransfer: earlier });
+    expect(() => planSwap(swapArgs(manager, 3))).toThrow(TransferError);
+    const plan = planSwap(swapArgs(manager, 3, { unlimited: true }));
+    expect(plan.managerChanges.squad).toHaveProperty("x");
+    expect(plan.managerChanges).not.toHaveProperty("weeklyTransfer");
+    expect(
+      resolveSwapIntent({
+        manager,
+        clickedOutgoingId: "y",
+        week: 3,
+        inSeason: true,
+        unlimited: true,
+      }),
+    ).toEqual({ realOutgoingId: "y", previousIncomingId: null, changingMind: false });
+  });
+
+  it("saves the new line-up as the picks for the next week, dropping a departed captain", () => {
+    const manager = makeManager(SEVEN, { budget: 10, captainId: "a" });
+    const changes = planSwap(swapArgs(manager, 3, { pickWeek: 4 })).managerChanges;
+    expect(changes.captainId).toBeNull();
+    expect(changes.weeklyPicks[4]).toEqual({ lineupOrder: changes.lineupOrder, captainId: null });
+    const kept = planSwap(swapArgs({ ...manager, captainId: "b" }, 3, { pickWeek: 4 }));
+    expect(kept.managerChanges.weeklyPicks[4].captainId).toBe("b");
+    expect(planSwap(swapArgs(manager, 3)).managerChanges).not.toHaveProperty("weeklyPicks");
+  });
+
   it("doesn't record a transfer in pre-season, and signings count from week 1", () => {
     const plan = planSwap(swapArgs(makeManager(SEVEN, { budget: 10 }), 0));
     expect(plan.managerChanges.weeklyTransfer).toBeNull();

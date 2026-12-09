@@ -54,7 +54,7 @@ export function buyPlayer(playerId, managerId, acquiredWeek) {
   });
 }
 
-export function sellPlayer(playerId, managerId, soldWeek) {
+export function sellPlayer(playerId, managerId, soldWeek, pickWeek = null) {
   return runTransaction(db, async (transaction) => {
     const records = await readRecords(transaction, managerId, [playerId]);
     const player = records.players[playerId];
@@ -62,7 +62,7 @@ export function sellPlayer(playerId, managerId, soldWeek) {
     return applyPlan(
       transaction,
       records,
-      planSell({ manager: records.manager, managerId, player, playerId, soldWeek }),
+      planSell({ manager: records.manager, managerId, player, playerId, soldWeek, pickWeek }),
     );
   });
 }
@@ -75,6 +75,7 @@ export function sellPlayer(playerId, managerId, soldWeek) {
  * @param {number} week current game week (0 in pre-season)
  * @param {string|null} [previousIncomingId] when changing mind, the player
  *   swapped in earlier this week
+ * @param {{ unlimited?: boolean, pickWeek?: number | null }} [options] see planSwap
  */
 export function swapPlayers(
   realOutgoingId,
@@ -82,6 +83,7 @@ export function swapPlayers(
   managerId,
   week,
   previousIncomingId = null,
+  { unlimited = false, pickWeek = null } = {},
 ) {
   return runTransaction(db, async (transaction) => {
     const ids = [...new Set([realOutgoingId, incomingId, previousIncomingId].filter(Boolean))];
@@ -100,6 +102,8 @@ export function swapPlayers(
       incomingId,
       previousIncoming: previousIncomingId ? records.players[previousIncomingId] : null,
       previousIncomingId,
+      unlimited,
+      pickWeek,
     });
     return applyPlan(transaction, records, plan);
   });

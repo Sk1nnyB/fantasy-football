@@ -28,7 +28,12 @@ const oldPlayer = {
 };
 
 const setup = (unread = ["prices:2"]) => {
-  const handlers = { onMarkAllRead: vi.fn(), onSelect: vi.fn(), onClear: vi.fn() };
+  const handlers = {
+    onMarkAllRead: vi.fn(),
+    onSelect: vi.fn(),
+    onClear: vi.fn(),
+    onClearAll: vi.fn(),
+  };
   render(
     <NotificationBell
       notifications={[closed, prices, oldPlayer]}
@@ -45,6 +50,14 @@ describe("NotificationBell", () => {
     await userEvent.click(screen.getByRole("button", { name: "Notifications, 1 unread" }));
     expect(onMarkAllRead).toHaveBeenCalledTimes(1);
     expect(screen.getByText("New")).toBeInTheDocument();
+  });
+
+  it("clears everything with Clear all", async () => {
+    const { onClearAll, onClear } = setup();
+    await userEvent.click(screen.getByRole("button", { name: /notifications/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(onClearAll).toHaveBeenCalledTimes(1);
+    expect(onClear).not.toHaveBeenCalled();
   });
 
   it("keeps read news listed until it is cleared with its X", async () => {

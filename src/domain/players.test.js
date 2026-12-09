@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getMarketPlayers,
   getOwnedPlayers,
+  getPlayerCaptainRate,
   getPlayerForm,
   getPlayerLastAppearance,
   getPlayerOwnerIds,
@@ -13,7 +14,7 @@ import {
   withOwner,
   withoutOwner,
 } from "./players";
-import { makePlayer } from "../test/fixtures";
+import { makeManager, makePlayer, SEVEN } from "../test/fixtures";
 
 describe("ownership", () => {
   it("merges the legacy ownerUid into ownerUids without duplicates", () => {
@@ -126,5 +127,44 @@ describe("sortPlayers", () => {
   it("doesn't change the list it was given", () => {
     sortPlayers(players, "value", true);
     expect(ids(players)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("captained by", () => {
+  const player = makePlayer("a");
+  const managers = [
+    makeManager(SEVEN, { uid: "m1", captainId: "a" }),
+    makeManager(SEVEN, {
+      uid: "m2",
+      captainId: "a",
+      // Picked someone else for week 2, then switched to "a" for later weeks.
+      weeklyPicks: { 2: { lineupOrder: SEVEN, captainId: "b" } },
+    }),
+    makeManager(SEVEN, { uid: "m3", captainId: null }),
+    // Captain "a" in the picks but sold before week 2.
+    makeManager(SEVEN, {
+      uid: "m4",
+      captainId: "a",
+      playerHistory: {
+        ...makeManager(SEVEN).playerHistory,
+        a: [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 1 }],
+      },
+    }),
+  ];
+
+  it("is the share of managers whose captain they were that week", () => {
+    expect(getPlayerCaptainRate(player, managers, 1)).toBe(75);
+    expect(getPlayerCaptainRate(player, managers, 2)).toBe(25);
+  });
+
+  it("is unknown with no week or no managers", () => {
+    expect(getPlayerCaptainRate(player, managers, null)).toBeNull();
+    expect(getPlayerCaptainRate(player, [], 1)).toBeNull();
+  });
+
+  it("sorts by it", () => {
+    const b = makePlayer("b");
+    const sorted = sortPlayers([player, b], "captainRate", false, { managers, captainWeek: 1 });
+    expect(sorted.map((item) => item.id)).toEqual(["a", "b"]);
   });
 });

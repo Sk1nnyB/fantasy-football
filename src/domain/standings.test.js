@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildTableColumns, defaultSortDirection, sortStandings } from "./standings";
+import {
+  buildTableColumns,
+  defaultSortDirection,
+  getRankMovement,
+  rankManagers,
+  sortStandings,
+} from "./standings";
 import { makeManager, makePlayer, SEVEN } from "../test/fixtures";
 
 const players = SEVEN.map((id) =>
@@ -47,6 +53,26 @@ describe("table helpers", () => {
   });
 
   it("builds one grid column per week", () => {
-    expect(buildTableColumns(3)).toContain("repeat(3,54px)");
+    expect(buildTableColumns(3)).toContain("repeat(3,var(--col-week,54px))");
+  });
+});
+
+describe("ranking and movement", () => {
+  it("shares places on equal points and lists them A–Z", () => {
+    const flat = [makePlayer("z", { weeklyPoints: { 1: 0 } })];
+    const rows = rankManagers(managers, flat, [1]);
+    expect(rows.map((row) => row.rank)).toEqual([1, 1, 1]);
+    expect(rows.map((row) => row.manager.name)).toEqual(["Abe", "Bea", "Cara"]);
+  });
+
+  it("says how many places each manager moved in the latest week", () => {
+    const climber = makeManager(SEVEN, { uid: "up", name: "Up" });
+    const leader = makeManager(["z", ...SEVEN.slice(1)], { uid: "down", name: "Down" });
+    const pool = [
+      ...SEVEN.map((id) => makePlayer(id, { weeklyPoints: { 1: 0, 2: id === "a" ? 9 : 0 } })),
+      makePlayer("z", { weeklyPoints: { 1: 5, 2: 0 } }),
+    ];
+    expect(getRankMovement([climber, leader], pool, 2)).toEqual({ up: 1, down: -1 });
+    expect(getRankMovement([climber, leader], pool, 1)).toEqual({});
   });
 });

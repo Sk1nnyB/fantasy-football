@@ -29,5 +29,66 @@ export function sortStandings(managers, players, { key, direction, weekCount }) 
 }
 
 export function buildTableColumns(seasonLength) {
-  return `65px minmax(190px,1.5fr) minmax(170px,1.2fr) repeat(${seasonLength},54px) 90px`;
+  // The CSS variables let narrow screens shrink or hide the fixed columns.
+  return `var(--col-rank,65px) var(--col-manager,minmax(190px,1.5fr)) var(--col-club,minmax(170px,1.2fr)) repeat(${seasonLength},var(--col-week,54px)) var(--col-points,90px)`;
+}
+
+/** Weeks 1 to `weekCount`. */
+export function weeksUpTo(weekCount) {
+  return Array.from({ length: Math.max(0, weekCount) }, (_, index) => index + 1);
+}
+
+/**
+ * Managers ranked by their points across `weeks`, highest first. Managers on
+ * the same points share a place (1, 1, 3) and are listed A–Z.
+ * `pointsFor` defaults to live scoring; pass another to rank past seasons.
+ * @template {{ uid?: string, name?: string }} M
+ * @param {M[]} managers
+ * @param {import('../types/league').Player[]} players
+ * @param {number[]} weeks
+ * @param {(manager: M, week: number) => number} [pointsFor]
+ * @returns {{ manager: M, points: number, rank: number }[]}
+ */
+export function rankManagers(managers, players, weeks, pointsFor) {
+  const weekPoints = pointsFor ?? ((manager, week) => getManagerWeekPoints(players, manager, week));
+  const rows = (managers || [])
+    .map((manager) => ({
+      manager,
+      points: weeks.reduce((total, week) => total + Number(weekPoints(manager, week) || 0), 0),
+      rank: 0,
+    }))
+    .sort(
+      (a, b) => b.points - a.points || (a.manager.name || "").localeCompare(b.manager.name || ""),
+    );
+  rows.forEach((row, index) => {
+    row.rank =
+      index > 0 && rows[index - 1].points === row.points ? rows[index - 1].rank : index + 1;
+  });
+  return rows;
+}
+
+/** A stable key for a manager in lookups. */
+export function managerKey(manager) {
+  return manager.uid || manager.name || "";
+}
+
+/**
+ * Places each manager moved in the overall table in the latest week:
+ * positive is up, negative is down. Empty until two weeks have been played.
+ * @returns {Record<string, number>} keyed by `managerKey`
+ */
+export function getRankMovement(managers, players, weekCount) {
+  if (weekCount < 2) return {};
+  const before = new Map(
+    rankManagers(managers, players, weeksUpTo(weekCount - 1)).map((row) => [
+      managerKey(row.manager),
+      row.rank,
+    ]),
+  );
+  return Object.fromEntries(
+    rankManagers(managers, players, weeksUpTo(weekCount)).map((row) => [
+      managerKey(row.manager),
+      before.get(managerKey(row.manager)) - row.rank,
+    ]),
+  );
 }

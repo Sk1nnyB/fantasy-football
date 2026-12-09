@@ -32,6 +32,7 @@ const ICONS = {
  *   onMarkAllRead: () => void,
  *   onSelect: (notification: import('../domain/notifications').LeagueNotification) => void,
  *   onClear: (id: string) => void,
+ *   onClearAll?: () => void,
  * }} props
  */
 export default function NotificationBell({
@@ -40,6 +41,7 @@ export default function NotificationBell({
   onMarkAllRead,
   onSelect,
   onClear,
+  onClearAll,
 }) {
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(() => new Set());
@@ -96,7 +98,13 @@ export default function NotificationBell({
         <div className="notification-panel" role="region" aria-label="Notifications">
           <div className="notification-panel-head">
             <strong>Notifications</strong>
-            <small>{notifications.length ? "Latest league news" : ""}</small>
+            {notifications.length > 0 && onClearAll ? (
+              <button type="button" className="notification-clear-all" onClick={onClearAll}>
+                Clear all
+              </button>
+            ) : (
+              <small>{notifications.length ? "Latest league news" : ""}</small>
+            )}
           </div>
           {notifications.length === 0 ? (
             <p className="notification-empty">

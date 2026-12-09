@@ -60,3 +60,25 @@ export function getPitchRows(starters, formation) {
     starters.slice(start, end),
   );
 }
+
+/**
+ * Changes that save a manager's line-up and captain and record them as their
+ * picks for `pickWeek`, the next week to be scored. That week is then scored
+ * as picked, whatever changes later. With no `pickWeek` (the season is over)
+ * only the current line-up is saved.
+ * @param {{ lineupOrder?: string[], captainId?: string | null, weeklyPicks?: object }} manager
+ * @param {number | null} pickWeek
+ * @param {{ lineupOrder?: string[], captainId?: string | null }} [next]
+ */
+export function planPicks(manager, pickWeek, next = {}) {
+  const lineupOrder = next.lineupOrder ?? manager.lineupOrder ?? [];
+  const captainId = next.captainId !== undefined ? next.captainId : (manager.captainId ?? null);
+  const changes = { lineupOrder, captainId };
+  if (pickWeek) {
+    changes.weeklyPicks = {
+      ...(manager.weeklyPicks || {}),
+      [pickWeek]: { lineupOrder, captainId },
+    };
+  }
+  return changes;
+}

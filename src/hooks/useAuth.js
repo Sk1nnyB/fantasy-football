@@ -88,10 +88,12 @@ export default function useAuth() {
   /** @param {{ name?: string, club?: string, formation?: string, lineupOrder?: string[] }} updates */
   const updateManagerProfile = async (updates) => {
     const changes = Object.fromEntries(
-      ["name", "club", "formation", "lineupOrder"]
+      ["name", "club", "formation", "lineupOrder", "weeklyPicks"]
         .filter((key) => updates[key] != null)
         .map((key) => [key, updates[key]]),
     );
+    // A captain of null means "no captain", so it is saved too.
+    if (updates.captainId !== undefined) changes.captainId = updates.captainId;
     if (Object.keys(changes).length === 0) return;
     if (db && user) {
       await saveProfile(user.uid, changes, { merge: true });

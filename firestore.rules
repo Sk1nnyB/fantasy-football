@@ -39,6 +39,63 @@ service cloud.firestore {
       return week >= 1 && week <= 10 ? week : 0;
     }
 
+    // The week that picks and stratagems chosen now are scored in: week 1 in
+    // pre-season, the next week during the season (points for a week are
+    // entered on the Tuesday that starts it), 0 once nothing is left. Mirrors
+    // getPickWeek() in src/domain/stratagems.js. 20802 is SEASON_START_DATE's
+    // day number, as in seasonWeek().
+    function pickWeek() {
+      return dayNumber() < 20802 ? 1
+        : (seasonWeek() > 0 && seasonWeek() < 10 ? seasonWeek() + 1 : 0);
+    }
+
+    // Line-up and captain picks may only be saved for pickWeek(), so a week
+    // already scored can't be re-picked.
+    function validPicksChange() {
+      let before = resource.data.get('weeklyPicks', {});
+      let after = request.resource.data.get('weeklyPicks', {});
+      let changed = after.diff(before).affectedKeys();
+      let key = string(pickWeek());
+      return changed.size() == 0
+        || (pickWeek() > 0
+          && changed.hasOnly([key])
+          && after[key].keys().hasOnly(['lineupOrder', 'captainId'])
+          && after[key].lineupOrder is list
+          && after[key].lineupOrder.size() <= 7
+          && (after[key].captainId == null || after[key].captainId is string));
+    }
+
+    // Playing a stratagem for pickWeek(): one a week, each free the first
+    // time a season and 5 (£m) from the budget after. Mirrors
+    // planStratagem() in src/domain/stratagems.js.
+    function validStratagemPlay(userId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let key = string(pickWeek());
+      let played = after.stratagems.diff(before.get('stratagems', {}));
+      let type = after.stratagems.get(key, '');
+      let uses = before.get('stratagemUses', {}).get(type, 0);
+      return signedIn()
+        && request.auth.uid == userId
+        && transfersOpen()
+        && pickWeek() > 0
+        && after.diff(before).affectedKeys().hasOnly(['stratagems', 'stratagemUses', 'budget'])
+        && played.addedKeys() == [key].toSet()
+        && played.changedKeys().size() == 0
+        && played.removedKeys().size() == 0
+        && type in ['triple-captain', 'unlimited-transfers', 'bench-boost']
+        && (type != 'unlimited-transfers' || seasonWeek() > 0)
+        && after.stratagemUses.diff(before.get('stratagemUses', {})).affectedKeys() == [type].toSet()
+        && after.stratagemUses[type] == uses + 1
+        && after.budget == before.budget - (uses == 0 ? 0 : 5)
+        && after.budget >= 0;
+    }
+
+    // Unlimited Transfers lifts the one-swap-a-week limit for this window.
+    function unlimitedTransfers() {
+      return resource.data.get('stratagems', {}).get(string(pickWeek()), '') == 'unlimited-transfers';
+    }
+
     // A manager's own settings: name and team name at any time; formation
     // and line-up only while transfers are open.
     function validProfileSettings(userId) {
@@ -46,8 +103,10 @@ service cloud.firestore {
       let changed = data.diff(resource.data).affectedKeys();
       return signedIn()
         && request.auth.uid == userId
-        && changed.hasOnly(['name', 'club', 'formation', 'lineupOrder'])
-        && (!changed.hasAny(['formation', 'lineupOrder']) || transfersOpen())
+        && changed.hasOnly(['name', 'club', 'formation', 'lineupOrder', 'captainId', 'weeklyPicks'])
+        && (!changed.hasAny(['formation', 'lineupOrder', 'captainId', 'weeklyPicks']) || transfersOpen())
+        && validPicksChange()
+        && (!changed.hasAny(['captainId']) || data.captainId == null || data.captainId is string)
         && (!changed.hasAny(['name'])
           || (data.name is string && data.name.size() > 0 && data.name.size() <= 40))
         && (!changed.hasAny(['club']) || (data.club is string && data.club.size() <= 40))
@@ -122,7 +181,9 @@ service cloud.firestore {
         && transfersOpen()
         && request.resource.data.role == resource.data.role
         && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['budget', 'squad', 'playerHistory', 'weeklyTransfer', 'lineupOrder'])
+          .hasOnly(['budget', 'squad', 'playerHistory', 'weeklyTransfer', 'lineupOrder',
+            'captainId', 'weeklyPicks'])
+        && validPicksChange()
         && (validDirectTransfer() || validChangeOfMind() || validUndoSwap());
     }
 
@@ -161,12 +222,13 @@ service cloud.firestore {
 
     // In season a swap is the manager's one transfer of the week, and it must
     // record the state from just before it, which a change of mind or an undo
-    // later goes back to. Anything else may only keep or clear the record.
+    // later goes back to. Anything else, including any swap while Unlimited
+    // Transfers is on, may only keep or clear the record.
     function validWeeklyTransferRecord(added, removed) {
       let before = resource.data;
       let after = request.resource.data;
       let record = after.weeklyTransfer;
-      return (seasonWeek() > 0 && added.size() == 1 && removed.size() == 1)
+      return (seasonWeek() > 0 && added.size() == 1 && removed.size() == 1 && !unlimitedTransfers())
         ? (!hasCurrentWeeklyTransfer(before)
           && hasCurrentWeeklyTransfer(after)
           && record.keys().hasOnly(['week', 'outgoingId', 'incomingId', 'originalBudget',
@@ -279,7 +341,8 @@ service cloud.firestore {
       allow update: if isAdmin()
         || validProfileInitialization(userId)
         || validProfileSettings(userId)
-        || validManagerTransfer(userId);
+        || validManagerTransfer(userId)
+        || validStratagemPlay(userId);
       allow delete: if isAdmin();
     }
 

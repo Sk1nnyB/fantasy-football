@@ -1,9 +1,16 @@
 import { Plus } from "lucide-react";
 import { formatAgeAndFoot, formatPlayerName, formatPlayerValue } from "../../../domain/format";
-import { getPlayerForm, getPlayerPickRate } from "../../../domain/players";
+import { getPlayerCaptainRate, getPlayerForm, getPlayerPickRate } from "../../../domain/players";
 
 /** Market players as a table. `action` comes from getMarketAction in MarketPage. */
-export default function PlayerTable({ players, managers, week, action, onSelectPlayer }) {
+export default function PlayerTable({
+  players,
+  managers,
+  week,
+  captainWeek = null,
+  action,
+  onSelectPlayer,
+}) {
   return (
     <div className="market-table-wrap">
       <table className="market-table">
@@ -15,6 +22,15 @@ export default function PlayerTable({ players, managers, week, action, onSelectP
             <th>Form</th>
             <th>Points</th>
             <th title="Share of managers with this player in their squad">Pick %</th>
+            <th
+              title={
+                captainWeek
+                  ? `Share of managers who made this player captain in week ${captainWeek}`
+                  : "Share of managers who made this player captain, once a week is scored"
+              }
+            >
+              Captain %
+            </th>
             <th>Status</th>
             <th>
               <span className="sr-only">Action</span>
@@ -25,6 +41,7 @@ export default function PlayerTable({ players, managers, week, action, onSelectP
           {players.map((player) => {
             const form = getPlayerForm(player);
             const pickRate = getPlayerPickRate(player, managers);
+            const captainRate = getPlayerCaptainRate(player, managers, captainWeek);
             return (
               <tr key={player.id}>
                 <td>
@@ -45,6 +62,7 @@ export default function PlayerTable({ players, managers, week, action, onSelectP
                 <td>{form ?? "—"}</td>
                 <td>{player.weeklyPoints?.[week] || "0"}</td>
                 <td>{pickRate == null ? "—" : `${pickRate}%`}</td>
+                <td>{captainRate == null ? "—" : `${captainRate}%`}</td>
                 <td>
                   <span className="listing-status">
                     <i />

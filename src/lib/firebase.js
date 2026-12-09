@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { IS_TEST_ENVIRONMENT } from "../constants/environment";
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -11,7 +12,8 @@ const config = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-export const isFirebaseConfigured = Object.values(config).every(Boolean);
+// The test environment never touches the real league's data.
+export const isFirebaseConfigured = !IS_TEST_ENVIRONMENT && Object.values(config).every(Boolean);
 export const firebaseApp = isFirebaseConfigured ? initializeApp(config) : null;
 export const auth = firebaseApp ? getAuth(firebaseApp) : null;
 export const db = firebaseApp ? getFirestore(firebaseApp) : null;

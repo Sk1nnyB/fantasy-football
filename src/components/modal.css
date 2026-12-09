@@ -181,6 +181,16 @@
   font-size: 10px;
   color: light-dark(#879087, #a4ada4);
 }
+.team-modal-honours {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.team-modal-honours h3 {
+  margin: 0 0 10px;
+  font: 600 19px/1 var(--font-display);
+  color: var(--ink);
+}
 .team-modal-empty {
   color: light-dark(#879087, #a4ada4);
   font-size: 11px;
@@ -449,4 +459,17 @@
 .account-toggle input:focus-visible + .account-switch {
   outline: 3px solid #a9cc4d;
   outline-offset: 2px;
+}
+
+/* A yes/no question in a modal. */
+.confirm-dialog p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
 }

@@ -4,11 +4,52 @@
  * To announce a change, add an entry at the top and deploy. Keep `id`
  * unique and never reuse or change one: it is how the bell remembers who
  * has read it. `date` is when it went live (YYYY-MM-DD). `page` is optional:
- * the page the notification opens ("home", "market", "table", "how").
+ * the page the notification opens ("home", "market", "weekly", "table", "how").
  *
  * @type {{ id: string, date: string, title: string, body: string, page?: string }[]}
  */
 export const SITE_UPDATES = [
+  {
+    id: "captain-percent-and-clear-all",
+    date: "2026-12-09",
+    title: "Captain % and Clear all",
+    body: "See how many managers captained each player in the latest week: sort the market by it, find it in the table view and in each player's details. You can also clear all your notifications at once.",
+    page: "market",
+  },
+  {
+    id: "pitch-week-points",
+    date: "2026-12-09",
+    title: "Points on the pitch",
+    body: "Players on your pitch now show what they scored in the current week, instead of a dash.",
+    page: "home",
+  },
+  {
+    id: "captains-and-stratagems",
+    date: "2026-12-09",
+    title: "New: captains and stratagems",
+    body: "Only your starting five score now, and your captain scores double. Play Triple Captain, Unlimited Transfers or Bench Boost: each is free once a season, then £5m.",
+    page: "how",
+  },
+  {
+    id: "weekly-page",
+    date: "2026-12-09",
+    title: "New: Weekly page",
+    body: "Pick a week, or the whole season, to see the best and worst managers and players, your team as it was, and every player's score.",
+    page: "weekly",
+  },
+  {
+    id: "trophy-cabinet",
+    date: "2026-12-09",
+    title: "New: trophy cabinet and table movement",
+    body: "Finish top three for a trophy and unlock achievements like Manager of the week. The table now shows who's climbing and who's slipping.",
+  },
+  {
+    id: "mobile-tidy-up",
+    date: "2026-12-09",
+    title: "Easier to use on your phone",
+    body: "Bigger text and buttons, a menu bar that stays at the top, and a league table that keeps names and points in view while you scroll the weeks.",
+    page: "table",
+  },
   {
     id: "notifications",
     date: "2026-12-08",

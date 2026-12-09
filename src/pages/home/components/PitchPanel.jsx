@@ -1,17 +1,25 @@
 import { useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Download } from "lucide-react";
 import { LEAGUE_NAME, SUBSTITUTE_COUNT } from "../../../constants/league";
+import { getPlayerPoints } from "../../../domain/weekly";
 import { FORMATIONS } from "../../../constants/formations";
 import { formatPlayerName, formatPlayerValue } from "../../../domain/format";
 import { getPitchRows, resolveFormation, splitLineup } from "../../../domain/lineup";
 import PlayerShirt from "../../../components/PlayerShirt";
+import Dropdown from "../../../components/Dropdown";
 import usePlayerDrag from "../hooks/usePlayerDrag";
 import useTapSwap from "../hooks/useTapSwap";
 import { exportElementAsImage } from "../utils/exportTeamImage";
 
+const FORMATION_OPTIONS = Object.entries(FORMATIONS).map(([key, option]) => ({
+  value: key,
+  label: option.label,
+}));
+
 /**
  * The manager's pitch and bench. Drag, or tap two players, to swap them.
- * While `locked` (Tuesdays) the line-up and formation are read-only.
+ * While `locked` (Tuesdays) the line-up, captain and formation are read-only.
+ * The captain scores `captainMultiplier` times (2, or 3 with Triple Captain).
  */
 export default function PitchPanel({
   lineup,
@@ -21,6 +29,11 @@ export default function PitchPanel({
   onFormationChange,
   onManageSquad,
   onSelectPlayer,
+  captainId = null,
+  captainMultiplier = 2,
+  onCaptainChange,
+  pickWeek = null,
+  pointsWeek = null,
 }) {
   const pitchRef = useRef(null);
   const [exporting, setExporting] = useState(false);
@@ -28,6 +41,22 @@ export default function PitchPanel({
   const tapSwap = useTapSwap(movePlayer);
   const currentFormation = resolveFormation(formation);
   const { starters, substitutes } = splitLineup(lineup);
+  const captainOptions = [
+    { value: "", label: "No captain" },
+    ...lineup.map((player, index) => ({
+      value: player.id,
+      label: `${formatPlayerName(player.name)}${index >= starters.length ? " (sub)" : ""}`,
+    })),
+  ];
+  const captainBadge = (player) =>
+    player.id === captainId && (
+      <b
+        className={`captain-badge${captainMultiplier > 2 ? " triple" : ""}`}
+        title={`Captain: ${captainMultiplier}× points`}
+      >
+        {captainMultiplier > 2 ? "TC" : "C"}
+      </b>
+    );
 
   const exportTeam = async () => {
     if (exporting || !pitchRef.current) return;
@@ -114,10 +143,14 @@ export default function PitchPanel({
                 {...playerProps(player)}
               >
                 <PlayerShirt player={player} />
-                <span className="pitch-player-name">{formatPlayerName(player.name)}</span>
+                <span className="pitch-player-name">
+                  {captainBadge(player)}
+                  {formatPlayerName(player.name)}
+                </span>
                 <span className="pitch-player-points">
                   <small>
-                    {player.points || "—"} pts · {formatPlayerValue(player.value)}
+                    {(pointsWeek && getPlayerPoints(player, [pointsWeek])) ?? "—"} pts ·{" "}
+                    {formatPlayerValue(player.value)}
                   </small>
                 </span>
                 {swapButton(player, "down")}
@@ -135,21 +168,35 @@ export default function PitchPanel({
           <i className="legend-dot dot-green" /> Starting five
         </span>
         {locked && <span className="lineup-locked">Line-up locked on Tuesdays</span>}
-        <label className="formation-select">
-          <span>FORMATION</span>
-          <select
-            value={currentFormation}
-            disabled={locked}
-            onChange={(event) => onFormationChange?.(event.target.value)}
-          >
-            {Object.entries(FORMATIONS).map(([key, option]) => (
-              <option key={key} value={key}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        {lineup.length > 0 && (
+          <Dropdown
+            inline
+            className="captain-select"
+            label="Captain"
+            value={captainId ?? ""}
+            disabled={locked || !onCaptainChange}
+            onChange={(id) => onCaptainChange?.(id || null)}
+            options={captainOptions}
+          />
+        )}
+        <Dropdown
+          inline
+          className="formation-select"
+          label="Formation"
+          value={currentFormation}
+          disabled={locked}
+          onChange={(formation) => onFormationChange?.(formation)}
+          options={FORMATION_OPTIONS}
+        />
       </div>
+      {pickWeek && lineup.length > 0 && (
+        <p className="picks-note">
+          {captainId
+            ? `Your line-up and captain are saved for week ${pickWeek}.`
+            : `Pick a captain: they score ${captainMultiplier}× points in week ${pickWeek}.`}{" "}
+          If a starter doesn&apos;t play, your highest-scoring sub comes on.
+        </p>
+      )}
       <div className="substitutes">
         <div className="substitutes-heading">
           <span>SUBSTITUTES</span>
@@ -166,7 +213,10 @@ export default function PitchPanel({
             >
               <PlayerShirt player={player} />
               <span>
-                <strong>{formatPlayerName(player.name)}</strong>
+                <strong>
+                  {captainBadge(player)}
+                  {formatPlayerName(player.name)}
+                </strong>
                 <small>
                   {player.club} · {formatPlayerValue(player.value)}
                 </small>

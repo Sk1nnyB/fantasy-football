@@ -1,0 +1,311 @@
+/* Weekly page */
+.weekly-heading {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.weekly-filters {
+  display: flex;
+  gap: 10px;
+}
+.weekly-filters .dropdown {
+  width: 160px;
+}
+
+.weekly-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.weekly-tabs button {
+  flex: none;
+  position: relative;
+  border: 0;
+  background: none;
+  padding: 12px 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.weekly-tabs button:hover {
+  color: var(--ink);
+}
+.weekly-tabs button.active {
+  color: var(--ink);
+}
+.weekly-tabs button.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: light-dark(var(--green), var(--acid));
+}
+
+.weekly-empty {
+  margin: 0;
+  padding: 28px 18px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.weekly-warning {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid light-dark(#e6b3ad, #6c4d4a);
+  background: light-dark(#fdf3f2, #1a1615);
+  color: light-dark(#b33a30, #ff8574);
+  font-size: 11px;
+  font-weight: 600;
+}
+.weekly-stratagem {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid light-dark(#9fbf4f, #6d7d36);
+  background: light-dark(#f4f8e6, #22261b);
+  color: var(--green-text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.weekly-list li.benched {
+  opacity: 0.6;
+}
+.weekly-subhead {
+  margin: 24px 0 10px;
+  font: 600 21px/1 var(--font-display);
+  color: var(--ink);
+}
+
+/* Overall tab */
+.headline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+}
+.headline-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+button.headline-card:hover {
+  background: light-dark(#f8faf5, #232522);
+}
+.headline-you {
+  border-top-color: light-dark(var(--green), var(--acid));
+}
+.headline-best {
+  border-top-color: light-dark(#74ae5a, #8fd08f);
+}
+.headline-worst {
+  border-top-color: light-dark(#d0714d, #f2906f);
+}
+.headline-label {
+  color: light-dark(#7d8a80, #a3b1a6);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.headline-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.headline-points {
+  font: 600 30px/1 var(--font-display);
+}
+.headline-points small {
+  font: 500 11px var(--font-body);
+  color: var(--muted);
+}
+.headline-detail {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.weekly-table {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+}
+.weekly-table li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  font-size: 13px;
+}
+.weekly-table li + li {
+  border-top: 1px solid var(--line);
+}
+.weekly-table li.you {
+  background: light-dark(#f4f8e6, #22261b);
+}
+.weekly-table strong {
+  font: 600 17px var(--font-display);
+}
+.weekly-rank {
+  font: 600 15px var(--font-display);
+  color: light-dark(#919b91, #a0aaa0);
+}
+.weekly-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Your team and All players tabs */
+.weekly-squad-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.weekly-squad-head .weekly-subhead {
+  margin-top: 0;
+}
+.weekly-total {
+  font: 600 26px var(--font-display);
+}
+.weekly-total small {
+  font: 500 11px var(--font-body);
+  color: var(--muted);
+}
+.weekly-list-labels,
+.weekly-list button {
+  display: grid;
+  grid-template-columns: 28px 30px minmax(0, 1.2fr) minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 10px;
+}
+.weekly-list-labels {
+  padding: 0 15px 8px;
+  color: light-dark(#899289, #a3ada3);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+.weekly-list-labels span:first-child {
+  grid-column: 1 / 4;
+}
+.weekly-list-labels span:last-child {
+  text-align: right;
+}
+.weekly-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1e1e1e);
+}
+.weekly-list li + li {
+  border-top: 1px solid var(--line);
+}
+.weekly-list button {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 15px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+/* Your team has no rank or owner columns. */
+.weekly-list:not(.weekly-list-players) button {
+  grid-template-columns: 30px minmax(0, 1fr) 52px;
+}
+.weekly-list button:hover {
+  background: light-dark(#f8faf5, #232522);
+}
+.weekly-shirt {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 700 11px var(--font-display);
+}
+.weekly-player {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.weekly-player strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.weekly-player small,
+.weekly-owners {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 11px;
+}
+.weekly-points {
+  text-align: right;
+  font: 600 18px var(--font-display);
+}
+.weekly-points.na {
+  color: var(--muted);
+  font: 600 11px var(--font-body);
+}
+
+@media (max-width: 760px) {
+  .weekly-filters {
+    width: 100%;
+  }
+  .weekly-filters .dropdown {
+    flex: 1;
+    width: auto;
+  }
+  .weekly-tabs button {
+    flex: 1;
+    padding: 13px 10px;
+    font-size: 13px;
+  }
+  .headline-label {
+    font-size: 10px;
+  }
+  .weekly-list-labels,
+  .weekly-list-players button {
+    grid-template-columns: 22px 30px minmax(0, 1fr) 46px;
+  }
+  /* The owners move under the player's name on phones. */
+  .weekly-list-labels span:nth-child(2) {
+    display: none;
+  }
+  .weekly-list-players .weekly-owners {
+    grid-column: 3;
+    grid-row: 2;
+    margin-top: -6px;
+  }
+  .weekly-list-players .weekly-points {
+    grid-column: 4;
+    grid-row: 1 / 3;
+  }
+  .weekly-list-players .weekly-rank,
+  .weekly-list-players .weekly-shirt {
+    grid-row: 1 / 3;
+  }
+  .weekly-list button {
+    padding: 8px 12px;
+  }
+}

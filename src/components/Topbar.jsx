@@ -4,14 +4,14 @@ import { getSeasonLabel } from "../domain/season";
 import NotificationBell from "./NotificationBell";
 
 /** Breadcrumb, season status, notifications and (on mobile) the menu button. */
-export default function Topbar({ page, marketStatus, onOpenMenu, notifications }) {
+export default function Topbar({ leagueName, page, marketStatus, onOpenMenu, notifications }) {
   return (
     <header className="topbar">
       <button className="mobile-menu" aria-label="Open navigation" onClick={onOpenMenu}>
         <Menu size={22} />
       </button>
       <div className="breadcrumb">
-        <span>Friends League</span>
+        <span>{leagueName}</span>
         <span className="crumb-sep">/</span>
         <strong>{getPageTitle(page)}</strong>
       </div>

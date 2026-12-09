@@ -3,7 +3,7 @@
  * from the points and values the admins already enter each week.
  */
 import { formatAgeAndFoot, formatPlayerValue, formatValueDifference } from "./format";
-import { getPlayerForm, getPlayerPickRate } from "./players";
+import { getPlayerCaptainRate, getPlayerForm, getPlayerPickRate } from "./players";
 
 /** @typedef {import('../types/league').Player} Player */
 /** @typedef {import('../types/league').Manager} Manager */
@@ -44,11 +44,13 @@ function scoringStreak(log) {
 }
 
 /** A one-line, light-hearted verdict on the player. */
-function scoutNote(player, { log, form, pickRate }) {
+function scoutNote(player, { log, form, pickRate, captainRate }) {
   if (player.injured) return "Currently in the physio's room. Get well soon.";
   if (log.length === 0) return "A mystery signing: no games on record yet.";
   if (form != null && form >= 8) return "On fire. Defenders are having nightmares.";
   if (scoringStreak(log) >= 3) return "Can't stop scoring points right now.";
+  if (captainRate != null && captainRate >= 50)
+    return "Armband magnet: half the league made them captain.";
   if (pickRate === 0) return "Hidden gem: no manager has picked them yet.";
   if (pickRate != null && pickRate >= 50) return "Fan favourite: half the league wants them.";
   if (log.every((game) => game.points <= 0)) return "Still waiting for that first big night.";
@@ -58,14 +60,19 @@ function scoutNote(player, { log, form, pickRate }) {
 /**
  * The fun facts for a player, leaving out any the data can't support yet.
  * @param {Player} player
- * @param {{ managers?: Manager[], acquisition?: Acquisition | null }} [context]
- *   `acquisition` is set when the viewing manager owns the player.
+ * @param {{ managers?: Manager[], acquisition?: Acquisition | null, captainWeek?: number | null }} [context]
+ *   `acquisition` is set when the viewing manager owns the player; `captainWeek`
+ *   is the latest scored week, for the captained-by share.
  * @returns {{ note: string, facts: { label: string, value: string }[] }}
  */
-export function getPlayerFunFacts(player, { managers = [], acquisition = null } = {}) {
+export function getPlayerFunFacts(
+  player,
+  { managers = [], acquisition = null, captainWeek = null } = {},
+) {
   const log = getPlayerGameLog(player);
   const form = getPlayerForm(player);
   const pickRate = getPlayerPickRate(player, managers);
+  const captainRate = getPlayerCaptainRate(player, managers, captainWeek);
   const total = log.reduce((sum, game) => sum + game.points, 0);
   const value = Number(player.value || 0);
   const facts = [];
@@ -95,10 +102,16 @@ export function getPlayerFunFacts(player, { managers = [], acquisition = null } 
     });
   }
   if (pickRate != null) facts.push({ label: "Picked by", value: `${pickRate}% of managers` });
+  if (captainRate != null) {
+    facts.push({
+      label: "Captained by",
+      value: `${captainRate}% of managers in week ${captainWeek}`,
+    });
+  }
   const profile = formatAgeAndFoot(player);
   if (profile) facts.push({ label: "Profile", value: profile });
   if (player.number) facts.push({ label: "Shirt", value: `No. ${player.number}` });
   facts.push({ label: "Current value", value: formatPlayerValue(value) });
 
-  return { note: scoutNote(player, { log, form, pickRate }), facts };
+  return { note: scoutNote(player, { log, form, pickRate, captainRate }), facts };
 }

@@ -9,18 +9,37 @@ import MarketPage from "./pages/market/MarketPage";
 import TablePage from "./pages/table/TablePage";
 import AdminPage from "./pages/admin/AdminPage";
 import RulesPage from "./pages/rules/RulesPage";
+import WeeklyPage from "./pages/weekly/WeeklyPage";
 import { isFirebaseConfigured } from "./lib/firebase";
-import { STARTING_BUDGET } from "./constants/league";
+import { CURRENT_SEASON, STARTING_BUDGET } from "./constants/league";
 import useAuth from "./hooks/useAuth";
 import useLeagueData from "./hooks/useLeagueData";
 import useTransfers from "./hooks/useTransfers";
 import useAdminActions from "./hooks/useAdminActions";
+import useSeasonActions from "./hooks/useSeasonActions";
+import useStratagems from "./hooks/useStratagems";
+import { getPickWeek, getStratagemSummary, hasUnlimitedTransfers } from "./domain/stratagems";
+import { planPicks } from "./domain/lineup";
+import { TRIPLE_CAPTAIN } from "./constants/stratagems";
+import { isSeasonArchived } from "./domain/seasonArchive";
 import useNotice from "./hooks/useNotice";
 import useTheme from "./hooks/useTheme";
-import { getActiveWeek, getMarketStatus } from "./domain/season";
+import { getActiveWeek } from "./domain/season";
+import { getGroupMarketStatus } from "./domain/groups";
+import { IS_TEST_ENVIRONMENT } from "./constants/environment";
+import {
+  ACTIVE_GROUP,
+  ACTIVE_LEAGUE,
+  buildLocalLeague,
+  buildLocalProfile,
+  LOCAL_USER,
+} from "./environments";
+import TestEnvironmentBanner from "./components/TestEnvironmentBanner";
 import { getMarketPlayers, getOwnedPlayers, getSquadValue, searchPlayers } from "./domain/players";
 import { getManagerTotalPoints, getManagerWeekPoints } from "./domain/scoring";
-import { buildDemoProfile, DEMO_USER } from "./domain/profile";
+import { getPlayedWeekCount } from "./domain/weekly";
+import { getRankMovement } from "./domain/standings";
+import { getHonours } from "./domain/achievements";
 import { getNotifications } from "./domain/notifications";
 import useNotificationState from "./hooks/useNotificationState";
 
@@ -36,35 +55,67 @@ export default function App() {
     logOut,
     updateManagerProfile,
   } = useAuth();
-  const { players, setPlayers, managers, dataError, playersLoaded } = useLeagueData(user);
+  const { players, setPlayers, managers, setManagers, dataError, playersLoaded } =
+    useLeagueData(user);
   const { notice, announce } = useNotice();
   const { theme, setTheme } = useTheme();
   const [page, setPage] = useState("home");
   const [authMode, setAuthMode] = useState("login");
-  const [demoMode, setDemoMode] = useState(false);
+  // The test environment signs you straight in as its test manager.
+  const [demoMode, setDemoMode] = useState(IS_TEST_ENVIRONMENT);
+  const [lockOverride, setLockOverride] = useState(null);
   const [mobileNav, setMobileNav] = useState(false);
   const [search, setSearch] = useState("");
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [showAccountModal, setShowAccountModal] = useState(false);
 
-  const marketStatus = getMarketStatus();
+  if (demoMode && !user && !profile) setProfile(buildLocalProfile({ players, managers }));
+
+  const marketStatus = getGroupMarketStatus(ACTIVE_GROUP, new Date(), lockOverride);
   const activeWeek = getActiveWeek(marketStatus);
-  const effectiveUser = user || (demoMode ? DEMO_USER : null);
+  const effectiveUser = user || (demoMode ? LOCAL_USER : null);
   const displayName =
     profile?.name || effectiveUser?.displayName || effectiveUser?.email?.split("@")[0] || "Manager";
   const isAdmin = profile?.role === "admin";
   const budget = profile?.budget ?? STARTING_BUDGET;
   const owned = getOwnedPlayers(players, effectiveUser?.uid, profile?.squad);
   const marketPlayers = getMarketPlayers(players, effectiveUser?.uid, profile?.squad);
-  const weeklyPoints = getManagerWeekPoints(
-    players,
-    { squad: profile?.squad || {}, playerHistory: profile?.playerHistory || {} },
-    activeWeek,
+  const weeklyPoints = getManagerWeekPoints(players, profile || {}, activeWeek);
+  const pickWeek = getPickWeek(marketStatus);
+  const playedWeeks = getPlayedWeekCount(marketStatus);
+  const seasonComplete = marketStatus.phase === "complete";
+  // Your own entry uses your live profile, so your squad and its history are
+  // current (and present at all in demo mode).
+  const myKey = effectiveUser?.uid ?? "";
+  const leagueManagers = managers.map((manager) =>
+    manager.uid === myKey && profile
+      ? {
+          ...manager,
+          squad: profile.squad,
+          playerHistory: profile.playerHistory,
+          lineupOrder: profile.lineupOrder,
+          captainId: profile.captainId,
+          weeklyPicks: profile.weeklyPicks,
+          stratagems: profile.stratagems,
+          stratagemUses: profile.stratagemUses,
+        }
+      : manager,
   );
-  const scoredManagers = managers.map((manager) => ({
+  const scoredManagers = leagueManagers.map((manager) => ({
     ...manager,
-    points: getManagerTotalPoints(manager, players, marketStatus.currentWeek || 0),
+    points: getManagerTotalPoints(manager, players, playedWeeks),
   }));
+  const movement = getRankMovement(leagueManagers, players, playedWeeks);
+  const me = leagueManagers.find((manager) => manager.uid === myKey) ?? {
+    uid: myKey,
+    name: displayName,
+    squad: profile?.squad,
+    playerHistory: profile?.playerHistory,
+  };
+  const myHonours = getHonours(me, leagueManagers, players, {
+    weekCount: playedWeeks,
+    seasonComplete,
+  });
 
   const { buyPlayer, sellPlayer, swapPlayers } = useTransfers({
     user: effectiveUser,
@@ -83,6 +134,27 @@ export default function App() {
     notify: announce,
   });
 
+  const { playStratagem, stratagemWhen } = useStratagems({
+    user: effectiveUser,
+    profile,
+    setProfile,
+    demoMode,
+    marketStatus,
+    notify: announce,
+  });
+  const savePicks = (next) => updateManagerProfile(planPicks(profile || {}, pickWeek, next));
+
+  const { saveSeasonResults, resetSeason } = useSeasonActions({
+    season: CURRENT_SEASON,
+    managers: leagueManagers,
+    players,
+    weekCount: playedWeeks,
+    setManagers,
+    setPlayers,
+    setProfile,
+    notify: announce,
+  });
+
   const allNotifications = getNotifications({
     players,
     owned,
@@ -94,11 +166,22 @@ export default function App() {
     unreadIds,
     markAllRead,
     clear: clearNotification,
+    clearAll: clearAllNotifications,
   } = useNotificationState(effectiveUser?.uid, allNotifications, playersLoaded && Boolean(profile));
 
   const enterDemo = () => {
     setDemoMode(true);
-    setProfile(buildDemoProfile(players, profile?.formation));
+    setProfile(buildLocalProfile({ players, managers }, profile?.formation));
+  };
+
+  /** Test environment: throw away this session's changes. */
+  const resetTestData = () => {
+    const fresh = buildLocalLeague();
+    setPlayers(fresh.players);
+    setManagers(fresh.managers);
+    setProfile(buildLocalProfile(fresh));
+    setLockOverride(null);
+    announce("Test data reset to week 4.");
   };
 
   const handleAuth = async (event) => {
@@ -162,6 +245,7 @@ export default function App() {
     <div className="app-shell">
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
         <Sidebar
+          groupName={ACTIVE_GROUP.name}
           page={page}
           isAdmin={isAdmin}
           displayName={displayName}
@@ -179,7 +263,17 @@ export default function App() {
         />
       )}
       <main className="main-area">
+        {IS_TEST_ENVIRONMENT && (
+          <TestEnvironmentBanner
+            groupName={ACTIVE_GROUP.name}
+            week={marketStatus.currentWeek}
+            locked={marketStatus.locked}
+            onToggleLock={() => setLockOverride(!marketStatus.locked)}
+            onReset={resetTestData}
+          />
+        )}
         <Topbar
+          leagueName={ACTIVE_LEAGUE.name}
           page={page}
           marketStatus={marketStatus}
           onOpenMenu={() => setMobileNav(true)}
@@ -189,6 +283,7 @@ export default function App() {
             onMarkAllRead: markAllRead,
             onSelect: openNotification,
             onClear: clearNotification,
+            onClearAll: clearAllNotifications,
           }}
         />
         <div className="page-content">
@@ -196,6 +291,8 @@ export default function App() {
             <HomePage
               owned={owned}
               managers={scoredManagers}
+              movement={movement}
+              honours={myHonours}
               budget={budget}
               week={marketStatus.currentWeek}
               seasonStatus={marketStatus}
@@ -206,14 +303,23 @@ export default function App() {
               formation={profile?.formation}
               lineupOrder={profile?.lineupOrder}
               onFormationChange={(formation) => updateManagerProfile({ formation })}
-              onLineupChange={(lineupOrder) => updateManagerProfile({ lineupOrder })}
+              onLineupChange={(lineupOrder) => savePicks({ lineupOrder })}
               onSelectPlayer={setSelectedPlayer}
+              captainId={profile?.captainId ?? null}
+              captainMultiplier={
+                pickWeek && profile?.stratagems?.[pickWeek] === TRIPLE_CAPTAIN ? 3 : 2
+              }
+              onCaptainChange={(captainId) => savePicks({ captainId })}
+              pickWeek={pickWeek}
+              stratagems={getStratagemSummary(profile, stratagemWhen)}
+              onPlayStratagem={playStratagem}
             />
           )}
           {visiblePage === "market" && (
             <MarketPage
               players={searchPlayers(marketPlayers, search)}
-              managers={managers}
+              managers={leagueManagers}
+              captainWeek={playedWeeks}
               owned={owned}
               squad={profile?.squad || {}}
               budget={budget}
@@ -224,6 +330,7 @@ export default function App() {
               onSwap={swapPlayers}
               marketStatus={marketStatus}
               weeklyTransfer={profile?.weeklyTransfer || null}
+              unlimitedTransfers={hasUnlimitedTransfers(profile, pickWeek)}
               onSelectPlayer={setSelectedPlayer}
             />
           )}
@@ -231,7 +338,19 @@ export default function App() {
             <TablePage
               players={players}
               managers={scoredManagers}
-              week={marketStatus.currentWeek}
+              week={playedWeeks}
+              seasonComplete={seasonComplete}
+              movement={movement}
+              meKey={myKey}
+            />
+          )}
+          {visiblePage === "weekly" && (
+            <WeeklyPage
+              players={players}
+              managers={leagueManagers}
+              meKey={myKey}
+              weekCount={playedWeeks}
+              onSelectPlayer={setSelectedPlayer}
             />
           )}
           {visiblePage === "how" && <RulesPage />}
@@ -244,6 +363,14 @@ export default function App() {
               onUpdateWeek={updatePlayerForWeek}
               onUpdateFunFact={updateFunFact}
               week={activeWeek}
+              endOfSeason={{
+                season: CURRENT_SEASON,
+                seasonComplete,
+                archived: isSeasonArchived(managers, CURRENT_SEASON),
+                weekCount: playedWeeks,
+                onSaveResults: saveSeasonResults,
+                onReset: resetSeason,
+              }}
             />
           )}
         </div>
@@ -256,7 +383,8 @@ export default function App() {
           player={
             selectedPlayer && (players.find((p) => p.id === selectedPlayer.id) ?? selectedPlayer)
           }
-          managers={managers}
+          managers={leagueManagers}
+          captainWeek={playedWeeks}
           acquisition={selectedPlayer ? (profile?.squad?.[selectedPlayer.id] ?? null) : null}
           onClose={() => setSelectedPlayer(null)}
         />

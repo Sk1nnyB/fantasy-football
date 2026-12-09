@@ -8,10 +8,16 @@ import "./player-detail.css";
  * A player's fun facts and previous games. Opens from the market and from
  * the manager's own squad; `acquisition` is set when the manager owns them.
  */
-export default function PlayerDetailModal({ player, managers = [], acquisition = null, onClose }) {
+export default function PlayerDetailModal({
+  player,
+  managers = [],
+  acquisition = null,
+  captainWeek = null,
+  onClose,
+}) {
   if (!player) return null;
   const games = getPlayerGameLog(player);
-  const { note, facts } = getPlayerFunFacts(player, { managers, acquisition });
+  const { note, facts } = getPlayerFunFacts(player, { managers, acquisition, captainWeek });
 
   return (
     <Modal open title={player.name} onClose={onClose}>

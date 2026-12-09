@@ -15,6 +15,7 @@
  */
 import { SQUAD_SIZE, STARTING_BUDGET } from "../constants/league";
 import { withOwner, withoutOwner } from "./players";
+import { planPicks } from "./lineup";
 
 export class TransferError extends Error {
   constructor(message) {
@@ -27,6 +28,15 @@ const budgetOf = (manager) => Number(manager.budget ?? STARTING_BUDGET);
 const priceOf = (player) => Number(player.value || 0);
 const lineupOf = (manager) => (Array.isArray(manager.lineupOrder) ? manager.lineupOrder : []);
 const cloneHistory = (history) => JSON.parse(JSON.stringify(history || {}));
+
+/**
+ * The line-up after a transfer, also saved as the picks for `pickWeek`. A
+ * captain who leaves the squad stops being captain.
+ */
+function picksAfter(manager, squad, lineupOrder, pickWeek) {
+  const captainId = squad[manager.captainId] ? manager.captainId : null;
+  return planPicks(manager, pickWeek, { lineupOrder, captainId });
+}
 
 /** Close the latest acquisition of a player in a history (mutates `history`). */
 function markSold(history, playerId, soldWeek, fallbackAcquisition) {
@@ -72,9 +82,10 @@ export function planBuy({ manager, managerId, player, playerId, acquiredWeek }) 
 /**
  * Selling frees a squad place, refunds the player's current value and cancels
  * any swap made this week (it can no longer be reversed).
- * @param {{ manager: object, managerId: string, player: object, playerId: string, soldWeek: number }} args
+ * @param {{ manager: object, managerId: string, player: object, playerId: string, soldWeek: number, pickWeek?: number | null }} args
+ *   pickWeek is the next week to be scored (see getPickWeek); the new line-up is saved for it.
  */
-export function planSell({ manager, managerId, player, playerId, soldWeek }) {
+export function planSell({ manager, managerId, player, playerId, soldWeek, pickWeek = null }) {
   const squad = manager.squad || {};
   if (!squad[playerId]) throw new TransferError("This player is not in your squad.");
 
@@ -90,7 +101,12 @@ export function planSell({ manager, managerId, player, playerId, soldWeek }) {
       squad: nextSquad,
       playerHistory,
       weeklyTransfer: null,
-      lineupOrder: lineupOf(manager).filter((id) => id !== playerId),
+      ...picksAfter(
+        manager,
+        nextSquad,
+        lineupOf(manager).filter((id) => id !== playerId),
+        pickWeek,
+      ),
     },
     ownerChanges: { [playerId]: withoutOwner(player, managerId) },
     result: { salePrice, budget },
@@ -101,11 +117,21 @@ export function planSell({ manager, managerId, player, playerId, soldWeek }) {
  * Work out who a swap really involves. In season a manager gets one transfer
  * a week, but may change their mind: picking the player they just swapped in
  * and choosing someone else replaces the original outgoing player instead.
+ * With Unlimited Transfers every swap is simply a swap.
  *
- * @param {{ manager: object, clickedOutgoingId: string, week: number, inSeason: boolean }} args
+ * @param {{ manager: object, clickedOutgoingId: string, week: number, inSeason: boolean, unlimited?: boolean }} args
  * @returns {{ realOutgoingId: string, previousIncomingId: string | null, changingMind: boolean }}
  */
-export function resolveSwapIntent({ manager, clickedOutgoingId, week, inSeason }) {
+export function resolveSwapIntent({
+  manager,
+  clickedOutgoingId,
+  week,
+  inSeason,
+  unlimited = false,
+}) {
+  if (unlimited) {
+    return { realOutgoingId: clickedOutgoingId, previousIncomingId: null, changingMind: false };
+  }
   const existing = inSeason ? manager.weeklyTransfer : null;
   const usedThisWeek = existing?.week === week;
   const changingMind = usedThisWeek && clickedOutgoingId === existing.incomingId;
@@ -129,7 +155,10 @@ export function resolveSwapIntent({ manager, clickedOutgoingId, week, inSeason }
  *   previousIncoming?: object | null, previousIncomingId?: string | null,
  * }} args
  *   week is the current game week (0 in pre-season). When changing mind,
- *   previousIncoming is the player swapped in earlier this week.
+ *   previousIncoming is the player swapped in earlier this week. With
+ *   `unlimited` (the Unlimited Transfers stratagem) the one-swap limit is lifted
+ *   and this week's transfer record is left as it is. `pickWeek` is the next
+ *   week to be scored; the new line-up is saved for it.
  */
 export function planSwap({
   manager,
@@ -141,12 +170,15 @@ export function planSwap({
   incomingId,
   previousIncoming = null,
   previousIncomingId = null,
+  unlimited = false,
+  pickWeek = null,
 }) {
   const squad = manager.squad || {};
   const budget = budgetOf(manager);
   const inSeason = Number(week) > 0;
   const existing = manager.weeklyTransfer;
-  const changingMind = inSeason && previousIncomingId != null && existing?.week === Number(week);
+  const changingMind =
+    !unlimited && inSeason && previousIncomingId != null && existing?.week === Number(week);
   // Swapping back to the original player cancels this week's transfer.
   const undoing = incomingId === realOutgoingId;
 
@@ -164,7 +196,7 @@ export function planSwap({
   }
   if (originalSquad[incomingId] && !undoing)
     throw new TransferError("You already have that player.");
-  if (inSeason && !changingMind && existing?.week === Number(week)) {
+  if (inSeason && !unlimited && !changingMind && existing?.week === Number(week)) {
     throw new TransferError(
       "You've already used your transfer this week. To change who you swapped in, select that player and pick a new replacement.",
     );
@@ -199,8 +231,9 @@ export function planSwap({
     nextLineupOrder = originalOrder.map((id) => (id === realOutgoingId ? incomingId : id));
   }
 
-  const weeklyTransfer =
-    inSeason && !undoing
+  const weeklyTransfer = unlimited
+    ? undefined
+    : inSeason && !undoing
       ? {
           week: Number(week),
           outgoingId: realOutgoingId,
@@ -231,8 +264,8 @@ export function planSwap({
       budget: nextBudget,
       squad: nextSquad,
       playerHistory: nextHistory,
-      weeklyTransfer,
-      lineupOrder: nextLineupOrder,
+      ...(weeklyTransfer !== undefined && { weeklyTransfer }),
+      ...picksAfter(manager, nextSquad, nextLineupOrder, pickWeek),
     },
     ownerChanges,
     result: { salePrice, purchasePrice, budget: nextBudget, undone: undoing },

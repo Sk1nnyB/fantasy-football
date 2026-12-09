@@ -1,0 +1,52 @@
+.test-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 8px 38px;
+  background: light-dark(#fff4c7, #3a3214);
+  border-bottom: 1px solid light-dark(#e8d27a, #6b5a1f);
+  color: light-dark(#5c4a06, #f3e2a2);
+  font-size: 12px;
+}
+.test-banner-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.test-banner-label strong {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+.test-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.test-banner-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid light-dark(#d9bf5a, #7d6a26);
+  background: light-dark(#fffbea, #2b2510);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.test-banner-actions button:hover {
+  background: light-dark(#fff0b0, #4a3f18);
+}
+
+@media (max-width: 760px) {
+  .test-banner {
+    padding: 8px 16px;
+  }
+  .test-banner-actions button {
+    height: 40px;
+  }
+}

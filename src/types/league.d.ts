@@ -1,5 +1,5 @@
 export type Position = "GK" | "DEF" | "MID" | "FWD";
-export type LeaguePage = "home" | "market" | "table" | "how" | "admin";
+export type LeaguePage = "home" | "market" | "weekly" | "table" | "how" | "admin";
 export type AuthMode = "login" | "signup";
 
 export interface MarketStatus {
@@ -32,6 +32,31 @@ export interface Player {
   injured?: boolean;
   /** Written by an admin; shown in the player pop-up. */
   funFact?: string | null;
+  /** Saved by "End season": the player's scores and values that season. */
+  seasonHistory?: Record<
+    string,
+    { weeklyPoints: Record<number, number>; valueHistory: Record<number, number> }
+  >;
+}
+
+/** A manager's saved results for one season (see domain/seasonArchive.js). */
+export interface SeasonRecord {
+  points: number;
+  weeklyPoints: Record<number, number>;
+  rank?: number;
+  name?: string;
+  club?: string | null;
+  playerHistory?: Record<string, Acquisition[]>;
+  weeklyPicks?: Record<number, WeekPicks>;
+  stratagems?: Record<number, StratagemId>;
+}
+
+export type StratagemId = "triple-captain" | "unlimited-transfers" | "bench-boost";
+
+/** The line-up and captain a manager picked for a week. */
+export interface WeekPicks {
+  lineupOrder: string[];
+  captainId: string | null;
 }
 
 export interface Acquisition {
@@ -51,11 +76,13 @@ export interface Manager {
   budget?: number;
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
-  seasonHistory?: Record<
-    string,
-    { points: number; weeklyPoints: Record<number, number>; rank?: number }
-  >;
+  seasonHistory?: Record<string, SeasonRecord>;
   weeklyTransfer?: WeeklyTransfer;
+  lineupOrder?: string[];
+  captainId?: string | null;
+  weeklyPicks?: Record<number, WeekPicks>;
+  stratagems?: Record<number, StratagemId>;
+  stratagemUses?: Partial<Record<StratagemId, number>>;
 }
 
 export interface WeeklyTransfer {
@@ -75,11 +102,13 @@ export interface ManagerProfile {
   budget?: number;
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
-  seasonHistory?: Record<
-    string,
-    { points: number; weeklyPoints: Record<number, number>; rank?: number }
-  >;
+  seasonHistory?: Record<string, SeasonRecord>;
   weeklyTransfer?: WeeklyTransfer;
+  lineupOrder?: string[];
+  captainId?: string | null;
+  weeklyPicks?: Record<number, WeekPicks>;
+  stratagems?: Record<number, StratagemId>;
+  stratagemUses?: Partial<Record<StratagemId, number>>;
   weeklyTransfers?: WeeklyTransfer[];
   formation?: "1-1-2-1" | "1-3-1" | "1-2-2" | "1-2-1-1" | "1-1-1-2";
 }

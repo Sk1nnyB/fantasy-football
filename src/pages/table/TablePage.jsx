@@ -6,12 +6,14 @@ import {
   buildTableColumns,
   DEFAULT_CLUB,
   defaultSortDirection,
+  managerKey,
   sortStandings,
 } from "../../domain/standings";
 import ManagerTeamModal from "../../components/ManagerTeamModal";
+import RankMovement from "../../components/RankMovement";
+import { getHonours } from "../../domain/achievements";
 import "./table.css";
 
-/** @param {{ players: import('../../types/league').Player[], managers: import('../../types/league').Manager[], week: number | null }} props */
 /** The arrow on the column the table is sorted by. */
 function SortIcon({ column, sortKey, sortDir }) {
   if (sortKey !== column) return null;
@@ -22,7 +24,17 @@ function SortIcon({ column, sortKey, sortDir }) {
   );
 }
 
-export default function TablePage({ players, managers, week }) {
+/**
+ * @param {{
+ *   players: import('../../types/league').Player[],
+ *   managers: import('../../types/league').Manager[],
+ *   week: number,
+ *   seasonComplete: boolean,
+ *   movement: Record<string, number>,
+ *   meKey: string,
+ * }} props
+ */
+export default function TablePage({ players, managers, week, seasonComplete, movement, meKey }) {
   const [selectedManager, setSelectedManager] = useState(null);
   const [sortKey, setSortKey] = useState("points");
   const [sortDir, setSortDir] = useState("desc");
@@ -48,7 +60,9 @@ export default function TablePage({ players, managers, week }) {
           <h1>League table</h1>
           <p>Points from players you owned in each gameweek count for you.</p>
         </div>
-        <span className="table-gameweek">{week ? `AFTER WEEK ${week}` : "PRE-SEASON"}</span>
+        <span className="table-gameweek">
+          {seasonComplete ? "FINAL TABLE" : week ? `AFTER WEEK ${week}` : "PRE-SEASON"}
+        </span>
       </div>
       <div className="standings-table">
         <div className="standings-head" style={{ gridTemplateColumns: tableColumns }}>
@@ -102,7 +116,10 @@ export default function TablePage({ players, managers, week }) {
               if (e.key === "Enter" || e.key === " ") setSelectedManager(manager);
             }}
           >
-            <span className="standing-rank">{String(index + 1).padStart(2, "0")}</span>
+            <span className="standing-rank">
+              {String(index + 1).padStart(2, "0")}
+              <RankMovement change={movement[managerKey(manager)]} />
+            </span>
             <span className="standing-person">
               <span className={`manager-avatar color-${index % 3}`}>
                 {manager.name?.slice(0, 1) || "M"}
@@ -136,6 +153,11 @@ export default function TablePage({ players, managers, week }) {
         open={!!selectedManager}
         manager={selectedManager}
         players={players}
+        honours={
+          selectedManager &&
+          getHonours(selectedManager, managers, players, { weekCount, seasonComplete })
+        }
+        isYou={selectedManager ? managerKey(selectedManager) === meKey : false}
         onClose={() => setSelectedManager(null)}
       />
     </>

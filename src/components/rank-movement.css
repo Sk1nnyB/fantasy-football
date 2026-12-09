@@ -1,0 +1,16 @@
+.rank-movement {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font: 700 10px var(--font-body);
+  line-height: 1;
+}
+.rank-movement.up {
+  color: light-dark(#3f8a45, #8fd08f);
+}
+.rank-movement.down {
+  color: light-dark(#bf5638, #f2906f);
+}
+.rank-movement.same {
+  color: light-dark(#a3aba2, #6f776f);
+}

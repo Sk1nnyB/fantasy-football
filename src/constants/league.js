@@ -6,3 +6,6 @@ export const STARTING_BUDGET = 100;
 export const SQUAD_SIZE = 7;
 export const STARTER_COUNT = 5;
 export const SUBSTITUTE_COUNT = 2;
+
+/** The season being played. Past seasons are read from managers' seasonHistory. */
+export const CURRENT_SEASON = "Season 1";

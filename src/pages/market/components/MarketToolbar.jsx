@@ -6,6 +6,7 @@ const SORT_OPTIONS = [
   { key: "points", label: "Points" },
   { key: "form", label: "Form" },
   { key: "pickRate", label: "Pick %" },
+  { key: "captainRate", label: "Captain %" },
 ];
 
 /** Search box, sort buttons and the card/table toggle. */

@@ -5,11 +5,15 @@ import StatStrip from "./components/StatStrip";
 import PitchPanel from "./components/PitchPanel";
 import SeasonStatusPanel from "./components/SeasonStatusPanel";
 import LeaguePreview from "./components/LeaguePreview";
+import TrophyCabinet from "../../components/TrophyCabinet";
+import StratagemPanel from "./components/StratagemPanel";
 import "./home.css";
 
 export default function HomePage({
   owned,
   managers,
+  movement,
+  honours,
   displayName,
   teamValue,
   budget,
@@ -22,6 +26,12 @@ export default function HomePage({
   onFormationChange,
   onLineupChange,
   onSelectPlayer,
+  captainId,
+  captainMultiplier,
+  onCaptainChange,
+  pickWeek,
+  stratagems,
+  onPlayStratagem,
 }) {
   const { lineup, movePlayer } = useLineup(owned, {
     savedOrder: lineupOrder,
@@ -78,6 +88,11 @@ export default function HomePage({
           formation={formation}
           onFormationChange={onFormationChange}
           onManageSquad={() => setPage("market")}
+          captainId={captainId}
+          captainMultiplier={captainMultiplier}
+          onCaptainChange={onCaptainChange}
+          pickWeek={pickWeek}
+          pointsWeek={week}
         />
         <aside className="right-rail">
           <SeasonStatusPanel
@@ -87,11 +102,22 @@ export default function HomePage({
           />
           <LeaguePreview
             managers={managers}
+            movement={movement}
             displayName={displayName}
             onShowTable={() => setPage("table")}
           />
         </aside>
       </div>
+      <StratagemPanel summary={stratagems} pickWeek={pickWeek} onPlay={onPlayStratagem} />
+      <section className="rail-section trophy-panel">
+        <div className="section-head rail-heading">
+          <div>
+            <span className="eyebrow">YOUR PROFILE</span>
+            <h2>Trophy cabinet</h2>
+          </div>
+        </div>
+        <TrophyCabinet honours={honours} showLocked />
+      </section>
     </>
   );
 }

@@ -87,5 +87,23 @@ export default function useNotificationState(uid, notifications, ready) {
     });
   };
 
-  return { notifications: visible, unreadIds, unreadCount: unreadIds.size, markAllRead, clear };
+  /** Clear everything listed now; later news still shows up. */
+  const clearAll = () => {
+    if (!uid) return;
+    const ids = notifications.map((item) => item.id);
+    setState({
+      ...current,
+      read: new Set([...(current.read ?? []), ...ids]),
+      cleared: new Set([...(current.cleared ?? []), ...ids]),
+    });
+  };
+
+  return {
+    notifications: visible,
+    unreadIds,
+    unreadCount: unreadIds.size,
+    markAllRead,
+    clear,
+    clearAll,
+  };
 }

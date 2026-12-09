@@ -1,8 +1,9 @@
 import { Settings, ShieldCheck, Users } from "lucide-react";
-import { LEAGUE_NAME } from "../constants/league";
+import { CURRENT_SEASON } from "../constants/league";
 import { NAV_SECTIONS } from "../constants/navigation";
 
 export default function Sidebar({
+  groupName,
   page,
   isAdmin,
   displayName,
@@ -16,8 +17,8 @@ export default function Sidebar({
       <div className="brand">
         <span className="brand-mark">FL</span>
         <span>
-          <strong>{LEAGUE_NAME}</strong>
-          <small>Season 1</small>
+          <strong>{groupName}</strong>
+          <small>{CURRENT_SEASON}</small>
         </span>
       </div>
       <p className="nav-caption">LEAGUE</p>

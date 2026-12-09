@@ -36,6 +36,7 @@ function getMarketAction({ squadIsFull, outgoingPlayer, canTrade, onBuy, onSwap 
 export default function MarketPage({
   players,
   managers = [],
+  captainWeek = null,
   owned,
   squad,
   budget,
@@ -46,6 +47,7 @@ export default function MarketPage({
   onSwap,
   marketStatus,
   weeklyTransfer,
+  unlimitedTransfers = false,
   onSelectPlayer,
 }) {
   const [outgoingId, setOutgoingId] = useState("");
@@ -57,9 +59,16 @@ export default function MarketPage({
   const squadIsFull = owned.length >= SQUAD_SIZE;
   const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
   const inSeason = marketStatus.phase === "season" && week > 0;
+  // Unlimited Transfers lifts the one-swap limit, so every player can be swapped.
   const weeklyTransferInId =
-    inSeason && weeklyTransfer?.week === week ? weeklyTransfer.incomingId : null;
-  const sortedPlayers = sortPlayers(players, sortKey, sortAsc, { week, managers });
+    inSeason && !unlimitedTransfers && weeklyTransfer?.week === week
+      ? weeklyTransfer.incomingId
+      : null;
+  const sortedPlayers = sortPlayers(players, sortKey, sortAsc, {
+    week,
+    managers,
+    captainWeek,
+  });
   const action = getMarketAction({
     squadIsFull,
     outgoingPlayer,
@@ -98,6 +107,11 @@ export default function MarketPage({
           Pre-season is open. Week 1 begins on{" "}
           {marketStatus.startDate.toLocaleDateString(undefined, { month: "long", day: "numeric" })};
           players bought now start scoring from Week 1.
+        </div>
+      )}
+      {unlimitedTransfers && marketStatus.canTrade && (
+        <div className="market-notice">
+          Unlimited Transfers is on: swap as many players as you like until Tuesday.
         </div>
       )}
       {marketStatus.locked && (
@@ -150,6 +164,7 @@ export default function MarketPage({
           players={sortedPlayers}
           managers={managers}
           week={week}
+          captainWeek={captainWeek}
           action={action}
           onSelectPlayer={onSelectPlayer}
         />

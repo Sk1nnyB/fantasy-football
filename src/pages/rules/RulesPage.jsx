@@ -5,7 +5,7 @@ export default function RulesPage() {
     [
       "01",
       "You make one full team",
-      "Every manager builds a personal squad of five starters and two substitutes from the shared player pool.",
+      "Every manager builds a personal squad of five starters and two substitutes from the shared player pool. Only your starting five score.",
     ],
     [
       "02",
@@ -35,7 +35,7 @@ export default function RulesPage() {
     [
       "07",
       "Transfers are one-for-one",
-      "Fill your seven places and make as many transfers as you like during pre-season. After that, choose one player per week to replace.",
+      "Fill your seven places and make as many transfers as you like during pre-season. After that, choose one player per week to replace (or play Unlimited Transfers).",
     ],
     [
       "08",
@@ -44,6 +44,21 @@ export default function RulesPage() {
     ],
     [
       "09",
+      "Pick a captain",
+      "Your captain scores double points. If they don't play, nobody gets the bonus.",
+    ],
+    [
+      "10",
+      "Picks lock in for the next points day",
+      "Points are entered on Tuesdays. Line-up, captain and stratagem choices made during a week count for the next Tuesday's points; pre-season choices count for week 1.",
+    ],
+    [
+      "11",
+      "Stratagems",
+      "Triple Captain (your captain scores triple), Unlimited Transfers (swap as many players as you like in that window) and Bench Boost (your two subs score too). Each is free once a season, then £5m from your budget. One per week, and they can't be taken back.",
+    ],
+    [
+      "12",
       "Have fun",
       "Remember, this is a fantasy league that is just for fun. If you think you are under-costed, then back yourself and buy yourself!",
     ],

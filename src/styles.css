@@ -266,6 +266,9 @@ select:focus-visible {
   padding: 0 38px;
   border-bottom: 1px solid var(--line);
   background: light-dark(#fafaf7, #1a1a19);
+  position: sticky;
+  top: 0;
+  z-index: 8;
 }
 .breadcrumb {
   font-size: 11px;
@@ -455,6 +458,29 @@ select:focus-visible {
   background: #8493a0;
 }
 
+.button-danger,
+.button-ghost {
+  height: 39px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.button-danger {
+  border: 0;
+  background: light-dark(#b8432c, #c4573d);
+  color: #fff;
+}
+.button-danger:hover:not(:disabled) {
+  background: light-dark(#9e3823, #d26a50);
+}
+.button-ghost {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+}
 /* ── Toast ── */
 .toast-note {
   position: fixed;
@@ -529,22 +555,30 @@ select:focus-visible {
   }
   .topbar {
     height: 58px;
-    padding: 0 15px;
+    padding: 0 max(15px, env(safe-area-inset-right)) 0 max(15px, env(safe-area-inset-left));
     gap: 9px;
+  }
+  .breadcrumb {
+    flex: none;
   }
   .mobile-menu {
     display: grid;
   }
   .breadcrumb {
-    font-size: 10px;
+    font-size: 12px;
     gap: 7px;
+  }
+  /* The page name is enough on a phone; the league name wraps badly. */
+  .breadcrumb > span {
+    display: none;
   }
   .topbar-right {
     gap: 9px;
   }
   .round-pill {
-    font-size: 8px;
-    padding: 6px 7px;
+    font-size: 10px;
+    padding: 6px 8px;
+    min-width: 0;
   }
   .notification-button {
     width: 29px;
@@ -554,7 +588,7 @@ select:focus-visible {
     height: 26px;
   }
   .page-content {
-    padding: 24px 16px 38px;
+    padding: 24px 16px calc(38px + env(safe-area-inset-bottom));
   }
   .page-heading h1 {
     font-size: 33px;
@@ -562,37 +596,56 @@ select:focus-visible {
   .page-heading {
     margin-bottom: 19px;
   }
+  .page-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
   .page-heading p {
-    font-size: 10px;
+    font-size: 12px;
+    line-height: 1.45;
   }
   .button-primary {
-    height: 40px;
-    font-size: 10px;
+    height: 44px;
+    font-size: 12px;
     padding: 0 14px;
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
     letter-spacing: 1px;
   }
   .market-window,
   .squad-count,
   .admin-badge,
   .table-gameweek {
-    font-size: 7px;
-    padding: 6px 7px;
+    font-size: 10px;
+    padding: 6px 8px;
     white-space: nowrap;
   }
   .text-action,
   .full-link {
-    font-size: 9px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .button-danger,
+  .button-ghost {
+    height: 44px;
+    justify-content: center;
+    font-size: 12px;
   }
   .toast-note {
     left: 16px;
     right: 16px;
   }
   .nav-item {
-    height: 40px;
-    font-size: 11px;
+    height: 46px;
+    font-size: 14px;
+  }
+  .nav-caption {
+    font-size: 10px;
+  }
+  .toast-note {
+    font-size: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 420px) {
@@ -608,15 +661,11 @@ select:focus-visible {
   }
   .button-primary {
     width: 100%;
-    height: 42px;
+    height: 44px;
   }
-  .market-window,
-  .squad-count,
-  .admin-badge,
-  .table-gameweek {
-    font-size: 7px;
-    padding: 6px 7px;
-    white-space: nowrap;
+  .round-pill {
+    font-size: 9px;
+    line-height: 1.25;
   }
   .manager-avatar {
     width: 24px;

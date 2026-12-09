@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPlayerFunFacts, getPlayerGameLog } from "./playerInsights";
-import { makePlayer } from "../test/fixtures";
+import { makeManager, makePlayer, SEVEN } from "../test/fixtures";
 
 const factMap = (player, context) =>
   Object.fromEntries(getPlayerFunFacts(player, context).facts.map((f) => [f.label, f.value]));
@@ -57,5 +57,19 @@ describe("getPlayerFunFacts", () => {
 
   it("mentions injuries first", () => {
     expect(getPlayerFunFacts({ ...veteran, injured: true }).note).toMatch(/physio/);
+  });
+});
+
+describe("captained by", () => {
+  it("shows the share who made them captain in the latest scored week", () => {
+    const managers = [
+      makeManager(SEVEN, { uid: "m1", captainId: "a" }),
+      makeManager(SEVEN, { uid: "m2", captainId: "a" }),
+    ];
+    const player = makePlayer("a", { weeklyPoints: { 1: 4, 2: 0, 3: 2 } });
+    const { note, facts } = getPlayerFunFacts(player, { managers, captainWeek: 3 });
+    expect(facts).toContainEqual({ label: "Captained by", value: "100% of managers in week 3" });
+    expect(note).toMatch(/Armband magnet/);
+    expect(factMap(player, { managers })).not.toHaveProperty("Captained by");
   });
 });
