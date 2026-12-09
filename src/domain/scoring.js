@@ -1,12 +1,18 @@
 import { SQUAD_SIZE, STARTER_COUNT, SUBSTITUTE_COUNT } from "../constants/league";
 import { BENCH_BOOST, TRIPLE_CAPTAIN } from "../constants/stratagems";
+import { resolveFormation } from "./lineup";
 
 /** @typedef {import('../types/league').Acquisition} Acquisition */
 
+/**
+ * Whether a spell covers `week`. Transfers happen before a week's game, so a
+ * player scores from the week they were bought in, and not in the week they
+ * were sold in.
+ */
 function isHeldIn(acquisition, week) {
   return (
     Number(acquisition.acquiredWeek || 1) <= week &&
-    (acquisition.soldWeek == null || Number(acquisition.soldWeek) >= week)
+    (acquisition.soldWeek == null || Number(acquisition.soldWeek) > week)
   );
 }
 
@@ -40,10 +46,12 @@ export function playedInWeek(player, week) {
 }
 
 /**
- * The line-up order and captain a manager picked for `week`: their latest
- * picks made for that week or an earlier one, else their current line-up.
+ * The line-up order, captain and formation a manager picked for `week`:
+ * their latest picks made for that week or an earlier one, else their
+ * current line-up. Picks saved before formations were recorded use the
+ * manager's current formation.
  * @param {import('../types/league').Manager} manager
- * @returns {{ lineupOrder: string[], captainId: string | null }}
+ * @returns {{ lineupOrder: string[], captainId: string | null, formation: string }}
  */
 export function getWeekPicks(manager, week) {
   const picks = manager.weeklyPicks || {};
@@ -55,6 +63,7 @@ export function getWeekPicks(manager, week) {
   return {
     lineupOrder: Array.isArray(chosen?.lineupOrder) ? chosen.lineupOrder : [],
     captainId: chosen?.captainId ?? null,
+    formation: resolveFormation(chosen?.formation ?? manager.formation),
   };
 }
 

@@ -73,6 +73,36 @@ export function managerKey(manager) {
 }
 
 /**
+ * Each manager's place in the table by their `points`: managers on the same
+ * points share a place (1, 2, 2, 4), whatever order the table is sorted in.
+ * @param {{ uid?: string, name?: string, points?: number }[]} managers
+ * @returns {Map<string, number>} keyed by `managerKey`
+ */
+export function getPlaces(managers) {
+  const totals = (managers || []).map((manager) => Number(manager.points || 0));
+  return new Map(
+    (managers || []).map((manager, index) => [
+      managerKey(manager),
+      1 + totals.filter((points) => points > totals[index]).length,
+    ]),
+  );
+}
+
+/**
+ * The table in place order, highest points first; managers sharing a place
+ * are listed A–Z.
+ * @template {{ name?: string, points?: number }} M
+ * @param {M[]} managers
+ * @returns {M[]}
+ */
+export function byPlace(managers) {
+  return [...(managers || [])].sort(
+    (a, b) =>
+      Number(b.points || 0) - Number(a.points || 0) || (a.name || "").localeCompare(b.name || ""),
+  );
+}
+
+/**
  * Places each manager moved in the overall table in the latest week:
  * positive is up, negative is down. Empty until two weeks have been played.
  * @returns {Record<string, number>} keyed by `managerKey`

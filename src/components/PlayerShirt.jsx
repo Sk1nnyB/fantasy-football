@@ -1,4 +1,5 @@
 import { getJerseyTextColor, getPlayerJerseyColor } from "../domain/jersey";
+import "./player-shirt.css";
 
 /** A player's shirt in their colour, showing their number. */
 export default function PlayerShirt({ player, className = "shirt", wrapNumber = true }) {

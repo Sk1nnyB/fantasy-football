@@ -11,6 +11,13 @@ import { getSeasonWeekCount } from "./weekly";
 export const MIN_WEEKS_FOR_STREAKS = 3;
 
 /**
+ * The first week the table counts for achievements. Places after one or two
+ * games are mostly luck, so leading the table, climbing it and holding the
+ * record score only count from here.
+ */
+export const FIRST_TABLE_WEEK = 3;
+
+/**
  * Every achievement a manager can earn, in the order the cabinet shows them.
  * `repeatable` ones show how many times they were won.
  */
@@ -29,17 +36,17 @@ export const ACHIEVEMENTS = [
   {
     id: "top-of-the-table",
     title: "Top of the table",
-    description: "Led the league after any week.",
+    description: `Led the league after any week from week ${FIRST_TABLE_WEEK} on.`,
   },
   {
     id: "on-the-up",
     title: "On the up",
-    description: "Climbed two or more places in a week, from week 3 on.",
+    description: `Climbed two or more places in a week, from week ${FIRST_TABLE_WEEK} on.`,
   },
   {
     id: "record-breaker",
     title: "Record breaker",
-    description: "Holds the season's highest score in a single week.",
+    description: `Holds the season's highest single-week score, once ${FIRST_TABLE_WEEK} weeks are played.`,
   },
   {
     id: "full-house",
@@ -98,9 +105,9 @@ function countAchievements(manager, managers, players, weekCount) {
 
     const table = rankManagers(managers, players, weeksUpTo(week));
     const rank = table.find((row) => managerKey(row.manager) === key)?.rank ?? null;
-    if (played && rank === 1) counts["top-of-the-table"] = 1;
-    // The first week of movement is mostly noise, so it doesn't count.
-    if (week >= 3 && previousRank != null && rank != null && previousRank - rank >= 2) {
+    const tableCounts = week >= FIRST_TABLE_WEEK;
+    if (tableCounts && played && rank === 1) counts["top-of-the-table"] = 1;
+    if (tableCounts && previousRank != null && rank != null && previousRank - rank >= 2) {
       counts["on-the-up"] = 1;
     }
     previousRank = rank;
@@ -109,7 +116,9 @@ function countAchievements(manager, managers, players, weekCount) {
     recordWeek = Math.max(recordWeek, top);
   }
 
-  if (recordWeek > 0 && bestWeek === recordWeek) counts["record-breaker"] = 1;
+  if (weekCount >= FIRST_TABLE_WEEK && recordWeek > 0 && bestWeek === recordWeek) {
+    counts["record-breaker"] = 1;
+  }
 
   if (weekCount >= MIN_WEEKS_FOR_STREAKS) {
     if (weeks.every((week) => getHeldPlayerIds(manager, week).length >= SQUAD_SIZE)) {

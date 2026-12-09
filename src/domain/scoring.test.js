@@ -13,7 +13,7 @@ import { makeManager, makePlayer, SEVEN } from "../test/fixtures";
 const players = [...SEVEN, "h"].map((id) => makePlayer(id, { weeklyPoints: { 1: 2, 2: 3, 3: 1 } }));
 
 describe("getHeldPlayerIds", () => {
-  it("includes a player from the week bought up to and including the week sold", () => {
+  it("includes a player from the week bought until the week sold", () => {
     const manager = {
       playerHistory: {
         a: [{ acquiredWeek: 2, soldWeek: null }],
@@ -21,7 +21,8 @@ describe("getHeldPlayerIds", () => {
       },
     };
     expect(getHeldPlayerIds(manager, 1)).toEqual(["b"]);
-    expect(getHeldPlayerIds(manager, 2)).toEqual(["a", "b"]);
+    // Transfers happen before the week's game, so the swap is done by week 2.
+    expect(getHeldPlayerIds(manager, 2)).toEqual(["a"]);
     expect(getHeldPlayerIds(manager, 3)).toEqual(["a"]);
   });
 
@@ -29,7 +30,7 @@ describe("getHeldPlayerIds", () => {
     const manager = {
       playerHistory: {
         a: [
-          { acquiredWeek: 1, soldWeek: 1 },
+          { acquiredWeek: 1, soldWeek: 2 },
           { acquiredWeek: 3, soldWeek: null },
         ],
       },
@@ -54,22 +55,22 @@ describe("getManagerWeekPoints", () => {
     expect(getManagerWeekPoints(players, makeManager(SEVEN.slice(0, 6)), 1)).toBe(0);
   });
 
-  it("scores zero from the week after an unreplaced sale", () => {
+  it("scores zero from the week of an unreplaced sale", () => {
     const manager = makeManager(SEVEN);
-    manager.playerHistory.g = [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 1 }];
+    manager.playerHistory.g = [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 2 }];
     expect(getManagerWeekPoints(players, manager, 1)).toBe(10);
     expect(getManagerWeekPoints(players, manager, 2)).toBe(0);
   });
 
-  it("scores a swap week with the line-up as it was picked", () => {
+  it("counts a signing in the week he joins, instead of the player he replaced", () => {
     const manager = makeManager(SEVEN);
     manager.playerHistory.g = [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 2 }];
     manager.playerHistory.h = [{ acquiredWeek: 2, purchasePrice: 5, soldWeek: null }];
     expect(getManagerWeekPoints(players, manager, 2)).toBe(15);
     expect(getManagerWeekPoints(players, manager, 3)).toBe(5);
-    // The signing isn't listed in the team for the week he joined.
     const rows = getWeekBreakdown(players, manager, 2).rows.map((row) => row.playerId);
-    expect(rows).toEqual(SEVEN);
+    expect(rows).toEqual([...SEVEN.slice(0, 6), "h"]);
+    expect(getWeekBreakdown(players, manager, 1).rows.map((row) => row.playerId)).toEqual(SEVEN);
   });
 
   it("ignores players missing from the pool", () => {
@@ -127,12 +128,17 @@ describe("captains, substitutes and stratagems", () => {
     const manager = {
       lineupOrder: ["g", "f", "e", "d", "c", "b", "a"],
       captainId: "a",
-      weeklyPicks: { 1: { lineupOrder: [...SEVEN], captainId: "e" } },
+      formation: "1-3-1",
+      weeklyPicks: { 1: { lineupOrder: [...SEVEN], captainId: "e", formation: "1-2-2" } },
     };
     expect(getWeekPicks({ ...makeManager(SEVEN), ...manager }, 1)).toEqual({
       lineupOrder: SEVEN,
       captainId: "e",
+      formation: "1-2-2",
     });
+    // Picks saved before formations were kept use the current one.
+    const older = { ...manager, weeklyPicks: { 1: { lineupOrder: SEVEN, captainId: "e" } } };
+    expect(getWeekPicks(older, 1).formation).toBe("1-3-1");
     expect(scored(manager).total).toBe(20);
     // Weeks after the last picks carry them forward.
     expect(getWeekPicks({ ...makeManager(SEVEN), ...manager }, 4).captainId).toBe("e");

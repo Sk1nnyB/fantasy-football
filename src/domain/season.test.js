@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   getActiveWeek,
+  getPlayedWeekCount,
   getMarketStatus,
   getSeasonLabel,
   getSeasonState,
+  isGameDay,
   isMarketClosed,
 } from "./season";
 
@@ -11,29 +13,68 @@ const START = "2026-12-15T00:00:00"; // a Tuesday
 const at = (iso) => new Date(`${iso}T12:00:00`);
 
 describe("getSeasonState", () => {
-  it("is pre-season before the start date, counting days down", () => {
+  it("is pre-season until the first game, counting days down", () => {
     const state = getSeasonState(at("2026-12-04"), START);
-    expect(state.phase).toBe("preseason");
-    expect(state.daysUntilStart).toBe(11);
-    expect(state.currentWeek).toBeNull();
-    expect(state.nextWeek).toBe(1);
+    expect(state).toMatchObject({
+      phase: "preseason",
+      daysUntilStart: 11,
+      daysUntilGame: 11,
+      currentWeek: null,
+      nextWeek: 1,
+    });
+    expect(getSeasonState(at("2026-12-14"), START).phase).toBe("preseason");
   });
 
-  it("starts week 1 on the start date and moves on every 7 days", () => {
+  it("ends each week on its game day", () => {
+    // Week 1 is just its game day, the first game.
     expect(getSeasonState(at("2026-12-15"), START)).toMatchObject({
       phase: "season",
       currentWeek: 1,
+      daysUntilGame: 0,
     });
-    expect(getSeasonState(at("2026-12-21"), START).currentWeek).toBe(1);
-    expect(getSeasonState(at("2026-12-22"), START).currentWeek).toBe(2);
+    // Week 2 runs from the Wednesday after to the next game day.
+    expect(getSeasonState(at("2026-12-16"), START)).toMatchObject({
+      currentWeek: 2,
+      daysUntilGame: 6,
+    });
+    expect(getSeasonState(at("2026-12-22"), START)).toMatchObject({
+      currentWeek: 2,
+      daysUntilGame: 0,
+    });
+    expect(getSeasonState(at("2026-12-22"), START).gameDate.getDate()).toBe(22);
+    expect(getSeasonState(at("2026-12-23"), START).currentWeek).toBe(3);
   });
 
-  it("finishes after week 10", () => {
-    expect(getSeasonState(at("2027-02-22"), START).currentWeek).toBe(10);
-    expect(getSeasonState(at("2027-02-23"), START)).toMatchObject({
+  it("finishes the day after the last game", () => {
+    // Week 10's game is on 16 February 2027.
+    expect(getSeasonState(at("2027-02-10"), START).currentWeek).toBe(10);
+    expect(getSeasonState(at("2027-02-16"), START)).toMatchObject({
+      currentWeek: 10,
+      daysUntilGame: 0,
+    });
+    expect(getSeasonState(at("2027-02-17"), START)).toMatchObject({
       phase: "complete",
       currentWeek: null,
     });
+  });
+});
+
+describe("weeks played", () => {
+  const played = (iso) => getPlayedWeekCount(getSeasonState(at(iso), START));
+
+  it("counts a week once its game day comes", () => {
+    expect(played("2026-12-10")).toBe(0);
+    expect(played("2026-12-15")).toBe(1);
+    expect(played("2026-12-21")).toBe(1);
+    expect(played("2026-12-22")).toBe(2);
+    expect(played("2027-02-16")).toBe(10);
+    expect(played("2027-03-01")).toBe(10);
+  });
+
+  it("knows game day", () => {
+    expect(isGameDay(getSeasonState(at("2026-12-22"), START))).toBe(true);
+    expect(isGameDay(getSeasonState(at("2026-12-23"), START))).toBe(false);
+    expect(isGameDay(getSeasonState(at("2026-12-01"), START))).toBe(false);
   });
 });
 
@@ -70,9 +111,14 @@ describe("getActiveWeek", () => {
 describe("getSeasonLabel", () => {
   it("describes each phase", () => {
     expect(getSeasonLabel({ phase: "preseason", daysUntilStart: 4 })).toBe(
-      "Pre-season · Week 1 in 4 days",
+      "Pre-season · First game in 4 days",
     );
-    expect(getSeasonLabel({ phase: "season", currentWeek: 2 })).toBe("Week 2 / 10");
+    expect(getSeasonLabel({ phase: "season", currentWeek: 2, daysUntilGame: 1 })).toBe(
+      "Week 2 / 10 · game tomorrow",
+    );
+    expect(getSeasonLabel({ phase: "season", currentWeek: 2, daysUntilGame: 0 })).toBe(
+      "Week 2 / 10 · game day",
+    );
     expect(getSeasonLabel({ phase: "complete" })).toBe("Season complete");
   });
 });

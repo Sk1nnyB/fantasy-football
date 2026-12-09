@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  pickFormationFor,
   applyLineupOrder,
   getPitchRows,
   resolveFormation,
@@ -56,5 +57,23 @@ describe("formations", () => {
   it("groups starters into pitch rows", () => {
     const five = ["1", "2", "3", "4", "5"].map((id) => ({ id }));
     expect(getPitchRows(five, "1-3-1").map(ids)).toEqual([["1"], ["2", "3", "4"], ["5"]]);
+  });
+});
+
+describe("pickFormationFor", () => {
+  const at = (...positions) => positions.map((position, index) => ({ id: `p${index}`, position }));
+
+  it("fits the formation to the positions and orders keeper to forwards", () => {
+    const { formation, order } = pickFormationFor(at("FWD", "DEF", "GK", "FWD", "MID"));
+    expect(formation).toBe("1-1-1-2");
+    expect(order.map((player) => player.position)).toEqual(["GK", "DEF", "MID", "FWD", "FWD"]);
+    expect(pickFormationFor(at("GK", "DEF", "DEF", "FWD", "FWD")).formation).toBe("1-2-2");
+    expect(pickFormationFor(at("GK", "DEF", "MID", "MID", "FWD")).formation).toBe("1-1-2-1");
+  });
+
+  it("does its best without a keeper", () => {
+    // Three midfielders fill the 1-3-1's middle row.
+    expect(pickFormationFor(at("MID", "MID", "MID", "MID", "MID")).formation).toBe("1-3-1");
+    expect(pickFormationFor(at("FWD", "MID", "DEF", "MID", "FWD")).formation).toBe("1-1-1-2");
   });
 });

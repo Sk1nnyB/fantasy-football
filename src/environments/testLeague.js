@@ -4,8 +4,8 @@ import { DEFAULT_FORMATION } from "../constants/formations";
 import { BENCH_BOOST, TRIPLE_CAPTAIN } from "../constants/stratagems";
 
 /**
- * The test group: a made-up league stuck on week 4 forever, with points for
- * weeks 1–4, transfers, captains, stratagems, a past season and a test
+ * The test group: a made-up league stuck after week 4's game forever (week 5
+ * in progress), with points for weeks 1–4, transfers, captains, stratagems, a past season and a test
  * manager who has already earned some honours. Nothing here touches Firebase.
  * testLeague.test.js checks the story below stays true when the rules change.
  *
@@ -13,6 +13,7 @@ import { BENCH_BOOST, TRIPLE_CAPTAIN } from "../constants/stratagems";
  * - won "Season 0", so the cabinet has a gold trophy;
  * - 4th after week 2, then two weekly wins in a row take her to the top;
  * - played Bench Boost in week 2, so her next one costs £5m;
+ * - changed formation every week, so "Your team" shows each one;
  * - swapped Jude Ellis for Eli Bennett in week 2, who has since risen in value.
  */
 
@@ -21,7 +22,8 @@ export const TEST_GROUP = {
   id: "test",
   name: "Test Group",
   seasonStartDate: "2026-12-15T00:00:00",
-  frozenWeek: 4,
+  // Week 5 in progress: weeks 1–4 have been played.
+  frozenWeek: 5,
 };
 
 /** @type {import('../domain/groups').League} */
@@ -61,7 +63,7 @@ const POINTS = {
 };
 
 /** Value changes (£m) week to week, weeks 2–4; week 4's value is the seed value. */
-const VALUE_STEPS = { p4: [0.6, 0.6, 0.5], p5: [0.2, 0.4, 0.3], p14: [0.3, 0.2, -0.4] };
+const VALUE_STEPS = { p4: [0.4, 0.5, 1.2], p5: [0.2, 0.4, 0.3], p14: [0.3, 0.2, -0.4] };
 
 const round1 = (value) => Math.round(value * 10) / 10;
 
@@ -95,13 +97,13 @@ const MANAGERS = [
     name: TEST_USER.displayName,
     club: "Test Town FC",
     role: "admin",
-    bought: { 1: ["p1", "p2", "p5", "p8", "p9", "p6", "p11"], 2: ["p4"] },
-    sold: { p6: 2 },
+    bought: { 1: ["p1", "p2", "p5", "p8", "p9", "p6", "p11"], 3: ["p4"] },
+    sold: { p6: 3 },
     picks: {
-      1: [["p1", "p2", "p5", "p8", "p9", "p6", "p11"], "p9"],
-      2: [["p1", "p2", "p5", "p8", "p9", "p6", "p11"], "p9"],
-      3: [["p1", "p2", "p5", "p8", "p9", "p4", "p11"], "p5"],
-      4: [["p1", "p2", "p5", "p8", "p9", "p4", "p11"], "p5"],
+      1: [["p1", "p2", "p5", "p8", "p9", "p6", "p11"], "p9", "1-1-2-1"],
+      2: [["p1", "p2", "p5", "p8", "p9", "p6", "p11"], "p9", "1-1-1-2"],
+      3: [["p1", "p2", "p5", "p8", "p9", "p4", "p11"], "p5", "1-3-1"],
+      4: [["p1", "p2", "p5", "p8", "p9", "p4", "p11"], "p5", "1-2-1-1"],
     },
     stratagems: { 2: BENCH_BOOST },
     pastRank: 1,
@@ -111,7 +113,7 @@ const MANAGERS = [
     name: "Jamie",
     club: "Riverside Rovers",
     bought: { 1: ["p13", "p14", "p15", "p10", "p7", "p16", "p3"] },
-    picks: { 1: [["p13", "p14", "p15", "p10", "p7", "p16", "p3"], "p15"] },
+    picks: { 1: [["p13", "p14", "p15", "p10", "p7", "p16", "p3"], "p15", "1-2-2"] },
     pastRank: 2,
   },
   {
@@ -181,12 +183,12 @@ function buildManager(story, players) {
       .map(([id, [{ acquiredWeek, purchasePrice }]]) => [id, { acquiredWeek, purchasePrice }]),
   );
   const weeklyPicks = Object.fromEntries(
-    Object.entries(story.picks).map(([week, [lineupOrder, captainId]]) => [
+    Object.entries(story.picks).map(([week, [lineupOrder, captainId, formation]]) => [
       week,
-      { lineupOrder, captainId },
+      { lineupOrder, captainId, formation: formation ?? DEFAULT_FORMATION },
     ]),
   );
-  const [lineupOrder, captainId] = Object.values(story.picks).at(-1);
+  const [lineupOrder, captainId, formation = DEFAULT_FORMATION] = Object.values(story.picks).at(-1);
   const stratagems = story.stratagems ?? {};
   const stratagemUses = {};
   for (const id of Object.values(stratagems)) stratagemUses[id] = (stratagemUses[id] ?? 0) + 1;
@@ -204,7 +206,7 @@ function buildManager(story, players) {
     weeklyPicks,
     stratagems,
     stratagemUses,
-    formation: DEFAULT_FORMATION,
+    formation,
     seasonHistory: story.pastRank ? { [PAST_SEASON]: pastSeasonRecord(story, story.pastRank) } : {},
   };
 }

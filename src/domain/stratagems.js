@@ -1,4 +1,4 @@
-import { SEASON_LENGTH_WEEKS, STARTING_BUDGET } from "../constants/league";
+import { STARTING_BUDGET } from "../constants/league";
 import { STRATAGEM_PRICE, STRATAGEMS, UNLIMITED_TRANSFERS } from "../constants/stratagems";
 
 /** @typedef {import('../types/league').Manager} Manager */
@@ -12,16 +12,15 @@ export class StratagemError extends Error {
 }
 
 /**
- * The week that picks made now are scored in. Points for week N are entered
- * on the Tuesday that starts it, so anything chosen during week N counts from
- * week N + 1; pre-season choices count for week 1. Null once nothing is left
- * to play for.
+ * The week that picks made now are scored in: the week in progress, whose
+ * game ends it (choices are locked on game day itself). Pre-season choices
+ * count for week 1. Null once the season is over.
  * @param {Pick<MarketStatus, 'phase' | 'currentWeek'>} status
  */
 export function getPickWeek(status) {
   if (status.phase === "preseason") return 1;
   if (status.phase !== "season" || !status.currentWeek) return null;
-  return status.currentWeek < SEASON_LENGTH_WEEKS ? status.currentWeek + 1 : null;
+  return status.currentWeek;
 }
 
 /** What playing a stratagem costs: free the first time each season, then £5m. */

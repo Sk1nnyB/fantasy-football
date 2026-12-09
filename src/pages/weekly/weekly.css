@@ -309,3 +309,185 @@ button.headline-card:hover {
     padding: 8px 12px;
   }
 }
+
+/* Team of the week: dream team beside the best real team. */
+.totw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.totw-card {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+.totw-head {
+  display: flex;
+  align-items: center;
+  /* Room for a two-line detail, so side-by-side pitches line up. */
+  min-height: 86px;
+  gap: 10px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: light-dark(#f4f8e6, #22261b);
+}
+.totw-icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--acid);
+}
+.totw-title {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.totw-title small {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+.totw-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.totw-title .totw-detail {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.totw-cost {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: light-dark(#fff, #1e1e1e);
+  font-size: 11px;
+}
+.totw-cost span {
+  color: var(--muted);
+}
+.totw-pitch {
+  margin-top: 0;
+  height: 340px;
+  padding: 16px 8px;
+  border-width: 4px;
+}
+.totw-pitch .center-circle {
+  width: 70px;
+  height: 70px;
+  top: calc(50% - 35px);
+  left: calc(50% - 35px);
+}
+.totw-pitch .pitch-row {
+  min-height: 60px;
+}
+.totw-formation {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  color: #ffffff60;
+  font: 700 10px var(--font-display);
+  letter-spacing: 1px;
+}
+.totw-player,
+.totw-bench-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 58px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: white;
+  text-shadow: 0 1px 3px #17442e90;
+}
+.totw-player.faded,
+.totw-bench-player.faded {
+  opacity: 0.5;
+}
+.totw-player-name {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.totw-player-points {
+  font-size: 10px;
+  color: #d6ead9;
+}
+.totw-player-points i {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: var(--acid);
+  color: var(--green-deep);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 9px;
+  text-shadow: none;
+}
+.totw-bench {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  background: light-dark(#f8f9f5, #191917);
+}
+.totw-bench > span {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+.totw-bench-player {
+  color: var(--ink);
+  text-shadow: none;
+}
+.totw-bench-player .totw-player-points {
+  color: var(--muted);
+}
+.totw-also {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Your team: the pitch beside the breakdown. */
+.weekly-squad-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.weekly-squad-pitch .totw-cost {
+  border-bottom: 0;
+}
+
+@media (max-width: 420px) {
+  .totw-pitch {
+    height: 310px;
+  }
+  .totw-player {
+    min-width: 50px;
+  }
+}

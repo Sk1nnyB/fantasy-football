@@ -7,7 +7,11 @@ export interface MarketStatus {
   currentWeek: number | null;
   nextWeek: number | null;
   daysUntilStart: number;
+  /** Week 1's game day. */
   startDate: Date;
+  /** The current week's game day (null once the season is over). */
+  gameDate: Date | null;
+  daysUntilGame: number | null;
   locked: boolean;
   canTrade: boolean;
 }
@@ -57,11 +61,13 @@ export type StratagemId = "triple-captain" | "unlimited-transfers" | "bench-boos
 export interface WeekPicks {
   lineupOrder: string[];
   captainId: string | null;
+  formation?: string;
 }
 
 export interface Acquisition {
   acquiredWeek: number;
   purchasePrice: number;
+  /** The week they were sold in (0 in pre-season); they don't score in it. */
   soldWeek?: number | null;
 }
 

@@ -185,7 +185,12 @@ describe("planSwap", () => {
     const manager = makeManager(SEVEN, { budget: 10, captainId: "a" });
     const changes = planSwap(swapArgs(manager, 3, { pickWeek: 4 })).managerChanges;
     expect(changes.captainId).toBeNull();
-    expect(changes.weeklyPicks[4]).toEqual({ lineupOrder: changes.lineupOrder, captainId: null });
+    expect(changes.weeklyPicks[4]).toEqual({
+      lineupOrder: changes.lineupOrder,
+      captainId: null,
+      formation: "1-1-2-1",
+    });
+    expect(changes).not.toHaveProperty("formation");
     const kept = planSwap(swapArgs({ ...manager, captainId: "b" }, 3, { pickWeek: 4 }));
     expect(kept.managerChanges.weeklyPicks[4].captainId).toBe("b");
     expect(planSwap(swapArgs(manager, 3)).managerChanges).not.toHaveProperty("weeklyPicks");

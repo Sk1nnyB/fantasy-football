@@ -1,4 +1,4 @@
-import { getMarketStatus } from "./season";
+import { getMarketStatus, isMarketClosed } from "./season";
 
 /**
  * A group owns a player pool (the market), the rules and the season calendar.
@@ -10,7 +10,8 @@ import { getMarketStatus } from "./season";
  * @property {string} id
  * @property {string} name
  * @property {string} seasonStartDate  Local ISO date the season's week 1 starts.
- * @property {number | null} [frozenWeek]  Keep the calendar on this week forever (test groups).
+ * @property {number | null} [frozenWeek]  Keep this week in progress forever, every game before
+ *   it played (test groups).
  *
  * @typedef {object} League
  * @property {string} id
@@ -19,49 +20,40 @@ import { getMarketStatus } from "./season";
  * @property {string[] | null} managerUids  Members; null means every manager in the group.
  */
 
-const DAY_MS = 86_400_000;
-const TUESDAY = 2;
-
-/** `date` as a local "YYYY-MM-DDT00:00:00" string, the format of SEASON_START_DATE. */
-function toLocalStartString(date) {
-  const pad = (value) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T00:00:00`;
-}
-
 /**
- * The start date that puts `now` in `week`: weeks run Tuesday to Monday, so
- * it's the Tuesday on or before today, moved back `week - 1` weeks.
- * @param {number} week
- * @param {Date} [now]
+ * The date a frozen group is kept at: midday on the Wednesday after game
+ * `frozenWeek - 1`, so week `frozenWeek` is in progress and every game
+ * before it has been played. It never reaches game day, so no more weeks
+ * count as played.
+ * @param {Group} group
  */
-export function startDateForWeek(week, now = new Date()) {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
-  const sinceTuesday = (today.getDay() - TUESDAY + 7) % 7;
-  const start = new Date(today.getTime() - (sinceTuesday + 7 * (week - 1)) * DAY_MS);
-  return toLocalStartString(start);
-}
-
-/** The group's season start date, slid along for a frozen group so `now` stays in its week. */
-export function getGroupStartDate(group, now = new Date()) {
-  return group.frozenWeek ? startDateForWeek(group.frozenWeek, now) : group.seasonStartDate;
+export function getFrozenDate(group) {
+  const start = new Date(group.seasonStartDate);
+  return new Date(
+    start.getFullYear(),
+    start.getMonth(),
+    start.getDate() + 7 * (Number(group.frozenWeek) - 2) + 1,
+    12,
+  );
 }
 
 /**
- * The market status for a group at `now`. `lockOverride` forces the Tuesday
- * lock on (true) or off (false), so a test group can try both.
+ * The market status for a group at `now`. A frozen group stays on its week
+ * (see getFrozenDate), but still locks on real Tuesdays. `lockOverride`
+ * forces the lock on (true) or off (false), so a test group can try both.
  * @param {Group} group
  * @param {Date} [now]
  * @param {boolean | null} [lockOverride]
  * @returns {import('../types/league').MarketStatus}
  */
 export function getGroupMarketStatus(group, now = new Date(), lockOverride = null) {
-  const status = getMarketStatus(now, getGroupStartDate(group, now));
-  if (lockOverride == null) return status;
-  return {
-    ...status,
-    locked: lockOverride,
-    canTrade: !lockOverride && status.phase !== "complete",
-  };
+  if (!group.frozenWeek && lockOverride == null) return getMarketStatus(now, group.seasonStartDate);
+  const status = getMarketStatus(
+    group.frozenWeek ? getFrozenDate(group) : now,
+    group.seasonStartDate,
+  );
+  const locked = lockOverride ?? isMarketClosed(now);
+  return { ...status, locked, canTrade: !locked && status.phase !== "complete" };
 }
 
 /**

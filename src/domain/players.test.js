@@ -147,7 +147,7 @@ describe("captained by", () => {
       captainId: "a",
       playerHistory: {
         ...makeManager(SEVEN).playerHistory,
-        a: [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 1 }],
+        a: [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 2 }],
       },
     }),
   ];

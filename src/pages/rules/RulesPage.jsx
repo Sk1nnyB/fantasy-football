@@ -10,7 +10,7 @@ export default function RulesPage() {
     [
       "02",
       "Seasons last for 10 weeks",
-      "Pre-season lasts for one week, starting from the first Tuesday of the season, and the season ends on the tenth Tuesday. Points are entered for each player each Tuesday.",
+      "Each week ends with its game on a Tuesday, when points are entered. Week 1 is the first game; every week after runs Wednesday to the next game. The season ends with the tenth game. Before the first game is pre-season, with unlimited transfers. Managers on the same points share a place in the table.",
     ],
     [
       "03",
@@ -49,8 +49,8 @@ export default function RulesPage() {
     ],
     [
       "10",
-      "Picks lock in for the next points day",
-      "Points are entered on Tuesdays. Line-up, captain and stratagem choices made during a week count for the next Tuesday's points; pre-season choices count for week 1.",
+      "Picks lock in for the next game",
+      "Line-up, captain and stratagem choices count for the week's game, the coming Tuesday; pre-season choices count for week 1. On the Tuesday itself everything is locked while points go in. Leading the table, climbing it and the record score only count towards achievements from week 3.",
     ],
     [
       "11",

@@ -1,7 +1,7 @@
 import { SEASON_LENGTH_WEEKS, SQUAD_SIZE, STARTING_BUDGET } from "../../../constants/league";
 import { formatPlayerValue } from "../../../domain/format";
 
-/** Squad value, budget, squad size and this week's points. */
+/** Squad value, budget, squad size and your points in the latest game (`week`). */
 export default function StatStrip({ teamValue, budget, squadSize, week, weeklyPoints }) {
   const incomplete = squadSize < SQUAD_SIZE;
   return (
@@ -29,9 +29,11 @@ export default function StatStrip({ teamValue, budget, squadSize, week, weeklyPo
         </small>
       </div>
       <div className="stat-block stat-deadline">
-        <span className="stat-label">{week ? `WEEK ${week} POINTS` : "WEEK 1 POINTS"}</span>
+        <span className="stat-label">{week ? `WEEK ${week} POINTS` : "POINTS"}</span>
         <strong>{weeklyPoints}</strong>
-        <small>{week ? `of ${SEASON_LENGTH_WEEKS} weeks` : "Season starts in two weeks"}</small>
+        <small>
+          {week ? `Latest game · ${week} of ${SEASON_LENGTH_WEEKS}` : "No games played yet"}
+        </small>
       </div>
     </div>
   );

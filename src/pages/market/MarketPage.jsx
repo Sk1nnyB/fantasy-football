@@ -104,9 +104,9 @@ export default function MarketPage({
       </div>
       {marketStatus.phase === "preseason" && (
         <div className="market-notice">
-          Pre-season is open. Week 1 begins on{" "}
-          {marketStatus.startDate.toLocaleDateString(undefined, { month: "long", day: "numeric" })};
-          players bought now start scoring from Week 1.
+          Pre-season is open: make as many transfers as you like until the first game on{" "}
+          {marketStatus.startDate.toLocaleDateString(undefined, { month: "long", day: "numeric" })}.
+          After that it&apos;s one swap a week.
         </div>
       )}
       {unlimitedTransfers && marketStatus.canTrade && (

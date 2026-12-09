@@ -108,97 +108,6 @@
   margin: 5px 0 0;
   font: 600 25px/1 var(--font-display);
 }
-.pitch {
-  margin-top: 12px;
-  height: 455px;
-  position: relative;
-  overflow: hidden;
-  background-color: #347450;
-  background-image:
-    repeating-linear-gradient(0deg, #ffffff06 0, #ffffff06 1px, transparent 1px, transparent 39px),
-    repeating-linear-gradient(90deg, #ffffff09 0, #ffffff09 1px, transparent 1px, transparent 61px),
-    linear-gradient(90deg, #2c6945, #3f8559 48%, #36734b);
-  border: 5px solid light-dark(#e8eee7, #3f423e);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-around;
-  padding: 20px 12px;
-  isolation: isolate;
-}
-.pitch:before,
-.pitch:after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  background: #ffffff08;
-  inset: 0 0 auto;
-  height: 50%;
-}
-.pitch:after {
-  top: 50%;
-  background: #00000006;
-}
-.pitch-lines {
-  position: absolute;
-  inset: 9px;
-  border: 1px solid #ffffff80;
-  pointer-events: none;
-}
-.halfway-line {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  border-top: 1px solid #ffffff80;
-}
-.center-circle {
-  position: absolute;
-  width: 94px;
-  height: 94px;
-  border: 1px solid #ffffff80;
-  border-radius: 50%;
-  top: calc(50% - 47px);
-  left: calc(50% - 47px);
-}
-.penalty-box {
-  position: absolute;
-  left: 50%;
-  width: 43%;
-  height: 14%;
-  transform: translateX(-50%);
-  border: 1px solid #ffffff80;
-}
-.penalty-top {
-  top: 0;
-  border-top: 0;
-}
-.penalty-bottom {
-  bottom: 0;
-  border-bottom: 0;
-}
-.goal {
-  position: absolute;
-  left: 50%;
-  width: 19%;
-  height: 3%;
-  transform: translateX(-50%);
-  border: 1px solid #ffffff90;
-}
-.goal-top {
-  top: 0;
-  border-top: 0;
-}
-.goal-bottom {
-  bottom: 0;
-  border-bottom: 0;
-}
-.pitch-row {
-  z-index: 1;
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  min-height: 73px;
-}
 .pitch-player {
   display: flex;
   flex-direction: column;
@@ -207,32 +116,6 @@
   min-width: 61px;
   cursor: grab;
   text-shadow: 0 1px 3px #17442e70;
-}
-.shirt {
-  width: 34px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  position: relative;
-  clip-path: polygon(
-    24% 0,
-    38% 10%,
-    62% 10%,
-    76% 0,
-    100% 17%,
-    88% 39%,
-    78% 32%,
-    78% 100%,
-    22% 100%,
-    22% 32%,
-    12% 39%,
-    0 17%
-  );
-  font: 700 10px var(--font-display);
-  filter: drop-shadow(0 2px 2px #153d2a50);
-}
-.shirt b {
-  margin-top: 4px;
 }
 .pitch-player-name {
   font-size: 9px;

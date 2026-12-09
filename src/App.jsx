@@ -24,7 +24,7 @@ import { TRIPLE_CAPTAIN } from "./constants/stratagems";
 import { isSeasonArchived } from "./domain/seasonArchive";
 import useNotice from "./hooks/useNotice";
 import useTheme from "./hooks/useTheme";
-import { getActiveWeek } from "./domain/season";
+import { getPlayedWeekCount } from "./domain/season";
 import { getGroupMarketStatus } from "./domain/groups";
 import { IS_TEST_ENVIRONMENT } from "./constants/environment";
 import {
@@ -37,7 +37,6 @@ import {
 import TestEnvironmentBanner from "./components/TestEnvironmentBanner";
 import { getMarketPlayers, getOwnedPlayers, getSquadValue, searchPlayers } from "./domain/players";
 import { getManagerTotalPoints, getManagerWeekPoints } from "./domain/scoring";
-import { getPlayedWeekCount } from "./domain/weekly";
 import { getRankMovement } from "./domain/standings";
 import { getHonours } from "./domain/achievements";
 import { getNotifications } from "./domain/notifications";
@@ -72,7 +71,6 @@ export default function App() {
   if (demoMode && !user && !profile) setProfile(buildLocalProfile({ players, managers }));
 
   const marketStatus = getGroupMarketStatus(ACTIVE_GROUP, new Date(), lockOverride);
-  const activeWeek = getActiveWeek(marketStatus);
   const effectiveUser = user || (demoMode ? LOCAL_USER : null);
   const displayName =
     profile?.name || effectiveUser?.displayName || effectiveUser?.email?.split("@")[0] || "Manager";
@@ -80,9 +78,13 @@ export default function App() {
   const budget = profile?.budget ?? STARTING_BUDGET;
   const owned = getOwnedPlayers(players, effectiveUser?.uid, profile?.squad);
   const marketPlayers = getMarketPlayers(players, effectiveUser?.uid, profile?.squad);
-  const weeklyPoints = getManagerWeekPoints(players, profile || {}, activeWeek);
   const pickWeek = getPickWeek(marketStatus);
   const playedWeeks = getPlayedWeekCount(marketStatus);
+  // Your points in the latest week whose game has been played.
+  const weeklyPoints = getManagerWeekPoints(players, profile || {}, playedWeeks);
+  // Admins enter points for the week just played (on its game day), and can
+  // still correct it until the next game; before any game, week 1's prices.
+  const adminWeek = Math.max(1, playedWeeks);
   const seasonComplete = marketStatus.phase === "complete";
   // Your own entry uses your live profile, so your squad and its history are
   // current (and present at all in demo mode).
@@ -266,7 +268,8 @@ export default function App() {
         {IS_TEST_ENVIRONMENT && (
           <TestEnvironmentBanner
             groupName={ACTIVE_GROUP.name}
-            week={marketStatus.currentWeek}
+            currentWeek={marketStatus.currentWeek}
+            playedWeeks={playedWeeks}
             locked={marketStatus.locked}
             onToggleLock={() => setLockOverride(!marketStatus.locked)}
             onReset={resetTestData}
@@ -295,6 +298,7 @@ export default function App() {
               honours={myHonours}
               budget={budget}
               week={marketStatus.currentWeek}
+              pointsWeek={playedWeeks}
               seasonStatus={marketStatus}
               weeklyPoints={weeklyPoints}
               displayName={displayName}
@@ -302,7 +306,7 @@ export default function App() {
               setPage={changePage}
               formation={profile?.formation}
               lineupOrder={profile?.lineupOrder}
-              onFormationChange={(formation) => updateManagerProfile({ formation })}
+              onFormationChange={(formation) => savePicks({ formation })}
               onLineupChange={(lineupOrder) => savePicks({ lineupOrder })}
               onSelectPlayer={setSelectedPlayer}
               captainId={profile?.captainId ?? null}
@@ -362,7 +366,7 @@ export default function App() {
               onRemove={removePlayer}
               onUpdateWeek={updatePlayerForWeek}
               onUpdateFunFact={updateFunFact}
-              week={activeWeek}
+              week={adminWeek}
               endOfSeason={{
                 season: CURRENT_SEASON,
                 seasonComplete,

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildTestLeague, buildTestProfile, PAST_SEASON, TEST_GROUP, TEST_UID } from "./testLeague";
 import { getGroupMarketStatus } from "../domain/groups";
+import { getPlayedWeekCount } from "../domain/season";
 import { getPickWeek, getStratagemPrice } from "../domain/stratagems";
 import { getHonours } from "../domain/achievements";
-import { getManagerWeekPoints, getHeldPlayerIds } from "../domain/scoring";
+import { getManagerWeekPoints, getHeldPlayerIds, getWeekPicks } from "../domain/scoring";
 import { rankManagers, weeksUpTo } from "../domain/standings";
 import { BENCH_BOOST, TRIPLE_CAPTAIN } from "../constants/stratagems";
 import { SQUAD_SIZE } from "../constants/league";
@@ -12,9 +13,10 @@ const { players, managers } = buildTestLeague();
 const tess = managers.find((manager) => manager.uid === TEST_UID);
 
 describe("the test league", () => {
-  it("is always on week 4, with picks going into week 5", () => {
+  it("always has weeks 1–4 played, with picks going into week 5", () => {
     const status = getGroupMarketStatus(TEST_GROUP, new Date(2031, 6, 3, 18));
-    expect(status.currentWeek).toBe(4);
+    expect(getPlayedWeekCount(status)).toBe(4);
+    expect(status.currentWeek).toBe(5);
     expect(getPickWeek(status)).toBe(5);
   });
 
@@ -52,6 +54,12 @@ describe("the test league", () => {
       ]),
     );
     expect(earned).not.toContain("wooden-spoon");
+  });
+
+  it("gives Tess a different formation each week", () => {
+    const formations = [1, 2, 3, 4].map((week) => getWeekPicks(tess, week).formation);
+    expect(new Set(formations).size).toBe(4);
+    expect(tess.formation).toBe(formations[3]);
   });
 
   it("has stratagems both played and still free", () => {

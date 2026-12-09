@@ -10,6 +10,20 @@
  */
 export const SITE_UPDATES = [
   {
+    id: "weeks-end-on-game-day",
+    date: "2026-12-09",
+    title: "Weeks now end on game day",
+    body: "Each week now ends with its Tuesday game, so your line-up and captain count for the coming game. Transfers are unlimited until the first game, managers level on points share a place in the table, and the table achievements only count from week 3.",
+    page: "how",
+  },
+  {
+    id: "team-of-the-week",
+    date: "2026-12-09",
+    title: "Team of the week",
+    body: "The Weekly page now shows the dream team (the best five who played, top scorer as captain) beside the best real team that week, each on a pitch in its formation with what it cost.",
+    page: "weekly",
+  },
+  {
     id: "captain-percent-and-clear-all",
     date: "2026-12-09",
     title: "Captain % and Clear all",

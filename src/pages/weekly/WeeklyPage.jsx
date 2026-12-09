@@ -6,6 +6,7 @@ import {
   getSeasonOptions,
   getSeasonWeekCount,
   getWeekOptions,
+  getTeamOfTheWeek,
   getWeeklyOverview,
   pastSeasonPoints,
   WHOLE_SEASON,
@@ -57,6 +58,11 @@ export default function WeeklyPage({ players, managers, meKey, weekCount, onSele
     pointsFor: archived ? pastSeasonPoints(season) : undefined,
   });
   const showPlayers = source.hasPlayerScores;
+  // Needs player scores and squads, so not for seasons saved without them.
+  const team =
+    weeks.length > 0 && source.hasPlayerScores && source.hasSquads
+      ? getTeamOfTheWeek({ managers: source.managers, players: source.players, weeks })
+      : null;
   const showSquad = source.hasPlayerScores && source.hasSquads;
   const scopeLabel = activeScope === WHOLE_SEASON ? season : `Week ${activeScope}`;
   const me = source.managers.find((manager) => (manager.uid || manager.name) === meKey);
@@ -118,6 +124,8 @@ export default function WeeklyPage({ players, managers, meKey, weekCount, onSele
                 meKey={meKey}
                 scopeLabel={scopeLabel}
                 hasPlayerScores={showPlayers}
+                team={team}
+                wholeSeason={activeScope === WHOLE_SEASON}
                 onSelectPlayer={onSelectPlayer}
               />
             )}

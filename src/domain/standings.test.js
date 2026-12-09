@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  byPlace,
+  getPlaces,
   buildTableColumns,
   defaultSortDirection,
   getRankMovement,
@@ -74,5 +76,22 @@ describe("ranking and movement", () => {
     ];
     expect(getRankMovement([climber, leader], pool, 2)).toEqual({ up: 1, down: -1 });
     expect(getRankMovement([climber, leader], pool, 1)).toEqual({});
+  });
+});
+
+describe("tied places", () => {
+  const table = [
+    { uid: "a", name: "Cal", points: 30 },
+    { uid: "b", name: "Ana", points: 40 },
+    { uid: "c", name: "Ben", points: 30 },
+    { uid: "d", name: "Dee", points: 10 },
+  ];
+
+  it("gives managers on the same points the same place", () => {
+    expect(Object.fromEntries(getPlaces(table))).toEqual({ b: 1, a: 2, c: 2, d: 4 });
+  });
+
+  it("lists the table by place, tied managers A–Z", () => {
+    expect(byPlace(table).map((manager) => manager.name)).toEqual(["Ana", "Ben", "Cal", "Dee"]);
   });
 });

@@ -1,0 +1,27 @@
+/* A player's shirt (PlayerShirt's default look). */
+.shirt {
+  width: 34px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  clip-path: polygon(
+    24% 0,
+    38% 10%,
+    62% 10%,
+    76% 0,
+    100% 17%,
+    88% 39%,
+    78% 32%,
+    78% 100%,
+    22% 100%,
+    22% 32%,
+    12% 39%,
+    0 17%
+  );
+  font: 700 10px var(--font-display);
+  filter: drop-shadow(0 2px 2px #153d2a50);
+}
+.shirt b {
+  margin-top: 4px;
+}

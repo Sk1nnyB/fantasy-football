@@ -15,14 +15,15 @@ const rules = readFileSync(resolve(process.cwd(), "firestore.rules"), "utf8").re
 );
 
 const DAY_MS = 86_400_000;
-const seasonStartDay = Number(rules.match(/dayNumber\(\) - (\d+)\)/)[1]);
+const seasonStartDay = Number(rules.match(/let days = dayNumber\(\) - (\d+);/)[1]);
 
 /** dayNumber(), transfersOpen() and seasonWeek() from the rules, in JavaScript. */
 const dayNumber = (date) => Math.floor(date.getTime() / DAY_MS);
 const rulesWeekday = (date) => (dayNumber(date) + 4) % 7;
 const rulesSeasonWeek = (date) => {
-  const week = Math.floor((dayNumber(date) - seasonStartDay) / 7) + 1;
-  return week >= 1 && week <= SEASON_LENGTH_WEEKS ? week : 0;
+  const days = dayNumber(date) - seasonStartDay;
+  const week = Math.ceil(days / 7) + 1;
+  return days >= 0 && week <= SEASON_LENGTH_WEEKS ? week : 0;
 };
 
 describe("firestore.rules", () => {
@@ -30,7 +31,7 @@ describe("firestore.rules", () => {
     expect(rules).toContain("math.floor(request.time.toMillis() / 86400000)");
     expect(rules).toContain("(dayNumber() + 4) % 7 != 2");
     expect(rules).toContain(
-      `math.floor((dayNumber() - ${seasonStartDay}) / 7.0) + 1;\n      return week >= 1 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
+      `let days = dayNumber() - ${seasonStartDay};\n      let week = math.ceil(days / 7.0) + 1;\n      return days >= 0 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
     );
   });
 
@@ -55,13 +56,8 @@ describe("firestore.rules", () => {
   });
 
   it("picks the same scoring week as the app", () => {
-    expect(rules).toContain(`return dayNumber() < ${seasonStartDay} ? 1`);
-    expect(rules).toContain(": (seasonWeek() > 0 && seasonWeek() < 10 ? seasonWeek() + 1 : 0);");
-    const rulesPickWeek = (date) => {
-      if (dayNumber(date) < seasonStartDay) return 1;
-      const week = rulesSeasonWeek(date);
-      return week > 0 && week < SEASON_LENGTH_WEEKS ? week + 1 : 0;
-    };
+    expect(rules).toContain(`return dayNumber() < ${seasonStartDay} ? 1 : seasonWeek();`);
+    const rulesPickWeek = (date) => (dayNumber(date) < seasonStartDay ? 1 : rulesSeasonWeek(date));
     for (let day = -10; day < 80; day += 1) {
       const date = new Date(Date.UTC(2026, 11, 15 + day, 12));
       const local = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
@@ -78,7 +74,9 @@ describe("firestore.rules", () => {
   });
 
   it("allows exactly the app's formations", () => {
-    const listed = rules.match(/data\.formation in \[([^\]]*)\]/)[1].match(/'([^']+)'/g);
+    const listed = rules
+      .match(/function formations\(\) \{\s*return \[([^\]]*)\]/)[1]
+      .match(/'([^']+)'/g);
     expect(listed.map((item) => item.slice(1, -1)).sort()).toEqual(Object.keys(FORMATIONS).sort());
   });
 

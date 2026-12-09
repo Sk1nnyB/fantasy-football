@@ -6,6 +6,7 @@ import { FORMATIONS } from "../../../constants/formations";
 import { formatPlayerName, formatPlayerValue } from "../../../domain/format";
 import { getPitchRows, resolveFormation, splitLineup } from "../../../domain/lineup";
 import PlayerShirt from "../../../components/PlayerShirt";
+import PitchMarkings from "../../../components/PitchMarkings";
 import Dropdown from "../../../components/Dropdown";
 import usePlayerDrag from "../hooks/usePlayerDrag";
 import useTapSwap from "../hooks/useTapSwap";
@@ -126,14 +127,7 @@ export default function PitchPanel({
         </div>
       </div>
       <div className="pitch">
-        <div className="pitch-lines">
-          <span className="halfway-line" />
-          <span className="center-circle" />
-          <span className="penalty-box penalty-top" />
-          <span className="penalty-box penalty-bottom" />
-          <span className="goal goal-top" />
-          <span className="goal goal-bottom" />
-        </div>
+        <PitchMarkings />
         {getPitchRows(starters, currentFormation).map((row, index) => (
           <div key={index} className="pitch-row">
             {row.map((player) => (

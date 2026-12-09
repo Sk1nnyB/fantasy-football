@@ -1,11 +1,10 @@
 import RankMovement from "../../../components/RankMovement";
-import { managerKey } from "../../../domain/standings";
+import { byPlace, getPlaces, managerKey } from "../../../domain/standings";
 
 /** The top three managers and how they moved, with a link to the full table. */
 export default function LeaguePreview({ managers, movement = {}, displayName, onShowTable }) {
-  const topThree = [...managers]
-    .sort((a, b) => Number(b.points || 0) - Number(a.points || 0))
-    .slice(0, 3);
+  const places = getPlaces(managers);
+  const topThree = byPlace(managers).slice(0, 3);
   return (
     <section className="rail-section table-preview">
       <div className="section-head rail-heading">
@@ -25,7 +24,7 @@ export default function LeaguePreview({ managers, movement = {}, displayName, on
         const isYou = manager.name === displayName;
         return (
           <div className={`mini-manager ${isYou ? "you" : ""}`} key={manager.uid || manager.name}>
-            <span className="rank">{String(index + 1).padStart(2, "0")}</span>
+            <span className="rank">{String(places.get(managerKey(manager))).padStart(2, "0")}</span>
             <span className={`manager-avatar color-${index}`}>
               {manager.name?.slice(0, 1) || "M"}
             </span>

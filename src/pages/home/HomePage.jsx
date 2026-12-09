@@ -18,6 +18,7 @@ export default function HomePage({
   teamValue,
   budget,
   week,
+  pointsWeek,
   seasonStatus,
   weeklyPoints,
   setPage,
@@ -62,12 +63,12 @@ export default function HomePage({
           <span>
             <strong>Pre-season is underway</strong>
             <small>
-              Week 1 begins{" "}
+              The first game is on{" "}
               {seasonStatus.startDate.toLocaleDateString(undefined, {
                 month: "long",
                 day: "numeric",
               })}
-              . Build your squad before kickoff.
+              . Transfers are unlimited until then, so build your squad before kickoff.
             </small>
           </span>
         </div>
@@ -76,7 +77,7 @@ export default function HomePage({
         teamValue={teamValue}
         budget={budget}
         squadSize={owned.length}
-        week={week}
+        week={pointsWeek}
         weeklyPoints={weeklyPoints}
       />
       <div className="home-grid">
@@ -92,7 +93,7 @@ export default function HomePage({
           captainMultiplier={captainMultiplier}
           onCaptainChange={onCaptainChange}
           pickWeek={pickWeek}
-          pointsWeek={week}
+          pointsWeek={pointsWeek}
         />
         <aside className="right-rail">
           <SeasonStatusPanel

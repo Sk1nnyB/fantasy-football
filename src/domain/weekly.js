@@ -1,5 +1,11 @@
-import { CURRENT_SEASON, SEASON_LENGTH_WEEKS } from "../constants/league";
-import { getHeldPlayerIds, getWeekBreakdown, playedInWeek } from "./scoring";
+import {
+  CURRENT_SEASON,
+  SEASON_LENGTH_WEEKS,
+  STARTER_COUNT,
+  SUBSTITUTE_COUNT,
+} from "../constants/league";
+import { getHeldPlayerIds, getWeekBreakdown, getWeekPicks, playedInWeek } from "./scoring";
+import { pickFormationFor } from "./lineup";
 import { managerKey, rankManagers, weeksUpTo } from "./standings";
 import { isSeasonArchived } from "./seasonArchive";
 
@@ -8,12 +14,6 @@ import { isSeasonArchived } from "./seasonArchive";
 
 /** The week drop-down's value for the whole season. */
 export const WHOLE_SEASON = "overall";
-
-/** How many weeks have results: up to the current week, or all of them once the season is over. */
-export function getPlayedWeekCount(status) {
-  if (status.phase === "complete") return SEASON_LENGTH_WEEKS;
-  return status.currentWeek ?? 0;
-}
 
 /** This season first, then any past seasons in managers' history, newest first. */
 export function getSeasonOptions(managers) {
@@ -192,4 +192,162 @@ export function getWeeklyOverview({ managers, players, weeks, meKey, pointsFor }
     bestPlayer: bestPlayer && { ...bestPlayer, others: othersOnSamePoints(played, bestPlayer) },
     worstPlayer: worstPlayer && { ...worstPlayer, others: othersOnSamePoints(played, worstPlayer) },
   };
+}
+
+/** A player's price in `week`, or today's if that week wasn't recorded. */
+function priceIn(player, week) {
+  return Number(player.valueHistory?.[week] ?? player.value ?? 0);
+}
+
+/** What a team's players cost in `week`, to one decimal place. */
+function teamCost(items, week) {
+  return Math.round(items.reduce((sum, item) => sum + priceIn(item.player, week), 0) * 10) / 10;
+}
+
+const ROLE_TAGS = { "sub-on": "On", "subbed-off": "Off", "bench-boost": "BB" };
+
+/**
+ * A manager's team on the pitch in the last of `weeks`, in the formation they
+ * had locked in for that week.
+ * For one week each player shows what counted (a benched or subbed-off
+ * player's own score shows faded); over a season, what they earned the
+ * manager in all those weeks, with anyone no longer in the team listed in
+ * `alsoScored`.
+ */
+export function getTeamPitch(manager, players, weeks, seasonRows = []) {
+  const single = weeks.length === 1;
+  const lastWeek = weeks.at(-1);
+  const byId = new Map(players.map((player) => [player.id, player]));
+  const earned = new Map(seasonRows.map((row) => [row.player.id, row.points]));
+  const items = getWeekBreakdown(players, manager, lastWeek)
+    .rows.filter((row) => byId.has(row.playerId))
+    .map((row) => {
+      const player = byId.get(row.playerId);
+      const unused = row.role === "bench" || row.role === "subbed-off";
+      return {
+        player,
+        shown: single ? (unused ? row.points : row.counted) : (earned.get(player.id) ?? null),
+        faded: single && unused,
+        captain: single && row.captain,
+        multiplier: row.multiplier,
+        tag: single ? (ROLE_TAGS[row.role] ?? null) : null,
+      };
+    });
+  const inTeam = new Set(items.map((item) => item.player.id));
+  return {
+    formation: getWeekPicks(manager, lastWeek).formation,
+    starters: items.slice(0, STARTER_COUNT),
+    bench: items.slice(STARTER_COUNT),
+    cost: teamCost(items, lastWeek),
+    alsoScored: single
+      ? []
+      : seasonRows.filter((row) => !inTeam.has(row.player.id) && (row.points ?? 0) > 0),
+  };
+}
+
+/** One week's dream team: the five top scorers who played (top one captain), two subs. */
+function weekDreamTeam(players, managers, week) {
+  const played = getPlayerRows(players, managers, [week]).filter((row) => (row.points ?? 0) > 0);
+  return played.slice(0, STARTER_COUNT + SUBSTITUTE_COUNT).map((row, index) => {
+    const starter = index < STARTER_COUNT;
+    const captain = index === 0;
+    return {
+      ...row,
+      role: starter ? "starter" : "bench",
+      captain,
+      counted: starter ? row.points * (captain ? 2 : 1) : 0,
+    };
+  });
+}
+
+/**
+ * The best possible team for `weeks` beside the best real one.
+ *
+ * For one week the dream team is the five top scorers who played, the top
+ * one captain on double points, with the next two as subs (who don't count).
+ * Over several weeks it's the best possible picks every week: the total adds
+ * up each week's dream team, and the rows are the players who earned the most
+ * in them (`dreamWeeks` times picked, `timesCaptain` as captain).
+ *
+ * The best real team is the top manager's squad as it scored (see
+ * getSquadForWeeks), each row also giving what the player `scored`, counted
+ * or not. Either is null when nobody scored.
+ *
+ * Each also has a `pitch`: the starters in pitch order for a `formation`
+ * (the dream team's fits its positions; the real team's is the manager's
+ * own), the bench, and what the seven `cost` in the last of `weeks`.
+ * @param {{ managers: Manager[], players: Player[], weeks: number[] }} args
+ */
+export function getTeamOfTheWeek({ managers, players, weeks }) {
+  let dream = null;
+  if (weeks.length === 1) {
+    const rows = weekDreamTeam(players, managers, weeks[0]);
+    if (rows.length) dream = { rows, total: rows.reduce((sum, row) => sum + row.counted, 0) };
+  } else {
+    const byPlayer = new Map();
+    let total = 0;
+    for (const week of weeks) {
+      for (const row of weekDreamTeam(players, managers, week)) {
+        total += row.counted;
+        if (row.counted === 0) continue;
+        const entry = byPlayer.get(row.player.id) || {
+          player: row.player,
+          managers: getPlayerRows([row.player], managers, weeks)[0].managers,
+          points: 0,
+          counted: 0,
+          dreamWeeks: 0,
+          timesCaptain: 0,
+        };
+        entry.counted += row.counted;
+        entry.points = entry.counted;
+        entry.dreamWeeks += 1;
+        if (row.captain) entry.timesCaptain += 1;
+        byPlayer.set(row.player.id, entry);
+      }
+    }
+    const rows = [...byPlayer.values()]
+      .sort(byPoints)
+      .slice(0, STARTER_COUNT + SUBSTITUTE_COUNT)
+      .map((row) => ({ ...row, role: "starter", captain: false }));
+    if (rows.length) dream = { rows, total };
+  }
+  const lastWeek = weeks.at(-1);
+  if (dream) {
+    const single = weeks.length === 1;
+    const items = dream.rows.map((row) => ({
+      player: row.player,
+      // A sub's own score shows faded: it didn't count.
+      shown: single && row.role === "bench" ? row.points : row.counted,
+      faded: single && row.role === "bench",
+      captain: row.captain,
+      multiplier: row.captain ? 2 : 1,
+      tag: null,
+    }));
+    const { formation, order } = pickFormationFor(
+      items.slice(0, STARTER_COUNT).map((item) => ({ ...item, position: item.player.position })),
+    );
+    dream.pitch = {
+      formation,
+      starters: order,
+      bench: items.slice(STARTER_COUNT),
+      cost: teamCost(items, lastWeek),
+    };
+  }
+
+  const table = rankManagers(managers, players, weeks);
+  const top = table[0];
+  let best = null;
+  if (top && top.points > 0) {
+    const squad = getSquadForWeeks(top.manager, players, weeks);
+    best = {
+      manager: top.manager,
+      points: top.points,
+      others: othersOnSamePoints(table, top),
+      ...squad,
+      // `scored` is what the player got, counted or not (a sub's points show faded).
+      rows: squad.rows.map((row) => ({ ...row, scored: getPlayerPoints(row.player, weeks) })),
+    };
+    best.pitch = getTeamPitch(top.manager, players, weeks, squad.rows);
+  }
+  return { dream, best };
 }

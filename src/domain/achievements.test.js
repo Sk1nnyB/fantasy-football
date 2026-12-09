@@ -33,23 +33,32 @@ describe("achievements", () => {
     );
   });
 
-  it("rewards weekly wins, streaks, leading and a full squad", () => {
+  it("rewards weekly wins, streaks and a full squad", () => {
+    // Ana led after weeks 1 and 2, but the table only counts from week 3.
     expect(earned(ana)).toEqual({
       "manager-of-the-week": 2,
       "back-to-back": 1,
-      "top-of-the-table": 1,
       "full-house": 1,
       "set-and-forget": 1,
     });
   });
 
-  it("rewards the record week, a climb and a good buy", () => {
+  it("rewards leading in week 3, the record week, a climb and a good buy", () => {
     expect(earned(ben)).toMatchObject({
       "manager-of-the-week": 1,
+      "top-of-the-table": 1,
       "record-breaker": 1,
       "on-the-up": 1,
       "shrewd-buy": 1,
     });
+  });
+
+  it("gives nothing for the table or the record after only two weeks", () => {
+    const twoWeeks = getHonours(ana, managers, players, { weekCount: 2, seasonComplete: false });
+    const count = (id) => twoWeeks.achievements.find((item) => item.id === id).count;
+    expect(count("top-of-the-table")).toBe(0);
+    expect(count("record-breaker")).toBe(0);
+    expect(count("manager-of-the-week")).toBe(2);
   });
 
   it("doesn't count a climb in the first week of movement", () => {

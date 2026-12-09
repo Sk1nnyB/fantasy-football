@@ -6,6 +6,8 @@ import {
   buildTableColumns,
   DEFAULT_CLUB,
   defaultSortDirection,
+  byPlace,
+  getPlaces,
   managerKey,
   sortStandings,
 } from "../../domain/standings";
@@ -50,7 +52,11 @@ export default function TablePage({ players, managers, week, seasonComplete, mov
     }
   };
 
-  const sorted = sortStandings(managers, players, { key: sortKey, direction: sortDir, weekCount });
+  const sorted =
+    sortKey === "points" && sortDir === "desc"
+      ? byPlace(managers)
+      : sortStandings(managers, players, { key: sortKey, direction: sortDir, weekCount });
+  const places = getPlaces(managers);
 
   return (
     <>
@@ -106,7 +112,7 @@ export default function TablePage({ players, managers, week, seasonComplete, mov
         </div>
         {sorted.map((manager, index) => (
           <div
-            className={`standing-row ${index === 0 ? "first-place" : ""}`}
+            className={`standing-row ${places.get(managerKey(manager)) === 1 && weekCount > 0 ? "first-place" : ""}`}
             key={manager.uid || manager.name}
             style={{ gridTemplateColumns: tableColumns, cursor: "pointer" }}
             role="button"
@@ -117,7 +123,7 @@ export default function TablePage({ players, managers, week, seasonComplete, mov
             }}
           >
             <span className="standing-rank">
-              {String(index + 1).padStart(2, "0")}
+              {String(places.get(managerKey(manager))).padStart(2, "0")}
               <RankMovement change={movement[managerKey(manager)]} />
             </span>
             <span className="standing-person">

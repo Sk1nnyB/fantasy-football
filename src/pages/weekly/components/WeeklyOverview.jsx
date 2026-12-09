@@ -1,5 +1,6 @@
 import { formatPlayerName } from "../../../domain/format";
 import { managerKey } from "../../../domain/standings";
+import TeamOfTheWeek from "./TeamOfTheWeek";
 
 const NA = "N/A";
 
@@ -49,6 +50,8 @@ export default function WeeklyOverview({
   meKey,
   scopeLabel,
   hasPlayerScores,
+  team = null,
+  wholeSeason = false,
   onSelectPlayer,
 }) {
   const { me, best, worst, bestPlayer, worstPlayer, managerCount } = overview;
@@ -100,6 +103,15 @@ export default function WeeklyOverview({
           onClick={worstPlayer ? () => onSelectPlayer(worstPlayer.player) : undefined}
         />
       </div>
+
+      {team && (
+        <TeamOfTheWeek
+          team={team}
+          scopeLabel={scopeLabel}
+          wholeSeason={wholeSeason}
+          onSelectPlayer={onSelectPlayer}
+        />
+      )}
 
       <h2 className="weekly-subhead">Table · {scopeLabel}</h2>
       <ol className="weekly-table">

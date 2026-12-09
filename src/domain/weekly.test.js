@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  getPlayedWeekCount,
   getPlayerPoints,
   getPlayerRows,
   getScopeWeeks,
   getSeasonOptions,
   getSeasonWeekCount,
   getSquadForWeeks,
+  getTeamOfTheWeek,
+  getTeamPitch,
   getWeekOptions,
   getWeeklyOverview,
   pastSeasonPoints,
@@ -28,12 +29,6 @@ const cal = makeManager(["b", "c", "d"], { uid: "cal", name: "Cal" });
 const managers = [ana, ben, cal];
 
 describe("weeks to show", () => {
-  it("counts weeks played so far, and all of them once the season is over", () => {
-    expect(getPlayedWeekCount({ phase: "preseason", currentWeek: null })).toBe(0);
-    expect(getPlayedWeekCount({ phase: "season", currentWeek: 4 })).toBe(4);
-    expect(getPlayedWeekCount({ phase: "complete", currentWeek: null })).toBe(10);
-  });
-
   it("offers the whole season and only weeks already played", () => {
     expect(getWeekOptions(2).map((option) => option.value)).toEqual([WHOLE_SEASON, "1", "2"]);
     expect(getWeekOptions(0)).toHaveLength(1);
@@ -100,7 +95,7 @@ describe("a manager's squad for a week", () => {
     const seller = makeManager(SEVEN, {
       playerHistory: {
         ...makeManager(SEVEN).playerHistory,
-        a: [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 1 }],
+        a: [{ acquiredWeek: 1, purchasePrice: 5, soldWeek: 2 }],
         x: [{ acquiredWeek: 2, purchasePrice: 5, soldWeek: null }],
       },
     });
@@ -130,5 +125,83 @@ describe("weekly overview", () => {
 
   it("is empty before any week is played", () => {
     expect(getWeeklyOverview({ managers, players, weeks: [], meKey: "ben" })).toBeNull();
+  });
+});
+
+describe("team of the week", () => {
+  it("picks the top five scorers, captains the best and lists two subs", () => {
+    const pool = SEVEN.map((id, index) => makePlayer(id, { weeklyPoints: { 1: index + 1 } }));
+    const { dream } = getTeamOfTheWeek({ managers, players: pool, weeks: [1] });
+    // g (7) is captain: 14 + 6 + 5 + 4 + 3; b and a are subs.
+    expect(dream.rows.map((row) => row.player.id)).toEqual(["g", "f", "e", "d", "c", "b", "a"]);
+    expect(dream.rows[0]).toMatchObject({ captain: true, counted: 14 });
+    expect(dream.rows.at(-1)).toMatchObject({ role: "bench", counted: 0 });
+    expect(dream.total).toBe(32);
+  });
+
+  it("lays both teams out on a pitch with what they cost that week", () => {
+    const pool = SEVEN.map((id, index) =>
+      makePlayer(id, {
+        position: ["GK", "DEF", "DEF", "MID", "FWD", "MID", "FWD"][index],
+        value: 9,
+        valueHistory: { 1: 4 + index },
+        weeklyPoints: { 1: index + 1 },
+      }),
+    );
+    const { dream, best } = getTeamOfTheWeek({ managers: [ana], players: pool, weeks: [1] });
+    // The five top scorers are g (FWD), f (MID), e (FWD), d (MID), c (DEF).
+    expect(dream.pitch.formation).toBe("1-1-1-2");
+    expect(dream.pitch.starters.map((item) => item.player.id)).toEqual(["c", "f", "d", "g", "e"]);
+    expect(dream.pitch.bench.map((item) => item.faded)).toEqual([true, true]);
+    // Week 1 prices: 4 + 5 + … + 10.
+    expect(dream.pitch.cost).toBe(49);
+    expect(best.pitch).toMatchObject({ formation: "1-1-2-1", cost: 49 });
+    expect(best.pitch.starters.map((item) => item.player.id)).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("adds up the best picks every week over a whole season", () => {
+    const { dream } = getTeamOfTheWeek({ managers, players, weeks: [1, 2] });
+    // Week 1: a captain (20) + b (1). Week 2: b captain (16) + a (2). No-shows are left out.
+    expect(dream.total).toBe(39);
+    expect(
+      dream.rows.map((row) => [row.player.id, row.points, row.dreamWeeks, row.timesCaptain]),
+    ).toEqual([
+      ["a", 22, 2, 1],
+      ["b", 17, 2, 1],
+    ]);
+  });
+
+  it("shows the best manager's team as it scored", () => {
+    const { best } = getTeamOfTheWeek({ managers, players, weeks: [1] });
+    expect(best.manager.name).toBe("Ana");
+    expect(best.points).toBe(11);
+    expect(best.rows).toHaveLength(7);
+    expect(best.others).toBe(0);
+    // Each row also carries what the player scored himself.
+    expect(best.rows.find((row) => row.player.id === "a").scored).toBe(10);
+  });
+
+  it("shows a team in the formation locked in for that week", () => {
+    const manager = {
+      ...ana,
+      formation: "1-2-2",
+      weeklyPicks: {
+        1: { lineupOrder: SEVEN, captainId: "a", formation: "1-3-1" },
+        2: { lineupOrder: SEVEN, captainId: "a", formation: "1-1-1-2" },
+      },
+    };
+    expect(getTeamPitch(manager, players, [1]).formation).toBe("1-3-1");
+    expect(getTeamPitch(manager, players, [2]).formation).toBe("1-1-1-2");
+    const week1 = getTeamPitch(manager, players, [1]);
+    expect(week1.starters[0]).toMatchObject({ captain: true, shown: 20 });
+    expect(week1.bench).toHaveLength(2);
+  });
+
+  it("is empty when nobody scored", () => {
+    const silent = players.map((player) => ({ ...player, weeklyPoints: {} }));
+    expect(getTeamOfTheWeek({ managers, players: silent, weeks: [1] })).toMatchObject({
+      dream: null,
+      best: null,
+    });
   });
 });
