@@ -276,3 +276,33 @@ describe("planSwap", () => {
     });
   });
 });
+
+describe("lastTransfer", () => {
+  // firestore.rules checks transfers against this instead of searching the squad.
+  it("names the player bought, sold, or swapped in and out", () => {
+    const buyer = makeManager(["a"], { budget: 20 });
+    const bought = makePlayer("x", { value: 8 });
+    expect(
+      planBuy({ manager: buyer, managerId: ME, player: bought, playerId: "x", acquiredWeek: 1 })
+        .managerChanges.lastTransfer,
+    ).toEqual({ inId: "x", outId: null });
+
+    const seller = makeManager(SEVEN);
+    const sold = makePlayer("c", { value: 5 });
+    expect(
+      planSell({ manager: seller, managerId: ME, player: sold, playerId: "c", soldWeek: 1 })
+        .managerChanges.lastTransfer,
+    ).toEqual({ inId: null, outId: "c" });
+
+    const swap = planSwap({
+      manager: makeManager(SEVEN, { budget: 10 }),
+      managerId: ME,
+      week: 3,
+      outgoing: makePlayer("a", { value: 5 }),
+      realOutgoingId: "a",
+      incoming: makePlayer("x", { value: 5 }),
+      incomingId: "x",
+    });
+    expect(swap.managerChanges.lastTransfer).toEqual({ inId: "x", outId: "a" });
+  });
+});

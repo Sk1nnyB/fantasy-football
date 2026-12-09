@@ -38,6 +38,17 @@ function picksAfter(manager, squad, lineupOrder, pickWeek) {
   return planPicks(manager, pickWeek, { lineupOrder, captainId });
 }
 
+/**
+ * Which player a transfer brought in and which it let go (null for none).
+ * Saved on the profile so firestore.rules can check the transfer without
+ * searching the squad, which costs too much in the rules language.
+ */
+function lastTransferOf(squad, nextSquad) {
+  const inId = Object.keys(nextSquad).find((id) => !squad[id]) ?? null;
+  const outId = Object.keys(squad).find((id) => !nextSquad[id]) ?? null;
+  return { inId, outId };
+}
+
 /** Close the latest acquisition of a player in a history (mutates `history`). */
 function markSold(history, playerId, soldWeek, fallbackAcquisition) {
   const acquisitions = [
@@ -66,6 +77,7 @@ export function planBuy({ manager, managerId, player, playerId, acquiredWeek }) 
     managerChanges: {
       budget: budget - price,
       squad: { ...squad, [playerId]: { acquiredWeek, purchasePrice: price } },
+      lastTransfer: { inId: playerId, outId: null },
       playerHistory: {
         ...history,
         [playerId]: [
@@ -99,6 +111,7 @@ export function planSell({ manager, managerId, player, playerId, soldWeek, pickW
     managerChanges: {
       budget,
       squad: nextSquad,
+      lastTransfer: { inId: null, outId: playerId },
       playerHistory,
       weeklyTransfer: null,
       ...picksAfter(
@@ -263,6 +276,7 @@ export function planSwap({
     managerChanges: {
       budget: nextBudget,
       squad: nextSquad,
+      lastTransfer: lastTransferOf(squad, nextSquad),
       playerHistory: nextHistory,
       ...(weeklyTransfer !== undefined && { weeklyTransfer }),
       ...picksAfter(manager, nextSquad, nextLineupOrder, pickWeek),

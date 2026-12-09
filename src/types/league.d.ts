@@ -83,6 +83,8 @@ export interface Manager {
   squad?: Record<string, Acquisition>;
   playerHistory?: Record<string, Acquisition[]>;
   seasonHistory?: Record<string, SeasonRecord>;
+  /** The players the latest transfer brought in and let go; checked by firestore.rules. */
+  lastTransfer?: { inId: string | null; outId: string | null };
   weeklyTransfer?: WeeklyTransfer;
   lineupOrder?: string[];
   captainId?: string | null;

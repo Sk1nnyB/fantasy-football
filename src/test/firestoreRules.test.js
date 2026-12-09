@@ -15,9 +15,9 @@ const rules = readFileSync(resolve(process.cwd(), "firestore.rules"), "utf8").re
 );
 
 const DAY_MS = 86_400_000;
-const seasonStartDay = Number(rules.match(/let days = dayNumber\(\) - (\d+);/)[1]);
+const seasonStartDay = Number(rules.match(/let days = day - (\d+);/)[1]);
 
-/** dayNumber(), transfersOpen() and seasonWeek() from the rules, in JavaScript. */
+/** dayNumber(), transfersOpen() and weekOn() from the rules, in JavaScript. */
 const dayNumber = (date) => Math.floor(date.getTime() / DAY_MS);
 const rulesWeekday = (date) => (dayNumber(date) + 4) % 7;
 const rulesSeasonWeek = (date) => {
@@ -31,7 +31,7 @@ describe("firestore.rules", () => {
     expect(rules).toContain("int(math.floor(request.time.toMillis() / 86400000))");
     expect(rules).toContain("(dayNumber() + 4) % 7 != 2");
     expect(rules).toContain(
-      `let days = dayNumber() - ${seasonStartDay};\n      let week = int(math.ceil(days / 7.0)) + 1;\n      return week >= 1 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
+      `let days = day - ${seasonStartDay};\n      let week = int(math.ceil(days / 7.0)) + 1;\n      return week >= 1 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
     );
   });
 
@@ -56,9 +56,8 @@ describe("firestore.rules", () => {
   });
 
   it("picks the same scoring week as the app", () => {
-    expect(rules).toContain(
-      `return seasonWeek() == 0 && dayNumber() < ${seasonStartDay} ? 1 : seasonWeek();`,
-    );
+    expect(rules).toContain(`'pick': week == 0 && day < ${seasonStartDay} ? 1 : week`);
+    expect(rules).toContain("'open': (day + 4) % 7 != 2,");
     const rulesPickWeek = (date) =>
       rulesSeasonWeek(date) === 0 && dayNumber(date) < seasonStartDay ? 1 : rulesSeasonWeek(date);
     for (let day = -10; day < 80; day += 1) {
@@ -91,7 +90,8 @@ describe("firestore.rules", () => {
   });
 
   it("limits transfers to one a week from week 2, as the app does", () => {
-    expect(rules).toContain("function weeklyLimit() {\n      return seasonWeek() > 1;");
+    expect(rules).toContain("clock.week > 1 && added.size() == 1 && removed.size() == 1");
+    expect(rules).toContain("(type != 'unlimited-transfers' || clock.week > 1)");
     for (let day = -10; day < 80; day += 1) {
       const date = new Date(Date.UTC(2026, 11, 15 + day, 12));
       const local = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
@@ -103,6 +103,20 @@ describe("firestore.rules", () => {
 
   it("keeps week numbers whole, so picks are keyed '1' and not '1.0'", () => {
     expect(rules).not.toMatch(/(?<!int\()math\.(floor|ceil)\(/);
-    expect(rules).toMatch(/string\(pickWeek\(\)\)/);
+    expect(rules).toMatch(/string\(clock\.pick\)/);
+  });
+
+  it("works the clock out once per profile update", () => {
+    // Function results aren't cached and a request may evaluate only 1,000
+    // expressions, so the profile checks share one clock (see clockOn).
+    expect(rules).toContain("validProfileUpdate(userId, clockOn(dayNumber()))");
+    const profileChecks = rules.slice(0, rules.indexOf("match /users/{userId}"));
+    expect(profileChecks.match(/seasonWeek\(\)|pickWeek\(\)|weeklyLimit\(\)/g)).toBeNull();
+  });
+
+  it("uses only functions the rules language has", () => {
+    // Sets have no toList(), and set.difference() needs a set.
+    expect(rules).not.toContain(".toList()");
+    expect(rules).not.toMatch(/\.difference\(\[[^\]]*\]\)/);
   });
 });
