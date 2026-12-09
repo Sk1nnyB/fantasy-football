@@ -90,7 +90,7 @@ function PlayerRow({ player, inSquad, week, onRemove, onUpdateWeek, onUpdateFunF
           <input
             name="points"
             type="number"
-            step="1"
+            step="0.5"
             defaultValue={player.weeklyPoints?.[week] || 0}
             required
           />

@@ -10,6 +10,13 @@
  */
 export const SITE_UPDATES = [
   {
+    id: "new-scoring",
+    date: "2026-12-09",
+    title: "New scoring",
+    body: "Turning up is now 2 points and Man of the Match 3. A goal is 1 point; assists, saves and defensive contributions are half a point each. Being late is still -1 and an own goal -2. Yellow cards no longer cost points.",
+    page: "how",
+  },
+  {
     id: "weeks-end-on-game-day",
     date: "2026-12-09",
     title: "Weeks now end on game day",

@@ -65,14 +65,13 @@ export default function RulesPage() {
   ];
 
   const scoring = [
+    ["+2 pts", "Turning up"],
+    ["+3 pts", "Man of the Match"],
     ["+1 pt", "Goal"],
-    ["+1 pt", "Assist"],
-    ["+1 pt", "Save"],
-    ["+1 pt", "Significant Defensive Contribution*"],
-    ["+5 pts", "Turning up"],
-    ["+5 pts", "Man of the Match"],
+    ["+0.5 pts", "Assist"],
+    ["+0.5 pts", "Save"],
+    ["+0.5 pts", "Significant Defensive Contribution*"],
     ["-1 pt", "Being Late"],
-    ["-1 pt", "Yellow Card"],
     ["-2 pts", "Own Goal"],
   ];
 
