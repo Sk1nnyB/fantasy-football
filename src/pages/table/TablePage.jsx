@@ -7,6 +7,7 @@ import {
   DEFAULT_CLUB,
   defaultSortDirection,
   byPlace,
+  getWeekChoices,
   getPlaces,
   managerKey,
   sortStandings,
@@ -135,8 +136,12 @@ export default function TablePage({ players, managers, week, seasonComplete, mov
             <span className="standing-club">{manager.club || DEFAULT_CLUB}</span>
             {Array.from({ length: SEASON_LENGTH_WEEKS }, (_, index) => {
               const weekNumber = index + 1;
-              const weeklyPoints =
-                weekNumber <= weekCount ? getManagerWeekPoints(players, manager, weekNumber) : null;
+              const played = weekNumber <= weekCount;
+              const weeklyPoints = played
+                ? getManagerWeekPoints(players, manager, weekNumber)
+                : null;
+              // Played weeks only, so the coming game's picks stay hidden.
+              const choices = played ? getWeekChoices(manager, players, weekNumber) : null;
               return (
                 <strong
                   className={
@@ -145,6 +150,26 @@ export default function TablePage({ players, managers, week, seasonComplete, mov
                   key={weekNumber}
                 >
                   {weeklyPoints == null ? "—" : weeklyPoints}
+                  {choices && (choices.captain || choices.stratagem) && (
+                    <span className="week-choices">
+                      {choices.captain && (
+                        <span
+                          className="week-choice week-choice-captain"
+                          title={`Captain: ${choices.captain.name}`}
+                        >
+                          C
+                        </span>
+                      )}
+                      {choices.stratagem && (
+                        <span
+                          className="week-choice week-choice-stratagem"
+                          title={choices.stratagem.title}
+                        >
+                          {choices.stratagem.short}
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </strong>
               );
             })}
@@ -155,6 +180,15 @@ export default function TablePage({ players, managers, week, seasonComplete, mov
           </div>
         ))}
       </div>
+      {weekCount > 0 && (
+        <p className="standings-key">
+          <span className="week-choice week-choice-captain">C</span> had a captain ·{" "}
+          <span className="week-choice week-choice-stratagem">TC</span> Triple Captain ·{" "}
+          <span className="week-choice week-choice-stratagem">BB</span> Bench Boost ·{" "}
+          <span className="week-choice week-choice-stratagem">UT</span> Unlimited Transfers. Hover a
+          badge for details.
+        </p>
+      )}
       <ManagerTeamModal
         open={!!selectedManager}
         manager={selectedManager}

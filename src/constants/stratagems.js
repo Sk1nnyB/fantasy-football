@@ -9,16 +9,19 @@ export const STRATAGEMS = [
   {
     id: TRIPLE_CAPTAIN,
     title: "Triple Captain",
+    short: "TC",
     description: "Your captain scores triple points instead of double.",
   },
   {
     id: UNLIMITED_TRANSFERS,
     title: "Unlimited Transfers",
+    short: "UT",
     description: "Make as many swaps as you like in this transfer window, not just one.",
   },
   {
     id: BENCH_BOOST,
     title: "Bench Boost",
+    short: "BB",
     description: "Your two substitutes score as well as your starting five.",
   },
 ];

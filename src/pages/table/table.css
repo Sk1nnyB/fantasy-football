@@ -100,6 +100,46 @@
 .standing-week-future {
   color: #abb3a8;
 }
+/* Captain and stratagem badges under a played week's points. */
+.week-choices {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 2px;
+}
+.week-choice {
+  display: inline-block;
+  min-width: 13px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font:
+    700 8px/13px "DM Sans",
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+  cursor: help;
+}
+.week-choice-captain {
+  background: light-dark(#e4f0d8, #2f4127);
+  color: light-dark(#3d6b23, #bfe3a4);
+}
+.week-choice-stratagem {
+  background: light-dark(#fbe7c6, #4a3a1c);
+  color: light-dark(#8a5a0b, #f3cf8a);
+}
+.standing-week {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.standings-key {
+  margin: 10px 2px 0;
+  font-size: 11px;
+  color: light-dark(#7f897f, #a6b0a6);
+}
+.standings-key .week-choice {
+  cursor: default;
+}
 .standing-points {
   font: 600 17px var(--font-display);
 }

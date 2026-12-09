@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   byPlace,
   getPlaces,
+  getWeekChoices,
   buildTableColumns,
   defaultSortDirection,
   getRankMovement,
@@ -93,5 +94,26 @@ describe("tied places", () => {
 
   it("lists the table by place, tied managers A–Z", () => {
     expect(byPlace(table).map((manager) => manager.name)).toEqual(["Ana", "Ben", "Cal", "Dee"]);
+  });
+});
+
+describe("getWeekChoices", () => {
+  const pool = [makePlayer("a", { name: "Alex" }), makePlayer("b", { name: "Bo" })];
+
+  it("names the week's captain and any stratagem played", () => {
+    const manager = makeManager(SEVEN, {
+      captainId: "b",
+      weeklyPicks: { 2: { lineupOrder: SEVEN, captainId: "a" } },
+      stratagems: { 2: "triple-captain" },
+    });
+    expect(getWeekChoices(manager, pool, 2)).toEqual({
+      captain: { id: "a", name: "Alex" },
+      stratagem: { id: "triple-captain", short: "TC", title: "Triple Captain" },
+    });
+  });
+
+  it("shows nothing for a week with no captain or stratagem", () => {
+    const manager = makeManager(SEVEN, { captainId: null });
+    expect(getWeekChoices(manager, pool, 1)).toEqual({ captain: null, stratagem: null });
   });
 });

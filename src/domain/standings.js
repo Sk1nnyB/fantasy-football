@@ -1,4 +1,5 @@
-import { getManagerWeekPoints } from "./scoring";
+import { getManagerWeekPoints, getWeekPicks } from "./scoring";
+import { STRATAGEMS } from "../constants/stratagems";
 
 export const DEFAULT_CLUB = "Sunday League FC";
 
@@ -121,4 +122,24 @@ export function getRankMovement(managers, players, weekCount) {
       before.get(managerKey(row.manager)) - row.rank,
     ]),
   );
+}
+
+/**
+ * What a manager chose for a played week, for the league table: their captain
+ * (null if they had none) and any stratagem they played. Only call this for
+ * weeks already played, so nobody sees a rival's picks before the game.
+ * @param {import('../types/league').Manager} manager
+ * @param {import('../types/league').Player[]} players
+ * @param {number} week
+ */
+export function getWeekChoices(manager, players, week) {
+  const { captainId } = getWeekPicks(manager, week);
+  const captain = captainId ? players.find((player) => player.id === captainId) : null;
+  const stratagem = STRATAGEMS.find((item) => item.id === manager.stratagems?.[week]) ?? null;
+  return {
+    captain: captain ? { id: captain.id, name: captain.name } : null,
+    stratagem: stratagem
+      ? { id: stratagem.id, short: stratagem.short, title: stratagem.title }
+      : null,
+  };
 }
