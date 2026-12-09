@@ -6,8 +6,11 @@ const DAY_MS = 86_400_000;
  * Which phase of the season `now` falls in. Each week ends on its game day:
  * week 1's game is on `startDate` (the first game), week 2's seven days later,
  * and so on. A week runs from the day after the previous game up to and
- * including its own game day. Before the first game is pre-season; the day
- * after the last game the season is complete.
+ * including its own game day, so week 1 is the six days before the first game
+ * and that game's day. Before week 1 is pre-season; the day after the last
+ * game the season is complete.
+ *
+ * `daysUntilStart` counts down to the first game.
  *
  * `currentWeek` is the week in progress (its game still to come, or today);
  * `gameDate` is that game's day and `daysUntilGame` counts down to it.
@@ -22,7 +25,10 @@ export function getSeasonState(now = new Date(), startDate = SEASON_START_DATE) 
   const gameDateOf = (week) =>
     new Date(firstGame.getFullYear(), firstGame.getMonth(), firstGame.getDate() + 7 * (week - 1));
 
-  if (daysFromStart < 0) {
+  // Week N's game is 7 * (N - 1) days after the first; its week is the seven
+  // days up to it.
+  const currentWeek = Math.ceil(daysFromStart / 7) + 1;
+  if (currentWeek < 1) {
     return {
       phase: "preseason",
       currentWeek: null,
@@ -34,7 +40,6 @@ export function getSeasonState(now = new Date(), startDate = SEASON_START_DATE) 
     };
   }
 
-  const currentWeek = daysFromStart === 0 ? 1 : Math.ceil(daysFromStart / 7) + 1;
   if (currentWeek > SEASON_LENGTH_WEEKS) {
     return {
       phase: "complete",
@@ -51,11 +56,20 @@ export function getSeasonState(now = new Date(), startDate = SEASON_START_DATE) 
     phase: "season",
     currentWeek,
     nextWeek: currentWeek,
-    daysUntilStart: 0,
+    daysUntilStart: Math.max(0, -daysFromStart),
     startDate: firstGame,
     gameDate: gameDateOf(currentWeek),
     daysUntilGame: (currentWeek - 1) * 7 - daysFromStart,
   };
+}
+
+/**
+ * Whether transfers are unlimited: in pre-season and all of week 1, up to the
+ * first game. After that it's one swap a week.
+ * @param {Pick<import('../types/league').MarketStatus, 'phase' | 'currentWeek'>} status
+ */
+export function hasFreeTransfers(status) {
+  return status.phase === "preseason" || (status.phase === "season" && status.currentWeek === 1);
 }
 
 /** Whether today is the current week's game day. */

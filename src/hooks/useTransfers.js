@@ -8,6 +8,7 @@ import { SQUAD_SIZE } from "../constants/league";
 import { planBuy, planSell, planSwap, resolveSwapIntent } from "../domain/transfers";
 import { formatPlayerValue, formatValueDifference } from "../domain/format";
 import { getPickWeek, hasUnlimitedTransfers } from "../domain/stratagems";
+import { hasFreeTransfers } from "../domain/season";
 
 /**
  * Buy, sell and swap for the signed-in manager. Signed-in managers write to
@@ -32,7 +33,8 @@ export default function useTransfers({
 }) {
   const local = !db || demoMode;
   const pickWeek = getPickWeek(marketStatus);
-  const unlimited = hasUnlimitedTransfers(profile, pickWeek);
+  // Unlimited until the first game, or with the Unlimited Transfers stratagem.
+  const unlimited = hasFreeTransfers(marketStatus) || hasUnlimitedTransfers(profile, pickWeek);
 
   /** Apply a plan to local state (demo mode) and return its result. */
   const applyLocally = (plan) => {
@@ -124,7 +126,7 @@ export default function useTransfers({
       return;
     }
     const week = marketStatus.currentWeek || 0;
-    const inSeason = marketStatus.phase === "season" && week > 0;
+    const inSeason = marketStatus.phase === "season" && !hasFreeTransfers(marketStatus);
     let intent;
     try {
       intent = resolveSwapIntent({

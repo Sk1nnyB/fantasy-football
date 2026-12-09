@@ -7,6 +7,7 @@ import SeasonStatusPanel from "./components/SeasonStatusPanel";
 import LeaguePreview from "./components/LeaguePreview";
 import TrophyCabinet from "../../components/TrophyCabinet";
 import StratagemPanel from "./components/StratagemPanel";
+import { hasFreeTransfers } from "../../domain/season";
 import "./home.css";
 
 export default function HomePage({
@@ -55,13 +56,15 @@ export default function HomePage({
           Find a signing <span>→</span>
         </button>
       </div>
-      {seasonStatus.phase === "preseason" && (
+      {hasFreeTransfers(seasonStatus) && (
         <div className="season-banner">
           <span className="season-banner-mark">
             <CircleHelp size={17} />
           </span>
           <span>
-            <strong>Pre-season is underway</strong>
+            <strong>
+              {seasonStatus.phase === "preseason" ? "Pre-season is underway" : "Week 1 is underway"}
+            </strong>
             <small>
               The first game is on{" "}
               {seasonStatus.startDate.toLocaleDateString(undefined, {

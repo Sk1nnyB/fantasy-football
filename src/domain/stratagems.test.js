@@ -83,7 +83,7 @@ describe("playing a stratagem", () => {
     expect(() => play({ pickWeek: null })).toThrow(/no weeks left/);
     expect(() => play({})).toThrow(/budget is too low/);
     expect(() => play({ inSeason: false, pickWeek: 1 }, UNLIMITED_TRANSFERS)).toThrow(
-      /already unlimited in pre-season/,
+      /already unlimited until the first game/,
     );
     expect(() => play({}, "golden-boot")).toThrow(/doesn't exist/);
   });

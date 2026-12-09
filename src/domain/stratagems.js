@@ -48,7 +48,7 @@ export function getStratagemBlocker(manager, stratagemId, { pickWeek, locked, in
   if (manager.stratagems?.[pickWeek])
     return `You've already played a stratagem for week ${pickWeek}.`;
   if (stratagemId === UNLIMITED_TRANSFERS && !inSeason) {
-    return "Transfers are already unlimited in pre-season.";
+    return "Transfers are already unlimited until the first game.";
   }
   const budget = Number(manager.budget ?? STARTING_BUDGET);
   if (budget < getStratagemPrice(manager, stratagemId)) return "Your budget is too low for this.";

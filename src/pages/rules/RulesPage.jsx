@@ -10,7 +10,7 @@ export default function RulesPage() {
     [
       "02",
       "Seasons last for 10 weeks",
-      "Each week ends with its game on a Tuesday, when points are entered. Week 1 is the first game; every week after runs Wednesday to the next game. The season ends with the tenth game. Before the first game is pre-season, with unlimited transfers. Managers on the same points share a place in the table.",
+      "Each week runs Wednesday to Tuesday and ends with its game, when points are entered; week 1 ends with the first game and the season ends with the tenth. Transfers are unlimited until the first game. Managers on the same points share a place in the table.",
     ],
     [
       "03",
@@ -35,7 +35,7 @@ export default function RulesPage() {
     [
       "07",
       "Transfers are one-for-one",
-      "Fill your seven places and make as many transfers as you like during pre-season. After that, choose one player per week to replace (or play Unlimited Transfers).",
+      "Fill your seven places and make as many transfers as you like until the first game. After that, choose one player per week to replace (or play Unlimited Transfers).",
     ],
     [
       "08",

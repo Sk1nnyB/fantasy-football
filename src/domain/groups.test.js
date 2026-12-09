@@ -24,7 +24,7 @@ describe("groups", () => {
   });
 
   it("uses the real calendar for a live group", () => {
-    expect(getGroupMarketStatus(live, new Date(2026, 11, 9)).phase).toBe("preseason");
+    expect(getGroupMarketStatus(live, new Date(2026, 11, 8)).phase).toBe("preseason");
     expect(getGroupMarketStatus(live, new Date(2026, 11, 23)).currentWeek).toBe(3);
   });
 

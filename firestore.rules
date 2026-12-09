@@ -32,14 +32,15 @@ service cloud.firestore {
     }
 
     // The week in progress, 1 to 10, or 0 outside the season. Each week ends
-    // on its game day: week 1 is the first game's day, and week N runs from
-    // the day after game N - 1 to game N. Mirrors getSeasonState() in
-    // src/domain/season.js. 20802 is the day number of SEASON_START_DATE, the
-    // first game (15 December 2026); change both together.
+    // on its game day: week N is the seven days up to and including game N,
+    // so week 1 starts six days before the first game. Mirrors
+    // getSeasonState() in src/domain/season.js. 20802 is the day number of
+    // SEASON_START_DATE, the first game (15 December 2026); change both
+    // together.
     function seasonWeek() {
       let days = dayNumber() - 20802;
       let week = math.ceil(days / 7.0) + 1;
-      return days >= 0 && week <= 10 ? week : 0;
+      return week >= 1 && week <= 10 ? week : 0;
     }
 
     // The week that picks and stratagems chosen now are scored in: week 1 in
@@ -47,7 +48,14 @@ service cloud.firestore {
     // locked on game day), 0 once the season is over. Mirrors getPickWeek()
     // in src/domain/stratagems.js.
     function pickWeek() {
-      return dayNumber() < 20802 ? 1 : seasonWeek();
+      return seasonWeek() == 0 && dayNumber() < 20802 ? 1 : seasonWeek();
+    }
+
+    // Transfers are unlimited until the first game (pre-season and week 1);
+    // from week 2 it's one swap a week. Mirrors hasFreeTransfers() in
+    // src/domain/season.js.
+    function weeklyLimit() {
+      return seasonWeek() > 1;
     }
 
     // Line-up, captain and formation picks may only be saved for pickWeek(),
@@ -91,7 +99,7 @@ service cloud.firestore {
         && played.changedKeys().size() == 0
         && played.removedKeys().size() == 0
         && type in ['triple-captain', 'unlimited-transfers', 'bench-boost']
-        && (type != 'unlimited-transfers' || seasonWeek() > 0)
+        && (type != 'unlimited-transfers' || weeklyLimit())
         && after.stratagemUses.diff(before.get('stratagemUses', {})).affectedKeys() == [type].toSet()
         && after.stratagemUses[type] == uses + 1
         && after.budget == before.budget - (uses == 0 ? 0 : 5)
@@ -221,7 +229,7 @@ service cloud.firestore {
     }
 
     function hasCurrentWeeklyTransfer(data) {
-      return seasonWeek() > 0
+      return weeklyLimit()
         && data.keys().hasAny(['weeklyTransfer'])
         && data.weeklyTransfer != null
         && data.weeklyTransfer.week == seasonWeek();
@@ -235,7 +243,7 @@ service cloud.firestore {
       let before = resource.data;
       let after = request.resource.data;
       let record = after.weeklyTransfer;
-      return (seasonWeek() > 0 && added.size() == 1 && removed.size() == 1 && !unlimitedTransfers())
+      return (weeklyLimit() && added.size() == 1 && removed.size() == 1 && !unlimitedTransfers())
         ? (!hasCurrentWeeklyTransfer(before)
           && hasCurrentWeeklyTransfer(after)
           && record.keys().hasOnly(['week', 'outgoingId', 'incomingId', 'originalBudget',

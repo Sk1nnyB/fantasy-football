@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FORMATIONS } from "../constants/formations";
 import { SEASON_LENGTH_WEEKS } from "../constants/league";
-import { getMarketStatus, getSeasonState } from "../domain/season";
+import { getMarketStatus, getSeasonState, hasFreeTransfers } from "../domain/season";
 import { getPickWeek } from "../domain/stratagems";
 import { STRATAGEM_PRICE, STRATAGEMS } from "../constants/stratagems";
 
@@ -23,7 +23,7 @@ const rulesWeekday = (date) => (dayNumber(date) + 4) % 7;
 const rulesSeasonWeek = (date) => {
   const days = dayNumber(date) - seasonStartDay;
   const week = Math.ceil(days / 7) + 1;
-  return days >= 0 && week <= SEASON_LENGTH_WEEKS ? week : 0;
+  return week >= 1 && week <= SEASON_LENGTH_WEEKS ? week : 0;
 };
 
 describe("firestore.rules", () => {
@@ -31,7 +31,7 @@ describe("firestore.rules", () => {
     expect(rules).toContain("math.floor(request.time.toMillis() / 86400000)");
     expect(rules).toContain("(dayNumber() + 4) % 7 != 2");
     expect(rules).toContain(
-      `let days = dayNumber() - ${seasonStartDay};\n      let week = math.ceil(days / 7.0) + 1;\n      return days >= 0 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
+      `let days = dayNumber() - ${seasonStartDay};\n      let week = math.ceil(days / 7.0) + 1;\n      return week >= 1 && week <= ${SEASON_LENGTH_WEEKS} ? week : 0;`,
     );
   });
 
@@ -56,8 +56,11 @@ describe("firestore.rules", () => {
   });
 
   it("picks the same scoring week as the app", () => {
-    expect(rules).toContain(`return dayNumber() < ${seasonStartDay} ? 1 : seasonWeek();`);
-    const rulesPickWeek = (date) => (dayNumber(date) < seasonStartDay ? 1 : rulesSeasonWeek(date));
+    expect(rules).toContain(
+      `return seasonWeek() == 0 && dayNumber() < ${seasonStartDay} ? 1 : seasonWeek();`,
+    );
+    const rulesPickWeek = (date) =>
+      rulesSeasonWeek(date) === 0 && dayNumber(date) < seasonStartDay ? 1 : rulesSeasonWeek(date);
     for (let day = -10; day < 80; day += 1) {
       const date = new Date(Date.UTC(2026, 11, 15 + day, 12));
       const local = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
@@ -84,6 +87,17 @@ describe("firestore.rules", () => {
     const code = rules.replace(/\/\/.*$/gm, "").replace(/'[^']*'/g, "''");
     for (const [open, close] of ["()", "[]", "{}"]) {
       expect(code.split(open).length, open).toBe(code.split(close).length);
+    }
+  });
+
+  it("limits transfers to one a week from week 2, as the app does", () => {
+    expect(rules).toContain("function weeklyLimit() {\n      return seasonWeek() > 1;");
+    for (let day = -10; day < 80; day += 1) {
+      const date = new Date(Date.UTC(2026, 11, 15 + day, 12));
+      const local = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12);
+      expect(rulesSeasonWeek(date) > 1).toBe(
+        !hasFreeTransfers(getMarketStatus(local)) && getMarketStatus(local).phase === "season",
+      );
     }
   });
 });

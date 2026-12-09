@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { SQUAD_SIZE } from "../../constants/league";
 import { formatPlayerValue } from "../../domain/format";
+import { hasFreeTransfers } from "../../domain/season";
 import { sortPlayers } from "../../domain/players";
 import MySquadPanel from "./components/MySquadPanel";
 import MarketToolbar from "./components/MarketToolbar";
@@ -58,7 +59,8 @@ export default function MarketPage({
   const week = marketStatus.currentWeek || marketStatus.nextWeek || 1;
   const squadIsFull = owned.length >= SQUAD_SIZE;
   const outgoingPlayer = owned.find((player) => player.id === outgoingId) || null;
-  const inSeason = marketStatus.phase === "season" && week > 0;
+  const freeTransfers = hasFreeTransfers(marketStatus);
+  const inSeason = marketStatus.phase === "season" && !freeTransfers;
   // Unlimited Transfers lifts the one-swap limit, so every player can be swapped.
   const weeklyTransferInId =
     inSeason && !unlimitedTransfers && weeklyTransfer?.week === week
@@ -102,9 +104,9 @@ export default function MarketPage({
               : "WINDOW OPEN"}
         </span>
       </div>
-      {marketStatus.phase === "preseason" && (
+      {freeTransfers && marketStatus.canTrade && (
         <div className="market-notice">
-          Pre-season is open: make as many transfers as you like until the first game on{" "}
+          Make as many transfers as you like until the first game on{" "}
           {marketStatus.startDate.toLocaleDateString(undefined, { month: "long", day: "numeric" })}.
           After that it&apos;s one swap a week.
         </div>

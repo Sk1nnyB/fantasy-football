@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getActiveWeek,
   getPlayedWeekCount,
+  hasFreeTransfers,
   getMarketStatus,
   getSeasonLabel,
   getSeasonState,
@@ -13,7 +14,7 @@ const START = "2026-12-15T00:00:00"; // a Tuesday
 const at = (iso) => new Date(`${iso}T12:00:00`);
 
 describe("getSeasonState", () => {
-  it("is pre-season until the first game, counting days down", () => {
+  it("is pre-season until the week before the first game, counting days down", () => {
     const state = getSeasonState(at("2026-12-04"), START);
     expect(state).toMatchObject({
       phase: "preseason",
@@ -22,13 +23,18 @@ describe("getSeasonState", () => {
       currentWeek: null,
       nextWeek: 1,
     });
-    expect(getSeasonState(at("2026-12-14"), START).phase).toBe("preseason");
+    expect(getSeasonState(at("2026-12-08"), START).phase).toBe("preseason");
   });
 
   it("ends each week on its game day", () => {
-    // Week 1 is just its game day, the first game.
-    expect(getSeasonState(at("2026-12-15"), START)).toMatchObject({
+    // Week 1 is the seven days up to the first game.
+    expect(getSeasonState(at("2026-12-09"), START)).toMatchObject({
       phase: "season",
+      currentWeek: 1,
+      daysUntilStart: 6,
+      daysUntilGame: 6,
+    });
+    expect(getSeasonState(at("2026-12-15"), START)).toMatchObject({
       currentWeek: 1,
       daysUntilGame: 0,
     });
@@ -64,6 +70,7 @@ describe("weeks played", () => {
 
   it("counts a week once its game day comes", () => {
     expect(played("2026-12-10")).toBe(0);
+    expect(played("2026-12-14")).toBe(0);
     expect(played("2026-12-15")).toBe(1);
     expect(played("2026-12-21")).toBe(1);
     expect(played("2026-12-22")).toBe(2);
@@ -75,6 +82,14 @@ describe("weeks played", () => {
     expect(isGameDay(getSeasonState(at("2026-12-22"), START))).toBe(true);
     expect(isGameDay(getSeasonState(at("2026-12-23"), START))).toBe(false);
     expect(isGameDay(getSeasonState(at("2026-12-01"), START))).toBe(false);
+  });
+
+  it("keeps transfers free until the first game", () => {
+    const free = (iso) => hasFreeTransfers(getSeasonState(at(iso), START));
+    expect(free("2026-12-01")).toBe(true);
+    expect(free("2026-12-09")).toBe(true);
+    expect(free("2026-12-15")).toBe(true);
+    expect(free("2026-12-16")).toBe(false);
   });
 });
 
