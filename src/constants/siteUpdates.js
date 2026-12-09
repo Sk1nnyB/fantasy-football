@@ -13,7 +13,7 @@ export const SITE_UPDATES = [
     id: "table-captains-stratagems",
     date: "2026-12-09",
     title: "Captains and stratagems in the table",
-    body: "Each played week in the league table now shows a C if the manager had a captain, and TC, BB or UT if they played a stratagem. Hover a badge to see who they captained.",
+    body: "Each played week in the league table now shows a C if the manager had a captain, and TC, BB or UT if they played a stratagem. Hover a badge to see who they captained. Open a manager's squad to see their captain for the coming game.",
     page: "table",
   },
   {

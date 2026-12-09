@@ -30,6 +30,14 @@ export default function ManagerTeamModal({
   );
   const { starters, substitutes } = splitLineup(squad);
   const formation = resolveFormation(manager.formation);
+  // Their current captain, for the coming game.
+  const captainId = squadIds.has(manager.captainId) ? manager.captainId : null;
+  const captainBadge = (player) =>
+    player.id === captainId && (
+      <b className="captain-badge" title="Captain for the coming game">
+        C
+      </b>
+    );
 
   return (
     <Modal open={open} title={`${manager.name || "Manager"}'s Squad`} onClose={onClose} wide>
@@ -51,7 +59,10 @@ export default function ManagerTeamModal({
                   <div className="team-modal-player" key={player.id}>
                     <PlayerShirt player={player} className="team-modal-shirt" wrapNumber={false} />
                     <div className="team-modal-info">
-                      <strong>{formatPlayerName(player.name)}</strong>
+                      <strong>
+                        {captainBadge(player)}
+                        {formatPlayerName(player.name)}
+                      </strong>
                       <small>
                         {player.club || "Independent"}
                         {player.age ? ` · ${player.age}` : ""}
@@ -74,7 +85,10 @@ export default function ManagerTeamModal({
                     {row.map((player) => (
                       <div key={player.id} className="tmp-player">
                         <PlayerShirt player={player} className="tmp-shirt" />
-                        <span className="tmp-name">{formatPlayerName(player.name)}</span>
+                        <span className="tmp-name">
+                          {captainBadge(player)}
+                          {formatPlayerName(player.name)}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -87,6 +101,7 @@ export default function ManagerTeamModal({
                   <span className="tmp-subs-label">SUBS</span>
                   {substitutes.map((player) => (
                     <span key={player.id} className="tmp-sub-name">
+                      {captainBadge(player)}
                       {formatPlayerName(player.name)}
                     </span>
                   ))}
