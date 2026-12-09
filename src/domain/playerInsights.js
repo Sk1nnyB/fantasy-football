@@ -62,7 +62,7 @@ function scoutNote(player, { log, form, pickRate, captainRate }) {
  * @param {Player} player
  * @param {{ managers?: Manager[], acquisition?: Acquisition | null, captainWeek?: number | null }} [context]
  *   `acquisition` is set when the viewing manager owns the player; `captainWeek`
- *   is the latest scored week, for the captained-by share.
+ *   is the week whose captains the captained-by share counts.
  * @returns {{ note: string, facts: { label: string, value: string }[] }}
  */
 export function getPlayerFunFacts(
@@ -105,7 +105,7 @@ export function getPlayerFunFacts(
   if (captainRate != null) {
     facts.push({
       label: "Captained by",
-      value: `${captainRate}% of managers in week ${captainWeek}`,
+      value: `${captainRate}% of managers for week ${captainWeek}`,
     });
   }
   const profile = formatAgeAndFoot(player);

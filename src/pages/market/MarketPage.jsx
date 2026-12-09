@@ -157,7 +157,9 @@ export default function MarketPage({
       ) : viewMode === "cards" ? (
         <PlayerGrid
           players={sortedPlayers}
+          managers={managers}
           week={week}
+          captainWeek={captainWeek}
           action={action}
           onSelectPlayer={onSelectPlayer}
         />

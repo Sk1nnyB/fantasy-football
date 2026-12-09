@@ -1,13 +1,22 @@
 import { Plus } from "lucide-react";
 import { formatAgeAndFoot, formatPlayerName, formatPlayerValue } from "../../../domain/format";
-import { getPlayerForm } from "../../../domain/players";
+import { getPlayerCaptainRate, getPlayerForm, getPlayerPickRate } from "../../../domain/players";
 
 /** Market players as cards. `action` comes from getMarketAction in MarketPage. */
-export default function PlayerGrid({ players, week, action, onSelectPlayer }) {
+export default function PlayerGrid({
+  players,
+  managers = [],
+  week,
+  captainWeek = null,
+  action,
+  onSelectPlayer,
+}) {
   return (
     <div className="market-grid">
       {players.map((player, index) => {
         const form = getPlayerForm(player);
+        const pickRate = getPlayerPickRate(player, managers);
+        const captainRate = getPlayerCaptainRate(player, managers, captainWeek);
         return (
           <article className="player-card" key={player.id}>
             <button
@@ -62,6 +71,20 @@ export default function PlayerGrid({ players, week, action, onSelectPlayer }) {
                 <span>
                   <small>POINTS</small>
                   <strong>{player.weeklyPoints?.[week] || "0"}</strong>
+                </span>
+              </div>
+              <div className="card-shares">
+                <span title="Share of managers with this player in their squad">
+                  Pick % <strong>{pickRate == null ? "—" : `${pickRate}%`}</strong>
+                </span>
+                <span
+                  title={
+                    captainWeek
+                      ? `Share of managers who made this player captain for week ${captainWeek}`
+                      : "Share of managers who made this player captain"
+                  }
+                >
+                  Captain % <strong>{captainRate == null ? "—" : `${captainRate}%`}</strong>
                 </span>
               </div>
               <button

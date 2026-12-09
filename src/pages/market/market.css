@@ -128,6 +128,18 @@
 .player-metrics strong {
   font-size: 13px;
 }
+.card-shares {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 7px 0;
+  font-size: 10px;
+  color: light-dark(#929b92, #a0aaa0);
+}
+.card-shares strong {
+  color: light-dark(#26372d, #bcd1c4);
+  font-size: 11px;
+}
 .form-mark {
   color: light-dark(#71836a, #a2b79a);
 }

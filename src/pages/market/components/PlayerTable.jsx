@@ -25,8 +25,8 @@ export default function PlayerTable({
             <th
               title={
                 captainWeek
-                  ? `Share of managers who made this player captain in week ${captainWeek}`
-                  : "Share of managers who made this player captain, once a week is scored"
+                  ? `Share of managers who made this player captain for week ${captainWeek}`
+                  : "Share of managers who made this player captain"
               }
             >
               Captain %

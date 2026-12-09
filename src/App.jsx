@@ -80,6 +80,9 @@ export default function App() {
   const marketPlayers = getMarketPlayers(players, effectiveUser?.uid, profile?.squad);
   const pickWeek = getPickWeek(marketStatus);
   const playedWeeks = getPlayedWeekCount(marketStatus);
+  // Captain % uses managers' current captains: the coming week's, or the
+  // last week's once the season is over.
+  const captainWeek = pickWeek ?? (playedWeeks || null);
   // Your points in the latest week whose game has been played.
   const weeklyPoints = getManagerWeekPoints(players, profile || {}, playedWeeks);
   // Admins enter points for the week just played (on its game day), and can
@@ -323,7 +326,7 @@ export default function App() {
             <MarketPage
               players={searchPlayers(marketPlayers, search)}
               managers={leagueManagers}
-              captainWeek={playedWeeks}
+              captainWeek={captainWeek}
               owned={owned}
               squad={profile?.squad || {}}
               budget={budget}
@@ -388,7 +391,7 @@ export default function App() {
             selectedPlayer && (players.find((p) => p.id === selectedPlayer.id) ?? selectedPlayer)
           }
           managers={leagueManagers}
-          captainWeek={playedWeeks}
+          captainWeek={captainWeek}
           acquisition={selectedPlayer ? (profile?.squad?.[selectedPlayer.id] ?? null) : null}
           onClose={() => setSelectedPlayer(null)}
         />

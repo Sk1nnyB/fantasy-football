@@ -59,8 +59,8 @@ export function getPlayerPickRate(player, managers = []) {
 
 /**
  * Share of league managers who made this player captain for `week`, as a
- * whole-number percentage. Use the latest scored week: its picks are locked,
- * so this never gives away anyone's choice for the week still to come.
+ * whole-number percentage. The market uses the coming week, so it shows
+ * managers' current captains (already visible in each manager's squad).
  * Returns null when there are no managers or no week to measure.
  * @param {Player} player @param {Manager[]} managers @param {number | null | undefined} week
  */
